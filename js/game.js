@@ -40,6 +40,8 @@ class Game{
   }
   const p=s.players.find(x=>x.token===q.token)||bad('El operador te ha quitado de la partida.');
   this.seen.set(p.id,Date.now());
+  // Abandonar: sus cartones quedan libres
+  if(act==='leave'){this.op('kick',{id:p.id});return{ok:true}}
   if(act==='cards'){
    if(s.drawn.length)bad('La partida ya ha empezado: no se pueden cambiar los cartones.');
    this.setCards(p,this.cards(q.cards,p,1));
@@ -102,6 +104,6 @@ class Game{
  view(token){
   const s=this.s,taken={};for(const p of s.players)for(const c of p.cards)taken[c]=p.name;
   const p=token&&s.players.find(x=>x.token===token);
-  return{game:s.game,drawn:s.drawn,line:s.line,bingo:s.bingo,taken,open:!s.drawn.length,me:p?{name:p.name,cards:p.cards,marks:p.marks,note:p.note||null,call:(s.calls.find(c=>c.pid===p.id)||{}).kind||''}:null};
+  return{gone:!!token&&!p,game:s.game,drawn:s.drawn,line:s.line,bingo:s.bingo,taken,open:!s.drawn.length,me:p?{name:p.name,cards:p.cards,marks:p.marks,note:p.note||null,call:(s.calls.find(c=>c.pid===p.id)||{}).kind||''}:null};
  }
 }

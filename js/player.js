@@ -5,6 +5,8 @@ let token=store.get(TK)||'',S=null,marks={},sel=[],edit=false,note='',peek=0,pen
 const has=(c,n)=>(marks[c]||[]).includes(n);
 const send=playerNet(room,()=>token,d=>{
  const before=S;S=d;
+ // Solo se recuerda como «mi sala» aquella en la que ya se ha entrado
+ if(d.me)mem.set('bingo-online-ultima',room);else if(d.gone&&token){token='';forget(room)}
  if(!d.me){edit=false;sel=[];marks={};pending=0}
  else{
   if(!before||!before.me||before.game!==d.game){marks=d.me.marks;pending=0}
@@ -16,7 +18,7 @@ const send=playerNet(room,()=>token,d=>{
  }
  if(before&&before.me&&d.me)react(before,d);
  autoMark();draw();
-},st=>{$('off').hidden=st==='ok';if(st!=='ok')$('off').textContent=st==='none'?'El operador no está conectado o el código no es correcto. Reintentando…':'Sin conexión con el operador. Reintentando…'});
+},st=>{if(st==='end'){forget(room);sayHome('El operador ha finalizado el juego.');return}$('off').hidden=st==='ok';if(st!=='ok')$('off').textContent=st==='none'?'El operador no está conectado o el código no es correcto. Reintentando…':'Sin conexión con el operador. Reintentando…'});
 let cmsg='';
 function react(a,b){
  if(b.game!==a.game||b.drawn.length!==a.drawn.length)cmsg='';
@@ -81,6 +83,11 @@ async function push(){
 tiles($('tiles'),c=>{note='';peek=c;if(sel.includes(c))sel=sel.filter(x=>x!==c);else if(sel.length<MAX)sel=[...sel,c].sort((a,b)=>a-b);else note='Ya tienes 6, el máximo.';draw()});
 $('join').onsubmit=async e=>{e.preventDefault();try{const r=await send('join',{name:$('name').value});token=r.token;store.set(TK,token);store.set('bingo-online-name',$('name').value);$('jmsg').textContent=''}catch(x){$('jmsg').textContent=errText(x)}};
 $('ok').onclick=async()=>{try{await send('cards',{cards:sel});edit=false;note='';S.me.cards=sel.slice();draw();scrollTo(0,0)}catch(x){note=errText(x);draw()}};
+$('quit').onclick=()=>confirmBox('¿Abandonar la sala?','Tus cartones quedan libres y se pierden tus marcas.','Abandonar sala',async()=>{
+ $('quit').disabled=true;clearTimeout(timer);pending=0;
+ if(token)await Promise.race([send('leave',{}).catch(()=>{}),new Promise(r=>setTimeout(r,3000))]);
+ forget(room);sayHome('Has abandonado la sala.');
+});
 $('home').onclick=async()=>{clearTimeout(timer);await Promise.race([push(),new Promise(r=>setTimeout(r,800))]);goHome()};
 $('change').onclick=()=>{edit=true;sel=S.me.cards.slice();peek=0;draw();scrollTo(0,0)};
 for(const k of['all','auto','voice']){$(k).checked=store.get('bingo-online-'+k)==='1';$(k).onchange=()=>{store.set('bingo-online-'+k,$(k).checked?'1':'0');autoMark();if(k==='voice'&&$(k).checked)speak('Voz activada');draw()}}

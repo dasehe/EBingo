@@ -4,9 +4,12 @@
 <meta name="description" content="Bingo de 90 bolas en red: crea una sala o entra con el código.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="style.css"></head><body>
-<template id="tHome"><header><h1>Bingo online</h1></header><main><div class="box"><h2>Soy el operador</h2><p id="hp">Crea la sala: llevarás el bombo y verás quién entra. Máximo 10 jugadores.</p><button id="mk" class="red">Crear sala</button></div>
-
-<form id="go" class="box"><h2>Soy jugador</h2><button type="button" id="back" class="red" hidden></button><label for="rc" style="min-height:0">Código de la sala</label><input id="rc" maxlength="8" autocapitalize="none" autocomplete="off"><button class="red">Entrar</button></form></main></template>
+<template id="tHome"><header><h1>Bingo online</h1></header><main>
+<p id="msg" class="warn" role="status" hidden></p>
+<div class="box"><h2>Soy el operador</h2><p id="hp">Llevas el bombo y ves quién entra. Máximo 10 jugadores.</p><button id="cont" class="red" disabled>Continuar mi sala</button><button id="mk">Crear sala nueva</button><button id="del" disabled>Eliminar sala</button></div>
+<div class="box"><h2>Soy jugador</h2><button id="back" class="red" disabled>Continuar en mi sala</button><button id="leave" disabled>Abandonar sala</button>
+<form id="go" class="box" style="padding:0"><label for="rc" style="min-height:0">Unirme con el código de otra sala</label><input id="rc" maxlength="8" autocapitalize="none" autocomplete="off"><button>Unirme</button></form></div></main>
+<dialog id="ask"><h2 id="askT"></h2><p id="askP"></p><div class="row"><button id="no">Cancelar</button><button id="yes" class="red"></button></div></dialog></template>
 <template id="tPlayer"><header><div class="bar"><h1>Bingo</h1><p id="who"></p></div></header>
 <main>
 <p id="off" class="warn" role="status">Conectando con el operador… Puede tardar unos segundos.</p>
@@ -23,7 +26,9 @@
  <div id="cards"></div>
 </section>
 <button id="home">Volver al inicio</button>
-</main></template>
+<button id="quit">Abandonar sala</button>
+</main>
+<dialog id="ask"><h2 id="askT"></h2><p id="askP"></p><div class="row"><button id="no">Cancelar</button><button id="yes" class="red"></button></div></dialog></template>
 <template id="tOp"><header><h1>Bingo en red</h1><nav role="tablist"><button data-tab="play">Bombo</button><button data-tab="people" id="tp">Jugadores</button><button data-tab="past">Historial</button></nav></header>
 <main>
 <p id="off" class="warn" role="status">Arrancando…</p>
@@ -47,6 +52,7 @@
 </section>
 <section id="past" hidden><div class="box" id="scoreBox"><h2>Marcador</h2><ol id="score"></ol></div><div class="bar"><h2>Partidas anteriores</h2><button id="wipe">Borrar</button></div><p id="hnone">Todavía no hay partidas terminadas.</p><ul id="hist"></ul></section>
 <button id="home">Volver al inicio</button>
+<button id="quit">Eliminar sala (finalizar juego)</button>
 </main>
 <dialog id="ask"><h2 id="askT"></h2><p id="askP"></p><div class="row"><button id="no">Cancelar</button><button id="alt"></button><button id="yes" class="red"></button></div></dialog>
 <dialog id="res"><h2 id="resT"></h2><p id="resP"></p><div id="resG" class="small"></div><div class="row"><button id="resX">Cerrar</button><button id="giveL">Dar línea</button><button id="giveB" class="red">Dar bingo</button></div></dialog>

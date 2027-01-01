@@ -20,11 +20,11 @@ function hostNet(game,onState){
    again(4000);
   });
   p.on('connection',c=>{
-   if(conns.size>=MAXP*2+5){c.on('open',()=>c.close());return}
+   if(conns.size>=MAXP*6){c.on('open',()=>c.close());return}
    conns.set(c,{token:'',at:Date.now()});
    c.on('data',m=>{
     const k=conns.get(c);if(!k||!m||typeof m!=='object')return;k.at=Date.now();
-    if(m.t==='hi'){k.token=String(m.token||'');touch(k);tell(c,{t:'state',d:game.view(k.token)});all()}
+    if(m.t==='hi'){k.hi=true;k.token=String(m.token||'');touch(k);tell(c,{t:'state',d:game.view(k.token)});all()}
     else if(m.t==='ping'){touch(k);tell(c,{t:'pong'})}
     else if(m.t==='req'){
      let r;try{const q=m.q&&typeof m.q==='object'?m.q:{};r=game.player(m.act,{...q,token:k.token});if(r.token)k.token=r.token}catch(e){r={error:e.known?e.message:'Petición no válida.'}}
@@ -36,37 +36,45 @@ function hostNet(game,onState){
   });
  }
  const touch=k=>{const p=k.token&&game.s.players.find(x=>x.token===k.token);if(p)game.seen.set(p.id,Date.now())};
- const all=()=>{for(const[c,k]of conns)tell(c,{t:'state',d:game.view(k.token)});onState()};
+ // Solo a quien ya se ha identificado: antes, el operador aún no sabe qué jugador es
+ const all=()=>{for(const[c,k]of conns)if(k.hi)tell(c,{t:'state',d:game.view(k.token)});onState()};
  setInterval(()=>{for(const[c,k]of conns)if(Date.now()-k.at>20000)drop(c);onState()},5000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)boot()});
  addEventListener('pagehide',e=>{if(!e.persisted&&peer)peer.destroy()});
- boot();return{all};
+ // Fin del juego: se avisa a todos antes de cerrar
+ const end=()=>{for(const c of conns.keys())tell(c,{t:'end'});return new Promise(r=>setTimeout(r,600))};
+ boot();return{all,end};
 }
 // Jugador: una conexión con el operador que se rehace sola
 function playerNet(room,getToken,onData,onState){
- let peer=null,conn=null,at=0,began=0,seq=0;const wait=new Map();
+ let over=false,peer=null,conn=null,at=0,began=0,seq=0;const wait=new Map();
  const fail=()=>{for(const w of wait.values())w.no(new Error('red'));wait.clear()};
  function boot(){
-  began=at=Date.now();fail();conn=null;if(peer){const o=peer;peer=null;o.destroy()}
+  if(over)return;began=at=Date.now();fail();conn=null;if(peer){const o=peer;peer=null;o.destroy()}
   const p=peer=new Peer(popts());
   p.on('open',()=>{
    if(p!==peer||conn)return;const c=conn=p.connect(PID(room),{reliable:true,serialization:'json'});
    c.on('open',()=>{if(c===conn){at=Date.now();c.send({t:'hi',token:getToken()})}});
    c.on('data',m=>{
     if(c!==conn)return;at=Date.now();onState('ok');
+    if(m.t==='end'){over=true;fail();onState('end');return}
     if(m.t==='state')onData(m.d);
     else if(m.t==='res'){const w=wait.get(m.id);wait.delete(m.id);if(w)m.r.error?w.no(Object.assign(new Error(m.r.error),{known:true})):w.ok(m.r)}
    });
    c.on('close',()=>{if(c===conn)lost()});c.on('error',()=>{if(c===conn)lost()});
   });
-  p.on('error',e=>{if(p===peer)lost(e.type==='peer-unavailable'?'none':'')});
+  // Si ya hay conexión directa, un fallo del servidor de presentación no importa: no se corta
+  p.on('error',e=>{if(p===peer&&!(conn&&conn.open))lost(e.type==='peer-unavailable'?'none':'')});
  }
- let timer=0;const lost=why=>{onState(why||'lost');fail();clearTimeout(timer);timer=setTimeout(boot,2500)};
+ let timer=0;const lost=why=>{if(over)return;onState(why||'lost');fail();clearTimeout(timer);timer=setTimeout(boot,2000+Math.random()*1500)};
  setInterval(()=>{
+  if(over)return;
   if(conn&&conn.open){try{conn.send({t:'ping'})}catch{}}
-  if(Date.now()-at>(conn&&conn.open?14000:20000)){onState('lost');clearTimeout(timer);boot()}
+  if(Date.now()-at>(conn&&conn.open?14000:12000)){onState('lost');clearTimeout(timer);boot()}
  },4000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-at>9000&&Date.now()-began>5000){clearTimeout(timer);boot()}});
+ // Al recargar o salir se cierra la conexión, para que el operador no la cuente como viva
+ addEventListener('pagehide',e=>{if(!e.persisted&&peer){const o=peer;peer=conn=null;o.destroy()}});
  boot();
  return(act,q)=>new Promise((ok,no)=>{
   if(!conn||!conn.open)return no(new Error('red'));

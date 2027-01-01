@@ -19,5 +19,6 @@ const s=g.op('undo');assert(g.s.line);g.op('undo');assert.equal(g.s.line,null);
 while(g.s.drawn.length<90)g.op('draw');no(()=>g.op('draw'),/No quedan/);assert.equal(new Set(g.s.drawn).size,90);
 g.op('bingo',{card:1});g.op('new',{});assert.equal(g.score()[0].bingo,1);assert.equal(g.s.players[0].cards.length,1);
 for(let i=0;i<8;i++)j('J'+i);no(()=>j('Once'),/completa/);
+const n=g.s.players.length;g.player('leave',{token:b});assert.equal(g.s.players.length,n-1);assert(!g.owner(2));
 g.op('kick',{id:1});no(()=>g.player('marks',{token:a}),/te ha quitado/);
 console.log('ok');

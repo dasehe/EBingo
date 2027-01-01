@@ -69,6 +69,9 @@ $('speed').onchange=e=>{pref.speed=+e.target.value;keep();if(timer)start()};$('v
 $('undo').onclick=()=>{stop();run('undo')};
 $('share').hidden=!navigator.share;$('share').onclick=()=>navigator.share({title:'Bingo online',text:'Entra a la partida de bingo',url}).catch(()=>{});
 // Salir no borra nada: la sala sigue guardada y se retoma desde el inicio
+$('quit').onclick=()=>ask('¿Eliminar la sala y finalizar el juego?','Se borran la partida, los jugadores, el historial y el marcador, y los jugadores salen de la sala. No se puede deshacer.','Eliminar sala',async()=>{
+ $('quit').disabled=true;await net.end();dropRoom();sayHome('Juego finalizado. La sala se ha eliminado.');
+});
 $('home').onclick=()=>{const n=S.players.filter(p=>game.online(p)).length;if(n)ask('¿Volver al inicio?',`Hay ${n} ${n===1?'jugador conectado':'jugadores conectados'}. La partida queda en pausa y no se pierde nada: sigue cuando vuelvas a entrar como operador.`,'Volver al inicio',()=>goHome());else goHome()};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(url);$('copy').textContent='Enlace copiado'}catch{$('copy').textContent='Cópialo a mano'}};
 $('fresh').onclick=()=>ask('¿Nueva partida?','Las 90 bolas vuelven al bombo y se borran las marcas de todos. Puedes mantener los cartones de cada jugador o dejarlos libres para que elijan otra vez.','Mantener cartones',()=>run('new',{drop:false}),'Liberar cartones',()=>run('new',{drop:true}));
