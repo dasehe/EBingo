@@ -125,6 +125,6 @@ function localize(){
 function paintFixed(){
  document.documentElement.lang=LANG;
  for(const[n,a,k]of fixed)if(a==='data')n.data=t(k);else n.setAttribute(a,t(k));
- const b=document.getElementById('lang');if(b){b.textContent=LANG==='es'?'English':'Español';b.lang=LANG==='es'?'en':'es'}
+ const b=document.getElementById('lang');if(b){b.innerHTML=LANG==='es'?'<b>ES</b>/EN':'ES/<b>EN</b>';b.setAttribute('aria-label',LANG==='es'?'ES/EN: change to English':'ES/EN: cambiar a español');b.lang=LANG==='es'?'en':'es'}
 }
 function setLang(l){LANG=l;try{localStorage.setItem('bingo-online-idioma',l)}catch{}paintFixed();for(const f of langHooks)f()}
