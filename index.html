@@ -13,8 +13,8 @@
 <dialog id="ask"><h2 id="askT"></h2><p id="askP"></p><div class="row"><button id="no">Cancelar</button><button id="yes" class="red"></button></div></dialog>
 <dialog id="cam"><h2>Escanear el QR</h2><video id="camV" playsinline muted></video><p id="camM" role="status"></p><div class="row"><button id="camX">Cerrar</button></div></dialog>
 <dialog id="new"><form id="newF"><h2>Crear sala nueva</h2><p id="newP" hidden>Se borra la sala guardada: la partida, los jugadores, el historial y el marcador. El enlace será otro y habrá que volver a mandarlo.</p>
-<label for="rname">Nombre de la sala (opcional)</label><input id="rname" maxlength="20" autocomplete="off"><p>Será el ID para unirse. Si lo dejas vacío, se genera uno difícil de adivinar.</p>
 <h3>Opciones de la sala</h3>
+<label for="rname">Nombre de la sala (opcional)</label><input id="rname" maxlength="20" autocomplete="off"><p>Será el ID para unirse. Si lo dejas vacío, se genera uno difícil de adivinar.</p>
 <label><input type="checkbox" id="cash">Jugar con créditos</label><div id="cashB" hidden><label for="price">Precio de cada cartón, en créditos</label><input id="price" inputmode="decimal" autocomplete="off"><p>La web solo lleva las cuentas: los créditos se pagan y se entregan en mano.</p></div>
 <p id="newM" role="status"></p><div class="row"><button type="button" id="newX">Cancelar</button><button id="newOk" class="red">Crear sala</button></div></form></dialog></template>
 <template id="tPlayer"><header><div class="top"><h1>EBingo</h1><p id="who"></p><div class="tools"><button id="infoB" aria-haspopup="dialog" aria-label="Cómo se usa EBingo">i</button><button id="lang"></button><button id="full"></button></div></div></header>

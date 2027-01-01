@@ -169,6 +169,7 @@ const EN={
 'La web solo lleva las cuentas: los créditos se pagan y se entregan en mano.':'The site only keeps the accounts: credits are paid and handed over in person.',
 'Bolsa de premios':'Prize pot',
 'Precio por cartón':'Price per card',
+'Comprobando que el nombre esté libre…':'Checking that the name is free…','Ya hay una sala abierta con el nombre «{0}». Elige otro.':'There\'s already an open room called “{0}”. Choose another name.','No se ha podido comprobar el nombre. Mira tu conexión y prueba otra vez.':'The name couldn\'t be checked. Check your connection and try again.',
 'Opciones de la sala':'Room options','1 crédito':'1 credit','{0} créditos':'{0} credits',
 'Añadir o quitar de la bolsa':'Add to or take from the pot','Cantidad, en créditos':'Amount, in credits','Añadir':'Add',
 'Aportado por los jugadores: {0}. Esa parte no se puede quitar.':'Put in by players: {0}. That part can\'t be taken out.',

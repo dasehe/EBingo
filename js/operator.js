@@ -1,4 +1,4 @@
-function operator(money,room){
+function operator(money,room,peer){
 let saved=null;try{saved=JSON.parse(localStorage.getItem('bingo-online-sala'))}catch{}
 const game=new Game(saved,()=>{store();net.all()},money,room);
 game.onBall=n=>say(ballText(n));game.onSave=()=>store();
@@ -158,5 +158,5 @@ const again=back=>ask(t('¿Nueva partida?'),t('Las 90 bolas vuelven al bombo y s
 $('wipe').onclick=()=>ask(t('¿Borrar el historial?'),t('No se puede deshacer.'),t('Borrar'),()=>run('wipe'));
 for(const id of['ask','ed','bagD'])$(id).addEventListener('close',()=>draw());
 screenTools();langHooks.push(()=>status());
-store();const net=hostNet(game,status);status();
+store();const net=hostNet(game,status,peer);status();
 }

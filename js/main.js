@@ -57,7 +57,7 @@ async function scanRoom(found){
   }
  }catch(e){if(done)return;stop();say(e.name==='NotAllowedError'?t('La cámara está bloqueada. Permítela en los ajustes del navegador o escribe el ID de la sala.'):t('No se ha podido usar la cámara. Escribe el ID de la sala.'))}
 }
-function startOp(money,room){mem.set('bingo-online-rol','op');document.body.className='op';show('tOp');operator(money,room);scrollTo(0,0)}
+function startOp(money,room,peer){mem.set('bingo-online-rol','op');document.body.className='op';show('tOp');operator(money,room,peer);scrollTo(0,0)}
 addEventListener('hashchange',()=>location.reload());
 const sala=mem.get('bingo-online-sala');
 const asked=roomOf(location.hash);
@@ -72,15 +72,23 @@ function home(warn){
  try{const text=sessionStorage.getItem('bingo-online-aviso');if(text){sessionStorage.removeItem('bingo-online-aviso');$('msg').hidden=false;$('msg').textContent=text}}catch{}
  // Operador. «busy» evita que un doble toque abra la sala dos veces
  let busy=false;const take=async fn=>{if(busy)return;busy=true;if(await takeRoom())fn();else{busy=false;tell(TAKEN())}};
- const open=(money,room)=>{langHooks.length=0;document.querySelectorAll('body>header,body>main,body>dialog').forEach(e=>e.remove());startOp(money,room)};
+ const open=(money,room,peer)=>{langHooks.length=0;document.querySelectorAll('body>header,body>main,body>dialog').forEach(e=>e.remove());startOp(money,room,peer)};
  $('cont').disabled=!sala;$('cont').onclick=()=>take(()=>open());
- const fresh=(money,room)=>take(()=>{dropRoom();open(money,room)});
  $('cash').onchange=()=>{$('cashB').hidden=!$('cash').checked;if($('cash').checked)$('price').focus()};$('newX').onclick=()=>$('new').close();
- $('newF').onsubmit=e=>{
-  e.preventDefault();const p=cents($('price').value),name=$('rname').value.trim(),room=slug(name)&&roomOf(slug(name));
+ // El ID, escrito o generado, se reserva antes de crear la sala: así no se repite con otra que esté abierta
+ let tries=0;$('new').onclose=()=>{tries++;$('newOk').disabled=false};
+ $('newF').onsubmit=async e=>{
+  e.preventDefault();if($('newOk').disabled)return;const p=cents($('price').value),name=$('rname').value.trim(),room=slug(name)&&roomOf(slug(name));
   if(name&&!room){$('newM').textContent=t('El nombre de la sala necesita de 4 a 20 letras o números.');return}
   if($('cash').checked&&!(p>0)){$('newM').textContent=t('Escribe el precio del cartón, por ejemplo 2 o 0,50.');return}
-  $('new').close();fresh($('cash').checked?{price:p,extra:0,carry:0,mode:'pct',fix:'line',val:20}:null,room);
+  const mine=++tries,money=$('cash').checked?{price:p,extra:0,carry:0,mode:'pct',fix:'line',val:20}:null,stop=x=>{$('newM').textContent=x;$('newOk').disabled=false};
+  $('newOk').disabled=true;$('newM').textContent=t('Comprobando que el nombre esté libre…');
+  if(!await takeRoom()){if(mine===tries)stop(TAKEN());return}
+  let id,peer;for(let i=0;i<5;i++){id=room||code(8);peer=await reserve(id);if(room||peer!=='taken'||mine!==tries)break}
+  if(mine!==tries){if(peer&&peer.destroy)peer.destroy();return}
+  if(peer==='taken')return stop(t`Ya hay una sala abierta con el nombre «${id}». Elige otro.`);
+  if(!peer)return stop(t('No se ha podido comprobar el nombre. Mira tu conexión y prueba otra vez.'));
+  dropRoom();open(money,id,peer);
  };
  $('mk').onclick=()=>{$('newP').hidden=!sala;$('newM').textContent='';$('new').showModal()};
  $('del').disabled=!sala;$('del').onclick=()=>confirmBox(t('¿Eliminar la sala?'),t('Se borran la partida, los jugadores, el historial y el marcador. No se puede deshacer.'),t('Eliminar sala'),()=>take(()=>{dropRoom();sayHome(t('La sala se ha eliminado.'))}));

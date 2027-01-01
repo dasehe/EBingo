@@ -1,7 +1,12 @@
 // Conexión directa entre navegadores (WebRTC). El servidor público de PeerJS solo presenta a los móviles; la partida no pasa por él.
 const PID=r=>'bingo90-'+r,popts=()=>window.PEER_OPTS||{};
+// Reserva el ID de una sala nueva. Devuelve la conexión ya abierta, 'taken' si otra sala lo está usando o null si no se ha podido comprobar
+const reserve=room=>new Promise(ok=>{
+ const p=new Peer(PID(room),popts()),end=x=>{clearTimeout(w);p.off('open');p.off('error');if(x!==p)p.destroy();ok(x)},w=setTimeout(()=>end(null),9000);
+ p.on('open',()=>end(p));p.on('error',e=>end(e.type==='unavailable-id'?'taken':null));
+});
 // Operador: atiende a los jugadores. onState('ok'|'wait'|'busy')
-function hostNet(game,onState){
+function hostNet(game,onState,first){
  let peer=null,retry=0;const conns=new Map(); // conexión → {token, at}
  // PeerJS no admite mensajes de más de 16 KB: los largos van en trozos
  const tell=(c,m)=>{try{if(!c.open)return;const s=JSON.stringify(m);if(s.length<5000)c.send(m);else for(let i=0;i<s.length;i+=4000)c.send({t:'part',i,s:s.slice(i,i+4000),n:s.length})}catch{}};
@@ -10,7 +15,7 @@ function hostNet(game,onState){
  function boot(){
   clearTimeout(retry);
   if(peer&&!peer.destroyed){if(!peer.disconnected)return;try{peer.reconnect();return}catch{}}
-  const p=peer=new Peer(PID(game.s.room),popts());
+  const given=first,p=peer=given||new Peer(PID(game.s.room),popts());first=null;
   p.on('open',()=>onState('ok'));
   p.on('disconnected',()=>{if(p===peer&&!p.destroyed){onState('wait');again(3000)}});
   p.on('error',e=>{
@@ -35,6 +40,7 @@ function hostNet(game,onState){
    c.on('close',()=>{const k=conns.get(c);conns.delete(c);if(k&&![...conns.values()].some(x=>x.token===k.token)){const p=game.s.players.find(x=>x.token===k.token);if(p)game.seen.delete(p.id)}onState()});
    c.on('error',()=>drop(c));
   });
+  if(given)given.open?queueMicrotask(()=>onState('ok')):again(0);
  }
  const touch=k=>{const p=k.token&&game.s.players.find(x=>x.token===k.token);if(p)game.seen.set(p.id,Date.now())};
  // Solo a quien ya se ha identificado: antes, el operador aún no sabe qué jugador es
