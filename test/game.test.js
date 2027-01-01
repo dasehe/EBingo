@@ -1,6 +1,6 @@
 // node test/game.test.js
 const fs=require('fs'),vm=require('vm'),assert=require('assert'),d=__dirname+'/../js/';
-const {Game,CARDS,makeDeck,current}=vm.runInNewContext(fs.readFileSync(d+'cards.js','utf8')+';const MAX=6;'+fs.readFileSync(d+'game.js','utf8')+';({Game,CARDS,makeDeck,current:()=>CARDS})',{crypto:globalThis.crypto,Date,Map});
+const {Game,CARDS,makeDeck,current}=vm.runInNewContext(fs.readFileSync(d+'i18n.js','utf8')+fs.readFileSync(d+'cards.js','utf8')+';const MAX=6;'+fs.readFileSync(d+'game.js','utf8')+';({Game,CARDS,makeDeck,current:()=>CARDS})',{crypto:globalThis.crypto,Date,Map});
 const g=new Game(null,()=>{}),j=n=>g.player('join',{name:n}).token,a=j('Ana'),b=j('Luis'),no=(f,r)=>assert.throws(f,e=>e.known&&r.test(e.message));
 no(()=>j('ana'),/Ya hay alguien/);
 g.player('cards',{token:a,cards:[1]});no(()=>g.player('cards',{token:b,cards:[1]}),/ya es de Ana/);
@@ -11,9 +11,9 @@ no(()=>g.player('call',{token:a,kind:'line'}),/Todavía/);
 g.s.drawn=[...new Set([...CARDS[0][0],...CARDS[1][0]])];
 no(()=>g.player('cards',{token:b,cards:[3]}),/ya ha empezado/);
 g.player('call',{token:a,kind:'line'});g.player('call',{token:b,kind:'line'});no(()=>g.player('call',{token:b,kind:'bingo'}),/Ya lo has/);
-g.op('line',{card:1});assert.equal(g.s.calls.length,1);g.op('line',{card:2});assert.equal(g.s.line.who,'Ana y Luis');assert.equal(g.s.calls.length,0);
+g.op('line',{card:1});assert.equal(g.s.calls.length,1);g.op('line',{card:2});assert.equal(g.s.line.who,'Ana\u0001Luis');assert.equal(g.s.calls.length,0);
 no(()=>g.op('bingo',{card:1}),/no lo tiene/);
-g.player('call',{token:a,kind:'bingo'});g.op('reject',{id:1});assert.match(g.view(a).me.note.text,/no tiene bingo/);
+g.player('call',{token:a,kind:'bingo'});g.op('reject',{id:1});assert.match(g.view(a).me.note.text[0],/no tiene bingo/);
 g.op('draw');no(()=>g.op('line',{card:1}),/ya está dado/);no(()=>g.player('call',{token:a,kind:'line'}),/ya está dada/);
 const s=g.op('undo');assert(g.s.line);g.op('undo');assert.equal(g.s.line,null);
 while(g.s.drawn.length<90)g.op('draw');no(()=>g.op('draw'),/No quedan/);assert.equal(new Set(g.s.drawn).size,90);

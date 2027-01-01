@@ -27,7 +27,7 @@ function hostNet(game,onState){
     if(m.t==='hi'){k.hi=true;k.token=String(m.token||'');touch(k);tell(c,{t:'state',d:game.view(k.token)});all()}
     else if(m.t==='ping'){touch(k);tell(c,{t:'pong'})}
     else if(m.t==='req'){
-     let r;try{const q=m.q&&typeof m.q==='object'?m.q:{};r=game.player(m.act,{...q,token:k.token});if(r.token)k.token=r.token}catch(e){r={error:e.known?e.message:'Petición no válida.'}}
+     let r;try{const q=m.q&&typeof m.q==='object'?m.q:{};r=game.player(m.act,{...q,token:k.token});if(r.token)k.token=r.token}catch(e){r={error:e.known?e.msg:tm`Petición no válida.`}}
      tell(c,{t:'res',id:m.id,r});if(r.token)tell(c,{t:'state',d:game.view(k.token)});
     }
    });
@@ -59,7 +59,7 @@ function playerNet(room,getToken,onData,onState){
     if(c!==conn)return;at=Date.now();onState('ok');
     if(m.t==='end'){over=true;fail();onState('end');return}
     if(m.t==='state')onData(m.d);
-    else if(m.t==='res'){const w=wait.get(m.id);wait.delete(m.id);if(w)m.r.error?w.no(Object.assign(new Error(m.r.error),{known:true})):w.ok(m.r)}
+    else if(m.t==='res'){const w=wait.get(m.id);wait.delete(m.id);if(w)m.r.error?w.no(Object.assign(new Error('aviso'),{known:true,msg:m.r.error})):w.ok(m.r)}
    });
    c.on('close',()=>{if(c===conn)lost()});c.on('error',()=>{if(c===conn)lost()});
   });

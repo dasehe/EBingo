@@ -8,7 +8,8 @@
 <p id="msg" class="warn" role="status" hidden></p>
 <div class="box"><h2>Soy el operador</h2><p id="hp">Llevas el bombo y ves quién entra. Máximo 10 jugadores.</p><button id="cont" class="red" disabled>Continuar mi sala</button><button id="mk">Crear sala nueva</button><button id="del" disabled>Eliminar sala</button></div>
 <div class="box"><h2>Soy jugador</h2><button id="back" class="red" disabled>Continuar en mi sala</button><button id="leave" disabled>Abandonar sala</button>
-<form id="go" class="box" style="padding:0"><label for="rc" style="min-height:0">Unirme con el código de otra sala</label><input id="rc" maxlength="8" autocapitalize="none" autocomplete="off"><button>Unirme</button></form></div></main>
+<form id="go" class="box" style="padding:0"><label for="rc" style="min-height:0">Unirme con el código de otra sala</label><input id="rc" maxlength="8" autocapitalize="none" autocomplete="off"><button>Unirme</button></form></div>
+<button id="lang"></button></main>
 <dialog id="ask"><h2 id="askT"></h2><p id="askP"></p><div class="row"><button id="no">Cancelar</button><button id="yes" class="red"></button></div></dialog></template>
 <template id="tPlayer"><header><div class="bar"><h1>Bingo</h1><p id="who"></p></div></header>
 <main>
@@ -26,6 +27,7 @@
  <div id="cards"></div>
 </section>
 <button id="full">Pantalla completa</button><p id="fullT" hidden>Para verlo a pantalla completa, añade esta página a la pantalla de inicio desde el menú Compartir del navegador.</p><p id="awake" role="status"></p>
+<button id="lang"></button>
 <button id="home">Volver al inicio</button>
 <button id="quit">Abandonar sala</button>
 </main>
@@ -54,6 +56,7 @@
 </section>
 <section id="past" hidden><div class="box" id="scoreBox"><h2>Marcador</h2><ol id="score"></ol></div><div class="bar"><h2>Partidas anteriores</h2><button id="wipe">Borrar</button></div><p id="hnone">Todavía no hay partidas terminadas.</p><ul id="hist"></ul></section>
 <button id="full">Pantalla completa</button><p id="fullT" hidden>Para verlo a pantalla completa, añade esta página a la pantalla de inicio desde el menú Compartir del navegador.</p><p id="awake" role="status"></p>
+<button id="lang"></button>
 <button id="home">Volver al inicio</button>
 <button id="quit">Eliminar sala (finalizar juego)</button>
 </main>
@@ -62,6 +65,7 @@
 <dialog id="ed"><form id="edF"><h2 id="edT"></h2><p>Nombre</p><input id="edN" maxlength="20"><p>Cartones, separados por comas</p><input id="edC" placeholder="3, 14, 27" inputmode="text"><p id="edM" role="status"></p><div class="row"><button type="button" id="edX">Cancelar</button><button class="red">Guardar</button></div></form></dialog></template>
 <script src="vendor/peerjs.min.js"></script>
 <script src="vendor/qr.js"></script>
+<script src="js/i18n.js"></script>
 <script src="js/cards.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/game.js"></script>
