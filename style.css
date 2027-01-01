@@ -46,3 +46,5 @@ summary::after{content:"▾";margin-left:8px}
 #infoB{min-width:30px;font:800 17px Georgia,serif}
 #info{padding:0 18px 18px;max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain}#info .bar{position:sticky;top:0;background:var(--card);padding:14px 0 8px}#info h3{font-size:17px;margin:14px 0 6px}#info ol,#info ul{display:block;padding-left:22px}#info ul{list-style:disc}#info li{display:list-item;padding:0;margin:5px 0;background:none;border-radius:0}
 #who{font-size:14px;line-height:1.2}@media(max-width:350px){.top h1{font-size:25px}}
+#big{transition:opacity .2s}#big.wait{opacity:.35;transition-delay:.5s}#prize{font-weight:600}#prize s{opacity:.6;font-weight:400}#news{display:grid;gap:4px}#news[hidden],#over[hidden],#pays[hidden]{display:none}
+#over{display:grid;gap:10px}.pay{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}.pay p{flex:1 1 180px;margin:0}#cashBox input,#cashBox select{max-width:none;width:100%}#cashBox select{background:var(--soft)}#new input#price{max-width:none}

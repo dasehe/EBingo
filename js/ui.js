@@ -55,3 +55,12 @@ function screenTools(){
  langHooks.push(()=>say(awakeOk));
  awake();document.addEventListener('visibilitychange',awake);document.addEventListener('pointerdown',awake);
 }
+// Dinero: siempre en céntimos. cents lee lo que se escribe («2», «2,5», «2.50»); NaN si no vale
+const cents=v=>{const m=/^(\d{1,6})(?:[.,](\d{1,2}))?$/.exec(String(v).replace('€','').trim());return m?m[1]*100+ +(m[2]||'0').padEnd(2,'0'):NaN};
+const euro=c=>new Intl.NumberFormat(LOCALE(),{style:'currency',currency:'EUR'}).format(c/100);
+const plain=c=>(c%100?(c/100).toFixed(2):''+c/100).replace('.',LANG==='es'?',':'.');
+// Premios en juego, tachados los ya concedidos
+function paintPrize(m,line,bingo){
+ $('prize').hidden=!m||!m.pot;if(!m)return;const x=(text,won)=>make(won?'s':'span',text);
+ $('prize').replaceChildren(x(t`Línea: ${euro(m.line)}`,line),' · ',x(t`Bingo: ${euro(m.bingo)}`,bingo));
+}

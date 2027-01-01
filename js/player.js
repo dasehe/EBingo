@@ -4,6 +4,8 @@ const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:
 let token=store.get(TK)||'',S=null,marks={},sel=[],edit=false,note='',peek=0,pending=0,saving=false,timer=0;
 const has=(c,n)=>(marks[c]||[]).includes(n);
 const send=playerNet(room,()=>token,d=>{
+ // Si el operador aún tiene abierta una versión anterior, faltan estos datos
+ const late=k=>!d[k]||d[k].n===d.drawn.length;d={calls:[],log:[],pays:[],free:{line:late('line'),bingo:late('bingo')},pend:0,got:true,...d};
  const before=S;S=d;setDeck(d.deck||0);const swapped=!!before&&(before.deck||0)!==(d.deck||0);
  // Solo se recuerda como «mi sala» aquella en la que ya se ha entrado
  if(d.me)mem.set('bingo-online-ultima',room);else if(d.gone&&token){token='';forget(room)}
@@ -17,9 +19,14 @@ const send=playerNet(room,()=>token,d=>{
   if(!d.open){edit=false;sel=d.me.cards.slice()}
  }
  if(before&&before.me&&d.me)react(before,d);
+ if(before&&before.me&&d.calls.length>before.calls.length)buzz(120);
+ // Se confirma al operador que la bola en curso ha llegado
+ const k=d.drawn.length+(d.pend?1:0);
+ if(d.pend&&!(before&&before.pend))setTimeout(draw,750);if(d.pend!==(before?before.pend:0))pendAt=Date.now();
+ if(d.me&&d.me.cards.length&&k&&!d.got&&!acking){acking=true;send('got',{k}).catch(()=>{}).then(()=>{acking=false})}
  autoMark();draw();
 },st=>{net=st;if(st==='end'){forget(room);sayHome(t('El operador ha finalizado el juego.'));return}$('off').hidden=st==='ok';if(st!=='ok')offText()});
-let cmsg='',net='';
+let cmsg='',net='',acking=false,pendAt=0;
 function offText(){$('off').textContent=net==='none'?t('El operador no está conectado o el código no es correcto. Reintentando…'):net?t('Sin conexión con el operador. Reintentando…'):t('Conectando con el operador… Puede tardar unos segundos.')}
 function react(a,b){
  if(b.game!==a.game||b.drawn.length!==a.drawn.length)cmsg='';
@@ -32,23 +39,33 @@ function react(a,b){
 function draw(){
  if(!S)return;const me=S.me,picking=me&&(edit||!me.cards.length);
  $('who').textContent=me?me.name:'';$('join').hidden=!!me;$('pick').hidden=!picking;$('play').hidden=!me||picking;
+ $('prize').hidden=$('purse').hidden=true;if(me)paintPrize(S.money,S.line,S.bingo);
  if(picking){
   $('ptext').textContent=S.open?t('Elige de 1 a 6 cartones libres y pulsa Confirmar.'):t('La partida ya ha empezado. Podrás elegir cartones en la siguiente, o pide al operador que te asigne uno.');
+  $('purse').hidden=true;
   $('tiles').hidden=$('bar').hidden=!S.open;
   paintTiles($('tiles'),S.taken,sel,true);
-  $('sum').textContent=note?tr(note):sel.length?t`${sel.length} de ${MAX}: ${sel.join(', ')}`:t('Ningún cartón elegido');
+  $('sum').textContent=note?tr(note):sel.length?t`${sel.length} de ${MAX}: ${sel.join(', ')}`+(S.money?' · '+euro(sel.length*S.money.price):''):t('Ningún cartón elegido');
   $('ok').disabled=!sel.length;
   $('peek').replaceChildren(...(peek?[make('p',t`Cartón ${peek}`),grid(peek,n=>make('span',n))]:[]));
   return;
  }
  if(!me)return;
  const d=S.drawn,k=d.length;
- $('balls').replaceChildren(...(k?d.slice(-5).reverse().map((n,i)=>{const b=ball(n);if(!i)b.style.cssText+=';width:72px;height:72px;font-size:32px';return b}):[]),make('p',k?t`Bola ${k} de 90`:t('Esperando la primera bola')));
+ $('balls').replaceChildren(...(k?d.slice(-5).reverse().map((n,i)=>{const b=ball(n);if(!i)b.style.cssText+=';width:72px;height:72px;font-size:32px';return b}):[]),make('p',S.pend&&Date.now()-pendAt>700?t`Llega la bola ${k+1}: se verá cuando la tengan todos`:k?t`Bola ${k} de 90`:t('Esperando la primera bola')));
  const w=[S.line&&t`Línea: ${who(S.line.who)}, cartón ${who(S.line.card)}.`,S.bingo&&t`¡Bingo! ${who(S.bingo.who)}, cartón ${who(S.bingo.card)}.`].filter(Boolean).join(' ');
- $('news').hidden=!w;if($('news').textContent!==w)$('news').textContent=w;
- $('change').hidden=!S.open;
- $('calls').hidden=!k;
- for(const[id,kind,label]of[['cl','line',t('¡Línea!')],['cb','bingo',t('¡Bingo!')]]){$(id).disabled=!!me.call||!!(S[kind]&&S[kind].n!==k);$(id).textContent=me.call===kind?t('Comprobando…'):label}
+ // Cantos en revisión, resultado de cada uno y premios por entregar, a la vista de todos
+ const feed=[S.over&&t('Juego terminado: no quedan premios. Espera a que el operador prepare otra partida.'),w,
+  ...S.calls.map(c=>c.kind==='bingo'?t`${c.name} canta bingo. El operador lo está revisando.`:t`${c.name} canta línea. El operador lo está revisando.`),
+  S.calls.length&&!me.call&&t('Si tú también lo tienes, cántalo ahora.'),
+  ...S.log.map(c=>c.kind==='bingo'?c.ok?t`Bingo de ${c.name}, cartón ${c.card}: correcto.`:t`Bingo de ${c.name}, cartón ${c.card}: no concedido.`:c.ok?t`Línea de ${c.name}, cartón ${c.card}: correcta.`:t`Línea de ${c.name}, cartón ${c.card}: no concedida.`),
+  ...S.pays.map(x=>x.done?x.kind==='bingo'?t`${x.name} ha recibido ${euro(x.amount)} por el bingo.`:t`${x.name} ha recibido ${euro(x.amount)} por la línea.`:x.kind==='bingo'?t`${x.name} debe recibir ${euro(x.amount)} por el bingo.`:t`${x.name} debe recibir ${euro(x.amount)} por la línea.`)].filter(Boolean);
+ $('news').hidden=!feed.length;if($('news').dataset.k!==feed.join('|')){$('news').dataset.k=feed.join('|');$('news').replaceChildren(...feed.map(x=>make('p',x)))}
+ const cost=S.money?me.put||me.cards.length*S.money.price:0;$('purse').hidden=!cost;
+ if(cost)$('purse').textContent=me.put?t`Tu bolsa: ${euro(cost)}. Pago confirmado.`:t`Tu bolsa: ${euro(cost)}. Págaselo al operador para poder empezar.`;
+ $('change').hidden=!S.open||!!me.put;
+ $('calls').hidden=!k||S.over;
+ for(const[id,kind,label]of[['cl','line',t('¡Línea!')],['cb','bingo',t('¡Bingo!')]]){$(id).disabled=!!me.call||!!S.pend||!S.free[kind];$(id).textContent=me.call===kind?t('Comprobando…'):label}
  const cm=tr(cmsg);if($('cmsg').textContent!==cm)$('cmsg').textContent=cm;
  const key=LANG+deck+':'+me.cards.join();
  if($('cards').dataset.key!==key){
@@ -72,7 +89,7 @@ function autoMark(){
  marks=m;pending++;clearTimeout(timer);timer=setTimeout(push,250);
 }
 function mark(c,n){
- if($('auto').checked)return;
+ if($('auto').checked||S.over)return;
  const on=!has(c,n);
  for(const x of $('all').checked?S.me.cards:[c]){if(!CARDS[x-1].flat().includes(n))continue;const m=(marks[x]||[]).filter(v=>v!==n);marks={...marks,[x]:on?[...m,n]:m}}
  pending++;draw();clearTimeout(timer);timer=setTimeout(push,250);
@@ -85,7 +102,7 @@ async function push(){
 tiles($('tiles'),c=>{note='';peek=c;if(sel.includes(c))sel=sel.filter(x=>x!==c);else if(sel.length<MAX)sel=[...sel,c].sort((a,b)=>a-b);else note=tm`Ya tienes 6, el máximo.`;draw()});
 $('join').onsubmit=async e=>{e.preventDefault();try{const r=await send('join',{name:$('name').value});token=r.token;store.set(TK,token);store.set('bingo-online-name',$('name').value);$('jmsg').textContent=''}catch(x){$('jmsg').textContent=tr(errText(x))}};
 $('ok').onclick=async()=>{try{await send('cards',{cards:sel});edit=false;note='';S.me.cards=sel.slice();draw();scrollTo(0,0)}catch(x){note=errText(x);draw()}};
-$('quit').onclick=()=>confirmBox(t('¿Abandonar la sala?'),t('Tus cartones quedan libres y se pierden tus marcas.'),t('Abandonar sala'),async()=>{
+$('quit').onclick=()=>confirmBox(t('¿Abandonar la sala?'),S&&S.me&&S.me.put?t('Tu pago está confirmado: seguirás en la lista del operador hasta que te quite. Habla con él si te tiene que devolver el dinero.'):t('Tus cartones quedan libres y se pierden tus marcas.'),t('Abandonar sala'),async()=>{
  $('quit').disabled=true;clearTimeout(timer);pending=0;
  if(token)await Promise.race([send('leave',{}).catch(()=>{}),new Promise(r=>setTimeout(r,3000))]);
  forget(room);sayHome(t('Has abandonado la sala.'));
