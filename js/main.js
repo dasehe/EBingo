@@ -1,5 +1,5 @@
 const mem={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
-const show=id=>{document.body.append($(id).content.cloneNode(true));localize();$('lang').onclick=()=>setLang(LANG==='es'?'en':'es')};
+const show=id=>{document.body.append($(id).content.cloneNode(true));localize();$('lang').onclick=()=>setLang(LANG==='es'?'en':'es');fullButton()};
 // «bingo-online-rol»: op = al abrir la web se retoma la sala; vacío = se eligió volver al inicio
 function goHome(){mem.set('bingo-online-rol','');if(location.hash.length>1)location.href=location.pathname+'#';else location.reload()}
 function sayHome(text){try{sessionStorage.setItem('bingo-online-aviso',text)}catch{}goHome()}

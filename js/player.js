@@ -59,7 +59,7 @@ function draw(){
  }
  for(const a of $('cards').children){
   const c=+a.dataset.c,full=CARDS[c-1].filter(r=>r.every(n=>has(c,n))).length,m=(marks[c]||[]).length;
-  a.querySelector('p').textContent=full===3?t(t('¡Bingo!')):full===2?t`¡Dos líneas! · ${m} de 15`:full?t`¡Línea! · ${m} de 15`:t`${m} de 15`;
+  a.querySelector('p').textContent=full===3?t('¡Bingo!'):full===2?t`¡Dos líneas! · ${m} de 15`:full?t`¡Línea! · ${m} de 15`:t`${m} de 15`;
   a.classList.toggle('win',full===3);
   for(const b of a.querySelectorAll('[data-n]'))b.setAttribute('aria-pressed',has(c,+b.dataset.n));
  }

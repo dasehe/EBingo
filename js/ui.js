@@ -27,17 +27,24 @@ function party(){
  for(let i=0;i<60;i++){const e=make('i');e.style.cssText=`left:${Math.random()*100}%;background:${COL[i%9]};animation-delay:${Math.random()*.8}s`;b.append(e)}
  document.body.append(b);setTimeout(()=>b.remove(),4000);
 }
-// Pantalla completa y pantalla siempre encendida, para operador y jugadores
-function screenTools(){
+// Botón de pantalla completa de la cabecera
+function fullButton(){
  const root=document.documentElement,f=$('full'),ask=root.requestFullscreen||root.webkitRequestFullscreen,out=document.exitFullscreen||document.webkitExitFullscreen;
  const on=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
- const paint=()=>{f.textContent=on()?t('Salir de pantalla completa'):t('Pantalla completa')};
+ const paint=()=>{
+  const d=on()?'M9 3v6H3M15 3v6h6M9 21v-6H3M15 21v-6h6':'M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6';
+  f.innerHTML=`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="${d}"/></svg>`;
+  f.title=on()?t('Salir de pantalla completa'):t('Pantalla completa');f.setAttribute('aria-label',f.title);
+ };
  // En iPhone la web no puede pedirla: allí se consigue añadiéndola a la pantalla de inicio
  f.hidden=!ask||!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
- $('fullT').hidden=!f.hidden||matchMedia('(display-mode:standalone)').matches||!!navigator.standalone;
  f.onclick=async()=>{try{await(on()?out.call(document):ask.call(root,{navigationUI:'hide'}))}catch{}paint()};
- for(const e of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(e,paint);
- paint();
+ document.onfullscreenchange=document.onwebkitfullscreenchange=paint;
+ langHooks.push(paint);paint();
+}
+// Pantalla siempre encendida, para operador y jugadores
+function screenTools(){
+ $('fullT').hidden=!$('full').hidden||matchMedia('(display-mode:standalone)').matches||!!navigator.standalone;
  let lock=null,busy=false;
  let awakeOk=false;const say=ok=>{awakeOk=ok;$('awake').textContent=ok?t('La pantalla no se apagará mientras esta página esté a la vista.'):navigator.wakeLock?t('La pantalla puede apagarse. Toca la página para evitarlo; si no cambia, desactiva el ahorro de batería.'):t('Este navegador no permite mantener la pantalla encendida: alarga el tiempo de apagado en los ajustes del móvil.')};
  const awake=async()=>{
@@ -45,6 +52,6 @@ function screenTools(){
   if(!navigator.wakeLock)return say(false);
   busy=true;try{const l=lock=await navigator.wakeLock.request('screen');say(true);l.addEventListener('release',()=>{if(l===lock&&!document.hidden){say(false);setTimeout(awake,1000)}})}catch{say(false)}busy=false;
  };
- langHooks.push(()=>{paint();say(awakeOk)});
+ langHooks.push(()=>say(awakeOk));
  awake();document.addEventListener('visibilitychange',awake);document.addEventListener('pointerdown',awake);
 }
