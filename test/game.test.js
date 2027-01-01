@@ -1,6 +1,6 @@
 // node test/game.test.js
 const fs=require('fs'),vm=require('vm'),assert=require('assert'),d=__dirname+'/../js/';
-const {Game,wins,CARDS,makeDeck,current}=vm.runInNewContext(fs.readFileSync(d+'i18n.js','utf8')+fs.readFileSync(d+'cards.js','utf8')+';const MAX=5;'+fs.readFileSync(d+'game.js','utf8')+';({Game,wins,CARDS,makeDeck,current:()=>CARDS})',{crypto:globalThis.crypto,Date,Map});
+const {Game,wins,CARDS,makeDeck,current}=vm.runInNewContext(fs.readFileSync(d+'i18n.js','utf8')+fs.readFileSync(d+'cards.js','utf8')+';const MAX=5;'+fs.readFileSync(d+'theme.js','utf8')+fs.readFileSync(d+'game.js','utf8')+';({Game,wins,CARDS,makeDeck,current:()=>CARDS})',{crypto:globalThis.crypto,Date,Map});
 const g=new Game(null,()=>{}),D=(x=g)=>{x.op('draw');if(x.s.pend)x.reveal()},j=n=>g.player('join',{name:n}).token,a=j('Ana'),b=j('Luis'),no=(f,r)=>assert.throws(f,e=>e.known&&r.test(e.message));
 no(()=>j('ana'),/Ya hay alguien/);
 g.player('cards',{token:a,cards:[1]});no(()=>g.player('cards',{token:b,cards:[1]}),/ya es de Ana/);
@@ -47,6 +47,10 @@ h.op('draw');h.player('call',{token:x,kind:'line'});assert.equal(h.s.calls.lengt
 {const h=new Game(null,()=>{});h.op('set',{name:'Ana',cards:[1]});h.op('set',{name:'Luis',cards:[]});h.op('draw');
 const tr=()=>{no(()=>h.op('set',{name:'Leo',cards:[]}),/añadir jugadores/);no(()=>h.op('set',{id:2,name:'Luis',cards:[2]}),/partida empezada/)};tr();if(h.s.pend)h.reveal();tr();
 h.op('set',{id:1,name:'Anabel',cards:[1]});assert.equal(h.s.players[0].name,'Anabel');h.op('new',{});h.op('set',{name:'Leo',cards:[9]});assert.equal(h.s.players.length,3)}
+// Tema de la sala: se guarda, llega a los jugadores y solo admite colores válidos
+{const h=new Game(null,()=>{}),v=()=>JSON.stringify(h.view('').theme),c={bg:'#000000',card:'#111111',soft:'#222222',main:'#ff0000',ink:'#ffffff',line:'#333333'};assert.equal(v(),'{"id":"azul"}');
+h.op('theme',{id:'propio',c});assert.equal(v(),JSON.stringify({id:'propio',c}));h.op('theme',{id:'noche',c});assert.equal(v(),'{"id":"noche"}');assert.equal(new Game(JSON.parse(JSON.stringify(h.s)),()=>{}).s.theme.c.main,'#ff0000');
+for(const x of[{id:'propio',c:{...c,bg:'url(x)'}},{id:'toString'},{id:'propio'},{}]){h.op('theme',x);assert.equal(v(),'{"id":"azul"}')}}
 // Con dinero
 {const h=new Game(null,()=>{},{price:250,extra:0,carry:0,mode:'pct',fix:'line',val:20}),[x,y]=['Ana','Luis'].map(n=>h.player('join',{name:n}).token),m=q=>h.op('money',q),z=()=>{const p=h.prizes();return[p.pot,p.line,p.bingo].join()};
 h.player('cards',{token:x,cards:[1,3]});h.player('cards',{token:y,cards:[2]});no(()=>h.op('draw'),/pago de: Ana, Luis/);

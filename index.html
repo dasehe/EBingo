@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#eef2f8" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0f1828" media="(prefers-color-scheme:dark)">
 <meta name="description" content="Bingo de 90 bolas en red: crea una sala o entra con el código.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=21"></head><body>
+<link rel="stylesheet" href="style.css?v=23"></head><body>
 <template id="tHome"><header><div class="top"><h1>EBingo</h1><div class="tools"><button id="infoB" aria-haspopup="dialog" aria-label="Cómo se usa EBingo">i</button><button id="lang"></button><button id="full"></button></div></div></header><main>
 <p id="msg" class="warn" role="status" hidden></p>
 <div id="roles"><button id="goA"><svg viewBox="0 0 24 24" width="52" height="52" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="10" r="7.5"/><circle cx="9.5" cy="11.5" r="2"/><circle cx="14.5" cy="12" r="2"/><circle cx="12.3" cy="7.3" r="2"/><path d="M8 16.4 6 21h12l-2-4.6M19.5 10H22"/></svg><b>Soy administrador</b><span id="roleA"></span></button><button id="goP"><svg viewBox="0 0 24 24" width="52" height="52" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 5v14M15 5v14M3 12h18"/><circle cx="6" cy="8.5" r="1.3" fill="currentColor"/><circle cx="12" cy="15.5" r="1.3" fill="currentColor"/><circle cx="18" cy="8.5" r="1.3" fill="currentColor"/></svg><b>Soy jugador</b><span id="roleP"></span></button></div>
@@ -75,14 +75,17 @@
  <div class="box" id="cashBox"><h2>Bolsa de premios</h2><p id="bag"></p><button id="bagB">Añadir o quitar de la bolsa</button>
   <div><div><label for="mPrice">Precio por cartón</label><input id="mPrice" inputmode="decimal" autocomplete="off"></div></div>
   <label for="mMode">Reparto de los premios</label><select id="mMode"><option value="pct">En % de la bolsa</option><option value="amt">En créditos</option></select>
+  <p id="mMsg" role="status"></p>
   <div class="two"><div><label for="mLine">Línea</label><input id="mLine" inputmode="decimal" autocomplete="off"></div><div><label for="mBingo">Bingo</label><input id="mBingo" inputmode="decimal" autocomplete="off"></div></div>
-  <p id="mSum"></p><p id="mMsg" role="status"></p></div>
+  <p id="mSum"></p></div>
 </section>
 <section id="link" hidden>
  <div class="box"><h2>Para entrar</h2><p>Los jugadores abren esta dirección o escanean el código. Deja esta página abierta y a la vista mientras jugáis.</p><p>ID de la sala</p><p id="rid"></p><p id="url"></p><div id="qr"></div><div class="row"><button id="share" class="red" hidden>Compartir</button><button id="copy">Copiar enlace</button></div></div>
 </section>
 <section id="past" hidden><div class="box" id="scoreBox"><h2>Marcador</h2><ol id="score"></ol></div><div class="bar"><h2>Partidas anteriores</h2><button id="wipe">Borrar</button></div><p id="hnone">Todavía no hay partidas terminadas.</p><ul id="hist"></ul></section>
-<details class="box" id="more"><summary>Más opciones</summary><button id="fresh">Nueva partida</button>
+<details class="box" id="more"><summary>Más opciones</summary><section id="theme"><h3>Tema</h3><p>Se guarda con la sala y lo ven todos sus jugadores.</p><div id="thS"><button type="button" data-id="azul"><i></i><span>Azul</span></button><button type="button" data-id="noche"><i></i><span>Noche</span></button><button type="button" data-id="esmeralda"><i></i><span>Esmeralda</span></button><button type="button" data-id="burdeos"><i></i><span>Burdeos</span></button><button type="button" data-id="arena"><i></i><span>Arena</span></button><button type="button" data-id="propio"><i></i><span>Personalizado</span></button></div>
+<div id="thE" hidden><p>Toca qué parte quieres cambiar y elige su color.</p><div id="thP"><button type="button" data-k="bg"><i></i><span>Fondo</span></button><button type="button" data-k="card"><i></i><span>Paneles</span></button><button type="button" data-k="soft"><i></i><span>Menús</span></button><button type="button" data-k="main"><i></i><span>Acento</span></button><button type="button" data-k="ink"><i></i><span>Letras</span></button><button type="button" data-k="line"><i></i><span>Líneas y contornos</span></button></div><div id="thC"></div><label><input type="color" id="thX">Otro color</label><p id="thW" class="warn" role="status" hidden></p></div></section>
+<button id="fresh">Nueva partida</button>
 <p id="fullT" hidden>Para verlo a pantalla completa, añade esta página a la pantalla de inicio desde el menú Compartir del navegador.</p><p id="awake" role="status"></p>
 <button id="home">Volver al inicio</button>
 <button id="quit">Eliminar sala (finalizar juego)</button>
@@ -100,14 +103,15 @@
 <h3>Según tu dispositivo</h3><ul><li>Android: mejor con Chrome. El icono de arriba a la derecha pone la pantalla completa.</li><li>iPhone y iPad: mejor con Safari. Si no aparece ese icono, usa Compartir y «Añadir a pantalla de inicio». Hazlo antes de entrar en la sala y entra después con el ID o la cámara.</li><li>Ordenador: cómodo para llevar el bombo. No cierres la pestaña ni dejes que se suspenda.</li><li>En todos: evita el modo incógnito y el ahorro de batería.</li></ul>
 <h3>Tus datos</h3><p>La partida se guarda solo en vuestros dispositivos. No hay cuentas ni registro.</p>
 </dialog></template>
-<script src="vendor/peerjs.min.js?v=21"></script>
-<script src="vendor/qr.js?v=21"></script>
-<script src="js/i18n.js?v=21"></script>
-<script src="js/cards.js?v=21"></script>
-<script src="js/ui.js?v=21"></script>
-<script src="js/game.js?v=21"></script>
-<script src="js/net.js?v=21"></script>
-<script src="js/player.js?v=21"></script>
-<script src="js/operator.js?v=21"></script>
-<script src="js/main.js?v=21"></script>
+<script src="vendor/peerjs.min.js?v=23"></script>
+<script src="vendor/qr.js?v=23"></script>
+<script src="js/i18n.js?v=23"></script>
+<script src="js/cards.js?v=23"></script>
+<script src="js/ui.js?v=23"></script>
+<script src="js/theme.js?v=23"></script>
+<script src="js/game.js?v=23"></script>
+<script src="js/net.js?v=23"></script>
+<script src="js/player.js?v=23"></script>
+<script src="js/operator.js?v=23"></script>
+<script src="js/main.js?v=23"></script>
 </body></html>

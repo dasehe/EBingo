@@ -27,6 +27,16 @@ function party(){
  for(let i=0;i<60;i++){const e=make('i');e.style.cssText=`left:${Math.random()*100}%;background:${COL[i%9]};animation-delay:${Math.random()*.8}s`;b.append(e)}
  document.body.append(b);setTimeout(()=>b.remove(),4000);
 }
+// Mensaje de un formulario. Con error sale en rojo, justo debajo del campo que falla, y el campo queda señalado
+function formMsg(id,text,err,field){
+ const e=$(id),form=e.closest('form'),fresh=err&&text&&(e.textContent!==text||!e.classList.contains('err'));
+ for(const x of form?form.querySelectorAll('[aria-invalid]'):[])x.removeAttribute('aria-invalid');
+ if(err&&text&&field){$(field).after(e);$(field).setAttribute('aria-invalid','true')}else if(form){const r=form.querySelector('.row');if(r)r.before(e)}
+ e.textContent=text;e.classList.toggle('err',!!(err&&text));
+ if(fresh){e.style.animation='none';e.offsetWidth;e.style.animation='';buzz(80);if(e.offsetParent)e.scrollIntoView({block:'nearest'})}
+}
+// Al corregir, el aviso se quita
+document.addEventListener('input',e=>{const f=e.target.closest('form');e.target.removeAttribute('aria-invalid');if(f)for(const x of f.querySelectorAll('.err')){x.textContent='';x.classList.remove('err')}});
 // Botón de pantalla completa de la cabecera
 function fullButton(){
  const root=document.documentElement,f=$('full'),ask=root.requestFullscreen||root.webkitRequestFullscreen,out=document.exitFullscreen||document.webkitExitFullscreen;

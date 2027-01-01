@@ -35,7 +35,7 @@ const myRoom=()=>{const r=mem.get('bingo-online-ultima')||'';return r&&mem.get(k
 // Lee el QR con la cámara: con el lector del navegador si lo tiene o, si no, con jsQR, que solo se descarga aquí.
 // De lo leído solo se usa el ID de la sala; nunca se abre la dirección del QR
 async function scanRoom(found){
- const box=$('cam'),video=$('camV'),say=x=>{$('camM').textContent=x};let stream=null,done=false;
+ const box=$('cam'),video=$('camV'),say=(x,bad)=>{$('camM').textContent=x;$('camM').classList.toggle('err',!!bad)};let stream=null,done=false;
  const stop=()=>{done=true;if(stream)stream.getTracks().forEach(x=>x.stop());video.srcObject=null};
  box.onclose=stop;$('camX').onclick=()=>box.close();say(t('Abriendo la cámara…'));box.showModal();
  try{
@@ -52,10 +52,10 @@ async function scanRoom(found){
     else{const k=Math.min(1,720/Math.max(video.videoWidth,video.videoHeight));c.width=video.videoWidth*k;c.height=video.videoHeight*k;g.drawImage(video,0,0,c.width,c.height);const r=jsQR(g.getImageData(0,0,c.width,c.height).data,c.width,c.height);text=r?r.data:''}
    }
    if(done)return;
-   if(text){const id=text.includes('#')?roomOf(text):'';if(id){box.close();return found(id)}say(t('Ese QR no es de una sala de EBingo.'))}
+   if(text){const id=text.includes('#')?roomOf(text):'';if(id){box.close();return found(id)}say(t('Ese QR no es de una sala de EBingo.'),true)}
    await new Promise(r=>setTimeout(r,150));
   }
- }catch(e){if(done)return;stop();say(e.name==='NotAllowedError'?t('La cámara está bloqueada. Permítela en los ajustes del navegador o escribe el ID de la sala.'):t('No se ha podido usar la cámara. Escribe el ID de la sala.'))}
+ }catch(e){if(done)return;stop();say(e.name==='NotAllowedError'?t('La cámara está bloqueada. Permítela en los ajustes del navegador o escribe el ID de la sala.'):t('No se ha podido usar la cámara. Escribe el ID de la sala.'),true)}
 }
 function startOp(money,room,peer){mem.set('bingo-online-rol','op');document.body.className='op';show('tOp');operator(money,room,peer);scrollTo(0,0)}
 addEventListener('hashchange',()=>location.reload());
@@ -68,7 +68,7 @@ else if(sala&&mem.get('bingo-online-rol')!=='')takeRoom().then(ok=>ok?startOp():
 else home();
 function home(warn,at){
  if(location.hash.length>1)history.replaceState(null,'',location.pathname+location.search);
- show('tHome');const tell=x=>{$('msg').hidden=false;$('msg').textContent=x;scrollTo(0,0)};if(warn)tell(warn);
+ show('tHome');const tell=x=>{$('msg').hidden=false;$('msg').textContent=x;$('msg').classList.add('err');scrollTo(0,0)};if(warn)tell(warn);
  try{const text=sessionStorage.getItem('bingo-online-aviso');if(text){sessionStorage.removeItem('bingo-online-aviso');$('msg').hidden=false;$('msg').textContent=text}}catch{}
  // Portada: dos botones y, al elegir, sus opciones. Va en el historial para que «atrás» vuelva a los dos botones
  const role=v=>{if(!$('roles'))return;$('roles').hidden=!!v;$('roleX').hidden=!v;$('vA').hidden=v!=='A';$('vP').hidden=v!=='P'};
@@ -86,18 +86,18 @@ function home(warn,at){
  let tries=0;$('new').onclose=()=>{tries++;$('newOk').disabled=false};
  $('newF').onsubmit=async e=>{
   e.preventDefault();if($('newOk').disabled)return;const p=cents($('price').value),name=$('rname').value.trim(),room=slug(name)&&roomOf(slug(name));
-  if(name&&!room){$('newM').textContent=t('El nombre de la sala necesita de 4 a 20 letras o números.');return}
-  if($('cash').checked&&!(p>0)){$('newM').textContent=t('Escribe el precio del cartón, por ejemplo 2 o 0,50.');return}
-  const mine=++tries,money=$('cash').checked?{price:p,extra:0,carry:0,mode:'pct',fix:'line',val:20}:null,stop=x=>{$('newM').textContent=x;$('newOk').disabled=false};
-  $('newOk').disabled=true;$('newM').textContent=t('Comprobando que el nombre esté libre…');
+  if(name&&!room){formMsg('newM',t('El nombre de la sala necesita de 4 a 20 letras o números.'),true,'rname');return}
+  if($('cash').checked&&!(p>0)){formMsg('newM',t('Escribe el precio del cartón, por ejemplo 2 o 0,50.'),true,'price');return}
+  const mine=++tries,money=$('cash').checked?{price:p,extra:0,carry:0,mode:'pct',fix:'line',val:20}:null,stop=(x,f)=>{formMsg('newM',x,true,f);$('newOk').disabled=false};
+  $('newOk').disabled=true;formMsg('newM',t('Comprobando que el nombre esté libre…'));
   if(!await takeRoom()){if(mine===tries)stop(TAKEN());return}
   let id,peer;for(let i=0;i<5;i++){id=room||code(8);peer=await reserve(id);if(room||peer!=='taken'||mine!==tries)break}
   if(mine!==tries){if(peer&&peer.destroy)peer.destroy();return}
-  if(peer==='taken')return stop(t`Ya hay una sala abierta con el nombre «${id}». Elige otro.`);
+  if(peer==='taken')return stop(t`Ya hay una sala abierta con el nombre «${id}». Elige otro.`,'rname');
   if(!peer)return stop(t('No se ha podido comprobar el nombre. Mira tu conexión y prueba otra vez.'));
   dropRoom();open(money,id,peer);
  };
- $('mk').onclick=()=>{$('newP').hidden=!sala;$('newM').textContent='';$('new').showModal()};
+ $('mk').onclick=()=>{$('newP').hidden=!sala;formMsg('newM','');$('new').showModal()};
  $('del').disabled=!sala;$('del').onclick=()=>confirmBox(t('¿Eliminar la sala?'),t('Se borran la partida, los jugadores, el historial y el marcador. No se puede deshacer.'),t('Eliminar sala'),()=>take(()=>{dropRoom();sayHome(t('La sala se ha eliminado.'))}));
  // Jugador
  const last=myRoom(),tk=last&&mem.get(keyOf(last)),mine=!!tk;
@@ -113,6 +113,6 @@ function home(warn,at){
   forget(last);if(asked&&asked!==last)location.hash=asked;else sayHome(t('Has abandonado la sala.'));
  });
  $('scan').hidden=!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);$('scan').onclick=()=>scanRoom(id=>{location.hash=id});
- $('go').onsubmit=e=>{e.preventDefault();const c=roomOf($('rc').value);if(c)location.hash=c;else tell(BADCODE())};
+ $('go').onsubmit=e=>{e.preventDefault();const c=roomOf($('rc').value);if(c)location.hash=c;else{tell(BADCODE());$('rc').setAttribute('aria-invalid','true')}};
 }
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});

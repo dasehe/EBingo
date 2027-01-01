@@ -2,12 +2,15 @@ function player(){
 const room=roomOf(location.hash),TK=keyOf(room);
 const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
 let token=store.get(TK)||'',S=null,marks={},sel=[],edit=false,note='',peek=0,pending=0,saving=false,timer=0;
+// El último tema de esta sala, para no ver otros colores mientras se conecta
+let themeKey='';const dress=x=>{const k=JSON.stringify(x);if(k===themeKey)return;themeKey=k;applyTheme(x);store.set('bingo-online-vista',JSON.stringify({room,theme:x}))};
+try{const v=JSON.parse(store.get('bingo-online-vista'));if(v&&v.room===room)dress(cleanTheme(v.theme))}catch{}
 const has=(c,n)=>(marks[c]||[]).includes(n);
 const send=playerNet(room,()=>token,d=>{
  // Si el administrador aún tiene abierta una versión anterior, faltan estos datos
  const late=k=>!d[k]||d[k].n===d.drawn.length;d={calls:[],log:[],pays:[],free:{line:late('line'),bingo:late('bingo')},pend:0,got:true,...d};
  d.taken={};for(const[n,cs]of d.own||[])for(const c of cs)d.taken[c]=n;
- const before=S;S=d;setDeck(d.deck||0);const swapped=!!before&&(before.deck||0)!==(d.deck||0);
+ dress(cleanTheme(d.theme));const before=S;S=d;setDeck(d.deck||0);const swapped=!!before&&(before.deck||0)!==(d.deck||0);
  // Solo se recuerda como «mi sala» aquella en la que ya se ha entrado
  if(d.me)mem.set('bingo-online-ultima',room);else if(d.gone&&token){token='';forget(room)}
  if(!d.me){edit=false;sel=[];marks={};pending=0}
@@ -49,7 +52,7 @@ function draw(){
   placeToasts();
   $('tiles').hidden=$('bar').hidden=!S.open;
   paintTiles($('tiles'),S.taken,sel,true);
-  $('sum').textContent=note?tr(note):sel.length?t`${sel.length} de ${MAX}: ${sel.join(', ')}`+(S.money?' · '+cred(sel.length*S.money.price):''):t('Ningún cartón elegido');
+  $('sum').classList.toggle('err',!!note&&!/generado/.test(note[0]));$('sum').textContent=note?tr(note):sel.length?t`${sel.length} de ${MAX}: ${sel.join(', ')}`+(S.money?' · '+cred(sel.length*S.money.price):''):t('Ningún cartón elegido');
   $('ok').disabled=!sel.length;
   $('peek').replaceChildren(...(peek?[make('p',t`Cartón ${peek}`),grid(peek,n=>make('span',n))]:[]));
   return;
@@ -124,7 +127,7 @@ async function push(){
  saving=false;if(pending)timer=setTimeout(push,1500);
 }
 tiles($('tiles'),c=>{note='';peek=c;if(sel.includes(c))sel=sel.filter(x=>x!==c);else if(sel.length<MAX)sel=[...sel,c].sort((a,b)=>a-b);else note=tm`Ya tienes ${MAX}, el máximo.`;draw()});
-$('join').onsubmit=async e=>{e.preventDefault();try{const r=await send('join',{name:$('name').value});token=r.token;store.set(TK,token);store.set('bingo-online-name',$('name').value);$('jmsg').textContent=''}catch(x){$('jmsg').textContent=tr(errText(x))}};
+$('join').onsubmit=async e=>{e.preventDefault();try{const r=await send('join',{name:$('name').value});token=r.token;store.set(TK,token);store.set('bingo-online-name',$('name').value);formMsg('jmsg','')}catch(x){formMsg('jmsg',tr(errText(x)),true,'name')}};
 $('ok').onclick=async()=>{try{await send('cards',{cards:sel});edit=false;note='';S.me.cards=sel.slice();draw();scrollTo(0,0)}catch(x){note=errText(x);draw()}};
 $('quit').onclick=()=>confirmBox(t('¿Abandonar la sala?'),S&&S.me&&S.me.put?t('Tu pago está confirmado: seguirás en la lista del administrador del juego hasta que te quite. Habla con él si te tiene que devolver los créditos.'):t('Tus cartones quedan libres y se pierden tus marcas.'),t('Abandonar sala'),async()=>{
  $('quit').disabled=true;clearTimeout(timer);pending=0;

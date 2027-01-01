@@ -175,6 +175,7 @@ class Game{
    p=p||this.add(n);p.name=n;this.setCards(p,cs);
   }else if(act==='kick'){s.players=s.players.filter(p=>p.id!==q.id);s.calls=s.calls.filter(c=>c.pid!==q.id)}
   else if(act==='wipe')s.hist=[];
+  else if(act==='theme')s.theme=cleanTheme(q);
   else if(act==='shuffle'){
    if(this.started())bad(tm`La partida ya ha empezado: no se pueden cambiar los cartones.`);
    s.deck=rnd(2**31-1)+1;setDeck(s.deck);for(const p of s.players)p.marks={};
@@ -192,7 +193,8 @@ class Game{
   const s=this.s;
   const p=token&&s.players.find(x=>x.token===token);
   const z=this.prizes(),name=id=>(s.players.find(x=>x.id===id)||{}).name||'';
-  return{pend:s.pend?s.pend.n:0,got:!!p&&this.acks.has(p.id),over:this.over(),free:{line:this.free('line'),bingo:this.free('bingo')},
+  const th=cleanTheme(s.theme);
+  return{theme:th.id==='propio'?th:{id:th.id},pend:s.pend?s.pend.n:0,got:!!p&&this.acks.has(p.id),over:this.over(),free:{line:this.free('line'),bingo:this.free('bingo')},
    calls:s.calls.map(c=>({name:name(c.pid),kind:c.kind,card:c.card})),log:s.log,pays:s.pays.map(({name,kind,amount,done})=>({name,kind,amount,done})),
    money:z&&{price:s.money.price,pot:z.pot,line:z.line,bingo:z.bingo},
    gone:!!token&&!p,deck:s.deck||0,game:s.game,drawn:s.drawn,line:s.line,bingo:s.bingo,n:s.players.length,own:s.players.filter(x=>x.cards.length).map(x=>[x.name,x.cards]),open:!this.started(),me:p?{name:p.name,put:p.put||0,cards:p.cards,marks:p.marks,note:p.note||null,call:(s.calls.find(c=>c.pid===p.id)||{}).kind||''}:null};

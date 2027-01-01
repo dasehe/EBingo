@@ -1,6 +1,6 @@
 // node test/i18n.test.js: todo texto usado tiene traducción y los huecos {n} coinciden
 const fs=require('fs'),vm=require('vm'),assert=require('assert'),d=__dirname+'/../';
-const src=['ui','game','net','player','operator','main'].map(f=>fs.readFileSync(d+`js/${f}.js`,'utf8')).join('\n');
+const src=['ui','theme','game','net','player','operator','main'].map(f=>fs.readFileSync(d+`js/${f}.js`,'utf8')).join('\n');
 const {EN,t,tr,tm}=vm.runInNewContext(fs.readFileSync(d+'js/i18n.js','utf8')+";LANG='en';({EN,t,tr,tm})",{navigator:{language:'en-US'}});
 const used=new Set();
 for(const m of src.matchAll(/\bt\('([^']*)'\)/g))used.add(m[1]);

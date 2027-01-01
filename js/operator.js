@@ -9,11 +9,14 @@ const store=()=>{try{localStorage.setItem('bingo-online-sala',JSON.stringify(gam
 const op=async(act,x)=>game.op(act,x);
 let S=game.s,tab=game.started()?'play':S.players.length?'people':'link',timer=0,busy=false,edId=0,pref={speed:5,voice:true};
 try{pref={...pref,...JSON.parse(localStorage.getItem('bingo-online-pref'))}}catch{}
+// Una sala nueva empieza con el último tema usado
+if(!saved)game.s.theme=cleanTheme(pref.theme);
+const paintTheme=themeEditor(()=>cleanTheme(game.s.theme),x=>{run('theme',x);pref.theme=game.s.theme;keep()});let themeKey='';
 const keep=()=>{try{localStorage.setItem('bingo-online-pref',JSON.stringify(pref))}catch{}draw()};
 let st='wait';
 const url=location.href.split('#')[0]+'#'+game.s.room;
-const status=x=>{if(x)st=x;if(x==='ok'&&!game.s.up){game.s.up=true;store()}$('off').hidden=st==='ok'&&!unsaved;if(!$('off').hidden)$('off').textContent=st==='ok'?t('Este navegador no deja guardar: no recargues la página o se perderá la partida.'):st==='busy'&&!game.s.up?t`El nombre «${game.s.room}» ya lo usa otra sala, o se está liberando. Reintentando… Si no cambia, crea la sala con otro nombre.`:st==='busy'?t('La sala está abierta en otra pestaña o se está liberando tras recargar. Reintentando…'):t('Conectando la sala… Todavía no pueden entrar jugadores nuevos.');draw()};
-function fail(e){$('off').hidden=false;$('off').textContent=e.known?tr(e.msg):t('No se ha podido hacer.')}
+const status=x=>{if(x)st=x;if(x==='ok'&&!game.s.up){game.s.up=true;store()}$('off').hidden=st==='ok'&&!unsaved;$('off').classList.toggle('err',unsaved);if(!$('off').hidden)$('off').textContent=st==='ok'?t('Este navegador no deja guardar: no recargues la página o se perderá la partida.'):st==='busy'&&!game.s.up?t`El nombre «${game.s.room}» ya lo usa otra sala, o se está liberando. Reintentando… Si no cambia, crea la sala con otro nombre.`:st==='busy'?t('La sala está abierta en otra pestaña o se está liberando tras recargar. Reintentando…'):t('Conectando la sala… Todavía no pueden entrar jugadores nuevos.');draw()};
+function fail(e){$('off').hidden=false;$('off').classList.add('err');$('off').textContent=e.known?tr(e.msg):t('No se ha podido hacer.')}
 const run=(a,x)=>op(a,x).catch(fail);
 function say(t){if(pref.voice)speak(t)}
 function paintVoice(){
@@ -31,7 +34,7 @@ let qrFor='';
 // Solo se rehace lo que cambia: si no, un toque a mitad del cambio se pierde
 const seen={};const redo=(id,key,fn)=>{key=LANG+JSON.stringify(key);if(seen[id]!==key){seen[id]=key;$(id).replaceChildren(...fn())}};
 function draw(){
- S=game.s;const d=S.drawn,n=d[d.length-1];
+ S=game.s;const d=S.drawn,n=d[d.length-1],tk=LANG+JSON.stringify(S.theme);if(tk!==themeKey){themeKey=tk;applyTheme(S.theme);paintTheme()}
  for(const b of document.querySelectorAll('[data-tab]')){b.setAttribute('aria-selected',b.dataset.tab===tab);$(b.dataset.tab).hidden=b.dataset.tab!==tab}
  $('who').textContent=t`Sala ${game.s.room}`;$('tp').textContent=t`Jugadores (${S.players.length})`;
  if($('big').dataset.n!==''+n){$('big').dataset.n=''+n;const b=ball(n);b.classList.add('big');$('big').replaceChildren(b)}
@@ -107,7 +110,7 @@ function paintMoney(z,started){
  const own=pct?n(m.val):plain(m.val),rest=pct?n(100-m.val):plain(Math.max(0,z.pot-m.val));
  put('mLine',m.fix==='line'?own:rest);put('mBingo',m.fix==='line'?rest:own);
  $('mSum').textContent=t`Línea: ${cred(z.line)}`+' · '+t`Bingo: ${cred(z.bingo)}`;
- $('mMsg').textContent=mErr?tr(mErr):z.ok?m.carry&&!started?t`Incluye ${cred(m.carry)} de la partida anterior.`:'':t('El premio no puede superar la bolsa.');
+ formMsg('mMsg',mErr?tr(mErr):z.ok?m.carry&&!started?t`Incluye ${cred(m.carry)} de la partida anterior.`:'':t('El premio no puede superar la bolsa.'),!!mErr||!z.ok);
 }
 let mErr='';
 const setMoney=q=>{try{mErr='';game.op('money',q)}catch(e){mErr=e.known?e.msg:tm`Escribe una cantidad válida.`;draw()}};
@@ -120,19 +123,19 @@ function moveBag(sign){
  if(!(n>0))err=t('Escribe una cantidad válida.');
  else if(sign<0&&n>max)err=max?t`Puedes quitar como máximo ${cred(max)}.`:t('No hay nada que puedas quitar: toda la bolsa es de los jugadores.');
  else try{game.op('money',{extra:m.extra+sign*n});$('bagD').close()}catch(e){err=tr(errText(e))}
- $('bagM').textContent=err;
+ formMsg('bagM',err,true,'bagN');
 }
-$('bagB').onclick=()=>{$('bagN').value=$('bagM').textContent='';paintBag();$('bagD').showModal()};$('bagX').onclick=()=>$('bagD').close();
+$('bagB').onclick=()=>{$('bagN').value='';formMsg('bagM','');paintBag();$('bagD').showModal()};$('bagX').onclick=()=>$('bagD').close();
 $('bagF').onsubmit=e=>{e.preventDefault();moveBag(1)};$('bagQ').onclick=()=>moveBag(-1);
 $('mLine').oninput=e=>setMoney({fix:'line',val:prizeVal(e.target.value)});$('mBingo').oninput=e=>setMoney({fix:'bingo',val:prizeVal(e.target.value)});
 // Al cambiar entre % y créditos se conserva el reparto
 $('mMode').onchange=e=>{const z=game.prizes(),m=S.money,mode=e.target.value,now=m.fix==='line'?z.line:z.bingo;setMoney({mode,val:mode==='pct'?z.pot?Math.round(now/z.pot*1e4)/100:20:now})};
 for(const id of['mPrice','mLine','mBingo'])$(id).onblur=()=>{mErr='';setTimeout(draw)};
-function openEd(p){edId=p?p.id:0;$('edT').textContent=p?t('Editar jugador'):t('Añadir jugador');$('edN').value=p?p.name:'';$('edC').value=p?p.cards.join(', '):'';$('edM').textContent='';$('ed').showModal()}
-$('edF').onsubmit=async e=>{e.preventDefault();const v=$('edC').value.trim(),cards=v?v.split(/[\s,;.]+/).filter(Boolean).map(Number):[];try{await op('set',{id:edId,name:$('edN').value,cards});$('ed').close()}catch(x){$('edM').textContent=tr(errText(x))}};
+function openEd(p){edId=p?p.id:0;$('edT').textContent=p?t('Editar jugador'):t('Añadir jugador');$('edN').value=p?p.name:'';$('edC').value=p?p.cards.join(', '):'';formMsg('edM','');$('ed').showModal()}
+$('edF').onsubmit=async e=>{e.preventDefault();const v=$('edC').value.trim(),cards=v?v.split(/[\s,;.]+/).filter(Boolean).map(Number):[];try{await op('set',{id:edId,name:$('edN').value,cards});$('ed').close()}catch(x){const m=errText(x);formMsg('edM',tr(m),true,/nombre|llamado/.test(m[0])?'edN':/cart|ya es de/i.test(m[0])?'edC':'')}};
 $('edX').onclick=()=>$('ed').close();$('resX').onclick=()=>{const c=shown;shown=null;$('res').close();if(c)run('reject',{id:c.pid})};$('res').oncancel=e=>{if(shown)e.preventDefault()};$('no').onclick=()=>$('ask').close();$('add').onclick=()=>openEd();
 document.querySelector('nav').onclick=e=>{if(e.target.dataset.tab){tab=e.target.dataset.tab;draw()}};
-$('chk').onsubmit=e=>{e.preventDefault();const c=+$('cnum').value;if(!S)return;if(Number.isInteger(c)&&c>0&&c<=TOTAL){$('cnum').value='';$('cnum').blur();check(c)}else{$('cnum').value='';$('cnum').placeholder=t`Del 1 al ${TOTAL}`}};
+$('chk').onsubmit=e=>{e.preventDefault();const c=+$('cnum').value;if(!S)return;if(Number.isInteger(c)&&c>0&&c<=TOTAL){$('cnum').value='';$('cnum').removeAttribute('aria-invalid');$('cnum').blur();check(c)}else{$('cnum').value='';$('cnum').placeholder=t`Del 1 al ${TOTAL}`;$('cnum').setAttribute('aria-invalid','true')}};
 // La primera bola empieza el juego: se confirma antes, también con el automático
 function begin(go){
  if(S.drawn.length)return go();
