@@ -1,0 +1,76 @@
+// Conexión directa entre navegadores (WebRTC). El servidor público de PeerJS solo presenta a los móviles; la partida no pasa por él.
+const PID=r=>'bingo90-'+r,popts=()=>window.PEER_OPTS||{};
+// Operador: atiende a los jugadores. onState('ok'|'wait'|'busy')
+function hostNet(game,onState){
+ let peer=null,retry=0;const conns=new Map(); // conexión → {token, at}
+ const tell=(c,m)=>{try{if(c.open)c.send(m)}catch{}};
+ const drop=c=>{conns.delete(c);try{c.close()}catch{}};
+ const again=ms=>{clearTimeout(retry);retry=setTimeout(boot,ms)};
+ function boot(){
+  clearTimeout(retry);
+  if(peer&&!peer.destroyed){if(!peer.disconnected)return;try{peer.reconnect();return}catch{}}
+  const p=peer=new Peer(PID(game.s.room),popts());
+  p.on('open',()=>onState('ok'));
+  p.on('disconnected',()=>{if(p===peer&&!p.destroyed){onState('wait');again(3000)}});
+  p.on('error',e=>{
+   if(p!==peer||e.type==='peer-unavailable'||e.type==='webrtc')return;
+   // Tras recargar, el servidor tarda unos segundos en soltar el código de la sala
+   onState(e.type==='unavailable-id'?'busy':'wait');
+   if(p.destroyed||e.type==='unavailable-id'){if(!p.destroyed){peer=null;p.destroy()}}
+   again(4000);
+  });
+  p.on('connection',c=>{
+   if(conns.size>=MAXP*2+5){c.on('open',()=>c.close());return}
+   conns.set(c,{token:'',at:Date.now()});
+   c.on('data',m=>{
+    const k=conns.get(c);if(!k||!m||typeof m!=='object')return;k.at=Date.now();
+    if(m.t==='hi'){k.token=String(m.token||'');touch(k);tell(c,{t:'state',d:game.view(k.token)});all()}
+    else if(m.t==='ping'){touch(k);tell(c,{t:'pong'})}
+    else if(m.t==='req'){
+     let r;try{const q=m.q&&typeof m.q==='object'?m.q:{};r=game.player(m.act,{...q,token:k.token});if(r.token)k.token=r.token}catch(e){r={error:e.known?e.message:'Petición no válida.'}}
+     tell(c,{t:'res',id:m.id,r});if(r.token)tell(c,{t:'state',d:game.view(k.token)});
+    }
+   });
+   c.on('close',()=>{const k=conns.get(c);conns.delete(c);if(k&&![...conns.values()].some(x=>x.token===k.token)){const p=game.s.players.find(x=>x.token===k.token);if(p)game.seen.delete(p.id)}onState()});
+   c.on('error',()=>drop(c));
+  });
+ }
+ const touch=k=>{const p=k.token&&game.s.players.find(x=>x.token===k.token);if(p)game.seen.set(p.id,Date.now())};
+ const all=()=>{for(const[c,k]of conns)tell(c,{t:'state',d:game.view(k.token)});onState()};
+ setInterval(()=>{for(const[c,k]of conns)if(Date.now()-k.at>20000)drop(c);onState()},5000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)boot()});
+ addEventListener('pagehide',e=>{if(!e.persisted&&peer)peer.destroy()});
+ boot();return{all};
+}
+// Jugador: una conexión con el operador que se rehace sola
+function playerNet(room,getToken,onData,onState){
+ let peer=null,conn=null,at=0,began=0,seq=0;const wait=new Map();
+ const fail=()=>{for(const w of wait.values())w.no(new Error('red'));wait.clear()};
+ function boot(){
+  began=at=Date.now();fail();conn=null;if(peer){const o=peer;peer=null;o.destroy()}
+  const p=peer=new Peer(popts());
+  p.on('open',()=>{
+   if(p!==peer||conn)return;const c=conn=p.connect(PID(room),{reliable:true,serialization:'json'});
+   c.on('open',()=>{if(c===conn){at=Date.now();c.send({t:'hi',token:getToken()})}});
+   c.on('data',m=>{
+    if(c!==conn)return;at=Date.now();onState('ok');
+    if(m.t==='state')onData(m.d);
+    else if(m.t==='res'){const w=wait.get(m.id);wait.delete(m.id);if(w)m.r.error?w.no(Object.assign(new Error(m.r.error),{known:true})):w.ok(m.r)}
+   });
+   c.on('close',()=>{if(c===conn)lost()});c.on('error',()=>{if(c===conn)lost()});
+  });
+  p.on('error',e=>{if(p===peer)lost(e.type==='peer-unavailable'?'none':'')});
+ }
+ let timer=0;const lost=why=>{onState(why||'lost');fail();clearTimeout(timer);timer=setTimeout(boot,2500)};
+ setInterval(()=>{
+  if(conn&&conn.open){try{conn.send({t:'ping'})}catch{}}
+  if(Date.now()-at>(conn&&conn.open?14000:20000)){onState('lost');clearTimeout(timer);boot()}
+ },4000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-at>9000&&Date.now()-began>5000){clearTimeout(timer);boot()}});
+ boot();
+ return(act,q)=>new Promise((ok,no)=>{
+  if(!conn||!conn.open)return no(new Error('red'));
+  const id=++seq;wait.set(id,{ok,no});conn.send({t:'req',id,act,q});
+  setTimeout(()=>{if(wait.delete(id))no(new Error('red'))},8000);
+ });
+}

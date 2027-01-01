@@ -4,4 +4,11 @@ Bingo de 90 bolas en red, solo con el navegador. El operador crea una sala y lle
 
 Los móviles se conectan directamente entre sí con WebRTC (PeerJS), así que la página del operador debe quedar abierta y a la vista durante la partida.
 
-Todo está en `index.html`. Incluye peerjs 1.5.5 (MIT), qrcode-generator 2.0.4 (MIT) y Lilita One (OFL 1.1).
+Incluye peerjs 1.5.5 (MIT), qrcode-generator 2.0.4 (MIT) y Lilita One (OFL 1.1).
+
+## Archivos
+
+- `js/game.js`: reglas y estado de la partida, en el navegador del operador.
+- `js/net.js`: conexión entre móviles. `js/operator.js` y `js/player.js`: las dos pantallas.
+- `js/cards.js`: los 100 cartones. No cambiar ni reordenar.
+- Prueba de las reglas: `node test/game.test.js`.

@@ -1,0 +1,8 @@
+// Primero la red, para tener siempre la última versión; sin red, la copia guardada
+const C='ebingo',F=['./', 'style.css', 'vendor/lilita.woff2', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'vendor/peerjs.min.js', 'vendor/qr.js', 'js/cards.js', 'js/ui.js', 'js/game.js', 'js/net.js', 'js/player.js', 'js/operator.js', 'js/main.js'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(f=>new Request(f,{cache:'no-cache'})))).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+self.addEventListener('fetch',e=>{
+ if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;
+ e.respondWith(fetch(e.request,{cache:'no-cache'}).then(r=>{if(r.ok){const k=r.clone();e.waitUntil(caches.open(C).then(c=>c.put(e.request,k)))}return r}).catch(()=>caches.match(e.request,{ignoreSearch:true}).then(r=>r||(e.request.mode==='navigate'?caches.match('./'):0)||Response.error())));
+});
