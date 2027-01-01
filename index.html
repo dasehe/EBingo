@@ -55,12 +55,13 @@
   <div class="stage"><div id="big" role="status"></div><div><p id="count"></p><p id="recv" role="status"></p><div id="last" class="row"></div></div></div>
   <p id="prize" hidden></p>
   <button id="draw" class="red">Sacar bola</button>
-  <form id="chk" class="chk"><input id="cnum" inputmode="numeric" maxlength="3" placeholder="N.º de cartón" aria-label="Número de cartón"><button class="on">Comprobar</button></form>
-  <p id="won"></p>
-  <div class="two"><button id="auto"></button><select id="speed" aria-label="Velocidad del automático"><option value="3">Cada 3 s</option><option value="5">Cada 5 s</option><option value="8">Cada 8 s</option><option value="12">Cada 12 s</option></select>
-  <button id="voice"></button><button id="fresh">Nueva partida</button></div>
+  <div class="two"><button id="auto"></button><select id="speed" aria-label="Velocidad del automático"><option value="3">Cada 3 s</option><option value="5">Cada 5 s</option><option value="8">Cada 8 s</option><option value="12">Cada 12 s</option></select></div>
  </div>
  <div id="board"></div>
+ <details class="box" id="chkD"><summary>Comprobar un cartón</summary>
+  <form id="chk" class="chk"><input id="cnum" inputmode="numeric" maxlength="3" placeholder="N.º de cartón" aria-label="Número de cartón"><button class="red">Comprobar</button></form>
+  <p id="won"></p>
+ </details>
 </section>
 <section id="people" hidden>
 <p id="exp" class="warn" role="status" hidden>Con más de 10 jugadores la función es experimental: puede haber retrasos o cortes.</p>
@@ -75,9 +76,11 @@
  <p id="none">Cuando alguien entre aparecerá aquí con sus cartones.</p><ul id="list"></ul>
 </section>
 <section id="past" hidden><div class="box" id="scoreBox"><h2>Marcador</h2><ol id="score"></ol></div><div class="bar"><h2>Partidas anteriores</h2><button id="wipe">Borrar</button></div><p id="hnone">Todavía no hay partidas terminadas.</p><ul id="hist"></ul></section>
+<details class="box" id="more"><summary>Más opciones</summary><div class="two"><button id="voice"></button><button id="fresh">Nueva partida</button></div>
 <p id="fullT" hidden>Para verlo a pantalla completa, añade esta página a la pantalla de inicio desde el menú Compartir del navegador.</p><p id="awake" role="status"></p>
 <button id="home">Volver al inicio</button>
 <button id="quit">Eliminar sala (finalizar juego)</button>
+</details>
 </main>
 <dialog id="ask"><h2 id="askT"></h2><p id="askP"></p><div class="row"><button id="no">Cancelar</button><button id="alt"></button><button id="yes" class="red"></button></div></dialog>
 <dialog id="res"><h2 id="resT"></h2><p id="resP"></p><p id="resO" role="status"></p><div id="resG" class="small"></div><div class="row"><button id="resX">Cerrar</button><button id="giveL">Dar línea</button><button id="giveB" class="red">Dar bingo</button></div></dialog>

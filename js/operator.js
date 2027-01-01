@@ -41,7 +41,7 @@ function draw(){
  $('auto').textContent=timer?t('Parar automático'):t('Automático');$('auto').classList.toggle('on',!!timer);$('speed').value=pref.speed;$('voice').textContent=pref.voice?t('Voz activada'):t('Voz apagada');
  $('fresh').disabled=!!owed.length||!!S.pend||!!S.money&&!started;paintMoney(z,started);
  $('won').textContent=[[t('Línea'),S.line],[t('Bingo'),S.bingo]].filter(x=>x[1]).map(([k,w])=>t`${k}: ${who(w.who)}, cartón ${who(w.card)}, bola ${w.n}.`).join(' ');
- $('solo').hidden=S.players.length>1;
+ $('solo').hidden=S.players.length>1||started;
  if(qrFor!==url){qrFor=url;$('rid').textContent=game.s.room;$('url').textContent=url.replace(/^https?:\/\//,'');const q=qrcode(0,'M');q.addData(url);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})}
  $('shuf').disabled=started;$('shufT').textContent=started?t('Los cartones no se pueden cambiar con la partida empezada.'):tr(shufMsg);
  const cs=S.players.reduce((x,p)=>x+p.cards.length,0);
