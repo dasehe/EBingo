@@ -4,7 +4,7 @@ const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:
 let token=store.get(TK)||'',S=null,marks={},sel=[],edit=false,note='',peek=0,pending=0,saving=false,timer=0;
 const has=(c,n)=>(marks[c]||[]).includes(n);
 const send=playerNet(room,()=>token,d=>{
- // Si el operador aún tiene abierta una versión anterior, faltan estos datos
+ // Si el administrador aún tiene abierta una versión anterior, faltan estos datos
  const late=k=>!d[k]||d[k].n===d.drawn.length;d={calls:[],log:[],pays:[],free:{line:late('line'),bingo:late('bingo')},pend:0,got:true,...d};
  d.taken={};for(const[n,cs]of d.own||[])for(const c of cs)d.taken[c]=n;
  const before=S;S=d;setDeck(d.deck||0);const swapped=!!before&&(before.deck||0)!==(d.deck||0);
@@ -21,18 +21,18 @@ const send=playerNet(room,()=>token,d=>{
  }
  if(before&&before.me&&d.me)react(before,d);
  if(before&&before.me&&d.calls.length>before.calls.length)buzz(120);
- // Se confirma al operador que la bola en curso ha llegado
+ // Se confirma al administrador que la bola en curso ha llegado
  const k=d.drawn.length+(d.pend?1:0);
  if(d.pend&&!(before&&before.pend))setTimeout(draw,750);if(d.pend!==(before?before.pend:0))pendAt=Date.now();
  if(d.me&&d.me.cards.length&&k&&!d.got&&!acking){acking=true;send('got',{k}).catch(()=>{}).then(()=>{acking=false})}
  autoMark();draw();
-},st=>{net=st;if(st==='end'){forget(room);sayHome(t('El operador ha finalizado el juego.'));return}$('off').hidden=st==='ok';if(st!=='ok')offText()});
+},st=>{net=st;if(st==='end'){forget(room);sayHome(t('El administrador del juego ha finalizado el juego.'));return}$('off').hidden=st==='ok';if(st!=='ok')offText()});
 let cmsg='',net='',acking=false,pendAt=0;
-function offText(){$('off').textContent=net==='none'?t('El operador no está conectado o el ID no es correcto. Reintentando…'):net?t('Sin conexión con el operador. Reintentando…'):t('Conectando con el operador… Puede tardar unos segundos.')}
+function offText(){$('off').textContent=net==='none'?t('El administrador del juego no está conectado o el ID no es correcto. Reintentando…'):net?t('Sin conexión con el administrador del juego. Reintentando…'):t('Conectando con el administrador del juego… Puede tardar unos segundos.')}
 function react(a,b){
  if(b.game!==a.game||b.drawn.length!==a.drawn.length)cmsg='';
  if(b.game===a.game&&b.drawn.length>a.drawn.length){if($('voice').checked)speak(ballText(b.drawn[b.drawn.length-1]))}
- if((b.deck||0)!==(a.deck||0)){cmsg=tm`El operador ha generado cartones nuevos: mantienes tus números de cartón.`;note=tm`El operador ha generado cartones nuevos.`;buzz(200)}
+ if((b.deck||0)!==(a.deck||0)){cmsg=tm`El administrador del juego ha generado cartones nuevos: mantienes tus números de cartón.`;note=tm`El administrador del juego ha generado cartones nuevos.`;buzz(200)}
  if(b.me.note&&b.me.note.k!==(a.me.note?a.me.note.k:0)){cmsg=b.me.note.text;buzz(200)}
  const calm=$('quiet').checked;
  if(b.line&&!a.line){if(!calm)buzz(200);if($('voice').checked)speak(t`Han cantado línea. ${who(b.line.who)}`)}
@@ -45,7 +45,7 @@ function draw(){
  toast('exp',me&&S.n>SAFE,1);toast('prize',me&&z&&z.pot,[S.game,on,!!S.line,!!S.bingo]);
  if(!me||picking)for(const k of['purse','win','news'])toast(k,false);
  if(picking){
-  $('ptext').textContent=S.open?t('Elige de 1 a 5 cartones libres y pulsa Confirmar.'):t('La partida ya ha empezado. Podrás elegir cartones en la siguiente, o pide al operador que te asigne uno.');
+  $('ptext').textContent=S.open?t('Elige de 1 a 5 cartones libres y pulsa Confirmar.'):t('La partida ya ha empezado. Podrás elegir cartones en la siguiente, o pide al administrador del juego que te asigne uno.');
   placeToasts();
   $('tiles').hidden=$('bar').hidden=!S.open;
   paintTiles($('tiles'),S.taken,sel,true);
@@ -62,14 +62,14 @@ function draw(){
  const got=S.pays.filter(x=>x.done),owed=S.pays.filter(x=>!x.done);
  toast('win',w,[S.game,S.line,S.bingo,got],false,[w,...got.map(pay)]);
  // Cantos en revisión, resultado de cada uno y premios por entregar: los ven todos, también sin notificaciones
- const feed=[S.over&&t('Juego terminado: no quedan premios. Espera a que el operador prepare otra partida.'),
-  ...S.calls.length>4?[t`Cantan ${S.calls.length} jugadores. El operador los está revisando.`]:S.calls.map(c=>c.kind==='bingo'?t`${c.name} canta bingo. El operador lo está revisando.`:t`${c.name} canta línea. El operador lo está revisando.`),
+ const feed=[S.over&&t('Juego terminado: no quedan premios. Espera a que el administrador del juego prepare otra partida.'),
+  ...S.calls.length>4?[t`Cantan ${S.calls.length} jugadores. El administrador del juego los está revisando.`]:S.calls.map(c=>c.kind==='bingo'?t`${c.name} canta bingo. El administrador del juego lo está revisando.`:t`${c.name} canta línea. El administrador del juego lo está revisando.`),
   S.calls.length&&!me.call&&t('Si tú también lo tienes, cántalo ahora.'),
   ...S.log.map(c=>c.kind==='bingo'?c.ok?t`Bingo de ${c.name}, cartón ${c.card}: correcto.`:t`Bingo de ${c.name}, cartón ${c.card}: no concedido.`:c.ok?t`Línea de ${c.name}, cartón ${c.card}: correcta.`:t`Línea de ${c.name}, cartón ${c.card}: no concedida.`),
   ...owed.map(pay)].filter(Boolean);
  toast('news',feed.length,[S.game,S.over,S.calls,S.log,owed],true,feed);
  const cost=S.money?me.put||me.cards.length*S.money.price:0;toast('purse',cost,[S.game,cost,!!me.put],!me.put);
- if(cost)$('purse').textContent=me.put?t`Tu bolsa: ${cred(cost)}. Pago confirmado.`:t`Tu bolsa: ${cred(cost)}. Págaselo al operador para poder empezar.`;
+ if(cost)$('purse').textContent=me.put?t`Tu bolsa: ${cred(cost)}. Pago confirmado.`:t`Tu bolsa: ${cred(cost)}. Págaselo al administrador del juego para poder empezar.`;
  placeToasts();
  $('change').hidden=!S.open||!!me.put;
  $('calls').hidden=!k||S.over;
@@ -126,7 +126,7 @@ async function push(){
 tiles($('tiles'),c=>{note='';peek=c;if(sel.includes(c))sel=sel.filter(x=>x!==c);else if(sel.length<MAX)sel=[...sel,c].sort((a,b)=>a-b);else note=tm`Ya tienes ${MAX}, el máximo.`;draw()});
 $('join').onsubmit=async e=>{e.preventDefault();try{const r=await send('join',{name:$('name').value});token=r.token;store.set(TK,token);store.set('bingo-online-name',$('name').value);$('jmsg').textContent=''}catch(x){$('jmsg').textContent=tr(errText(x))}};
 $('ok').onclick=async()=>{try{await send('cards',{cards:sel});edit=false;note='';S.me.cards=sel.slice();draw();scrollTo(0,0)}catch(x){note=errText(x);draw()}};
-$('quit').onclick=()=>confirmBox(t('¿Abandonar la sala?'),S&&S.me&&S.me.put?t('Tu pago está confirmado: seguirás en la lista del operador hasta que te quite. Habla con él si te tiene que devolver los créditos.'):t('Tus cartones quedan libres y se pierden tus marcas.'),t('Abandonar sala'),async()=>{
+$('quit').onclick=()=>confirmBox(t('¿Abandonar la sala?'),S&&S.me&&S.me.put?t('Tu pago está confirmado: seguirás en la lista del administrador del juego hasta que te quite. Habla con él si te tiene que devolver los créditos.'):t('Tus cartones quedan libres y se pierden tus marcas.'),t('Abandonar sala'),async()=>{
  $('quit').disabled=true;clearTimeout(timer);pending=0;
  if(token)await Promise.race([send('leave',{}).catch(()=>{}),new Promise(r=>setTimeout(r,3000))]);
  forget(room);sayHome(t('Has abandonado la sala.'));

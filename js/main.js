@@ -7,7 +7,7 @@ const show=id=>{
 // «bingo-online-rol»: op = al abrir la web se retoma la sala; vacío = se eligió volver al inicio
 function goHome(){mem.set('bingo-online-rol','');if(location.hash.length>1)location.href=location.pathname+'#';else location.reload()}
 function sayHome(text){try{sessionStorage.setItem('bingo-online-aviso',text)}catch{}goHome()}
-// Olvidar una sala como jugador, o borrar la propia como operador
+// Olvidar una sala como jugador, o borrar la propia como administrador
 // Ficha del jugador en cada sala. Los nombres elegidos llevan @ para no chocar con las otras claves
 const keyOf=room=>'bingo-online-'+(/^[a-z0-9]{8}$/.test(room)?'':'@')+room;
 function forget(room){mem.set(keyOf(room),'');if(mem.get('bingo-online-ultima')===room)mem.set('bingo-online-ultima','')}
@@ -40,7 +40,7 @@ async function scanRoom(found){
  box.onclose=stop;$('camX').onclick=()=>box.close();say(t('Abriendo la cámara…'));box.showModal();
  try{
   stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});if(done)return stop();
-  video.srcObject=stream;await video.play();say(t('Apunta al código QR de la pantalla del operador.'));
+  video.srcObject=stream;await video.play();say(t('Apunta al código QR de la pantalla del administrador del juego.'));
   let native=null;try{if('BarcodeDetector'in window&&(await BarcodeDetector.getSupportedFormats()).includes('qr_code'))native=new BarcodeDetector({formats:['qr_code']})}catch{}
   const lib=()=>window.jsQR?Promise.resolve():new Promise((ok,no)=>{const e=make('script');e.src='vendor/jsqr.js';e.onload=ok;e.onerror=no;document.head.append(e)});
   if(!native)await lib();
@@ -62,18 +62,25 @@ addEventListener('hashchange',()=>location.reload());
 const sala=mem.get('bingo-online-sala');
 const asked=roomOf(location.hash);
 if(asked&&(!myRoom()||myRoom()===asked)){show('tPlayer');player()}
-else if(asked)home(t`Estás en la sala ${myRoom()}. Abandónala para poder entrar en la sala ${asked}.`);
-else if(location.hash.length>1)home(BADCODE());
+else if(asked)home(t`Estás en la sala ${myRoom()}. Abandónala para poder entrar en la sala ${asked}.`,'P');
+else if(location.hash.length>1)home(BADCODE(),'P');
 else if(sala&&mem.get('bingo-online-rol')!=='')takeRoom().then(ok=>ok?startOp():home(TAKEN()));
 else home();
-function home(warn){
+function home(warn,at){
  if(location.hash.length>1)history.replaceState(null,'',location.pathname+location.search);
  show('tHome');const tell=x=>{$('msg').hidden=false;$('msg').textContent=x;scrollTo(0,0)};if(warn)tell(warn);
  try{const text=sessionStorage.getItem('bingo-online-aviso');if(text){sessionStorage.removeItem('bingo-online-aviso');$('msg').hidden=false;$('msg').textContent=text}}catch{}
- // Operador. «busy» evita que un doble toque abra la sala dos veces
+ // Portada: dos botones y, al elegir, sus opciones. Va en el historial para que «atrás» vuelva a los dos botones
+ const role=v=>{if(!$('roles'))return;$('roles').hidden=!!v;$('roleX').hidden=!v;$('vA').hidden=v!=='A';$('vP').hidden=v!=='P'};
+ const go=v=>{history.pushState({role:v},'');role(v);scrollTo(0,0);$('roleX').focus({preventScroll:true})};
+ $('goA').onclick=()=>go('A');$('goP').onclick=()=>go('P');$('roleX').onclick=()=>history.back();
+ onpopstate=e=>role(e.state&&e.state.role);
+ if(at)history.pushState({role:at},'');role(at||history.state&&history.state.role);
+ const roleText=()=>{$('roleA').textContent=sala?t('Tienes una sala guardada'):t('Crear o continuar una sala');$('roleP').textContent=myRoom()?t`Estás en la sala ${myRoom()}`:t('Entrar con el QR o el ID')};roleText();langHooks.push(roleText);
+ // Administrador. «busy» evita que un doble toque abra la sala dos veces
  let busy=false;const take=async fn=>{if(busy)return;busy=true;if(await takeRoom())fn();else{busy=false;tell(TAKEN())}};
  const open=(money,room,peer)=>{langHooks.length=0;document.querySelectorAll('body>header,body>main,body>dialog').forEach(e=>e.remove());startOp(money,room,peer)};
- $('cont').disabled=!sala;$('cont').onclick=()=>take(()=>open());
+ $('cont').disabled=!sala;$('mk').classList.toggle('red',!sala);$('cont').classList.toggle('red',!!sala);$('cont').onclick=()=>take(()=>open());
  $('cash').onchange=()=>{$('cashB').hidden=!$('cash').checked;if($('cash').checked)$('price').focus()};$('newX').onclick=()=>$('new').close();
  // El ID, escrito o generado, se reserva antes de crear la sala: así no se repite con otra que esté abierta
  let tries=0;$('new').onclose=()=>{tries++;$('newOk').disabled=false};
@@ -94,14 +101,14 @@ function home(warn){
  $('del').disabled=!sala;$('del').onclick=()=>confirmBox(t('¿Eliminar la sala?'),t('Se borran la partida, los jugadores, el historial y el marcador. No se puede deshacer.'),t('Eliminar sala'),()=>take(()=>{dropRoom();sayHome(t('La sala se ha eliminado.'))}));
  // Jugador
  const last=myRoom(),tk=last&&mem.get(keyOf(last)),mine=!!tk;
- $('back').disabled=$('leave').disabled=!mine;
+ $('back').disabled=$('leave').disabled=!mine;$('back').classList.toggle('red',mine);$('goB').classList.toggle('red',!mine);
  // Para entrar en otra sala hay que abandonar antes la actual
  $('rc').disabled=$('goB').disabled=$('scan').disabled=mine;
  const backText=()=>{$('joinN').hidden=!mine;if(mine){$('back').textContent=t`Continuar en la sala ${last}`;$('joinN').textContent=t`Ya estás en la sala ${last}. Abandónala para unirte a otra.`}};backText();langHooks.push(backText);
  $('back').onclick=()=>{location.hash=last};
  $('leave').onclick=()=>confirmBox(t`¿Abandonar la sala ${last}?`,t('Tus cartones quedan libres y se pierden tus marcas.'),t('Abandonar sala'),async()=>{
   for(const b of document.querySelectorAll('button'))b.disabled=true;$('leave').textContent=t('Abandonando…');
-  // Se avisa al operador para liberar los cartones; si no contesta, se sale igual
+  // Se avisa al administrador para liberar los cartones; si no contesta, se sale igual
   await Promise.race([new Promise(ok=>{let sent=false;const send=playerNet(last,()=>tk,()=>{if(!sent){sent=true;send('leave',{}).then(ok,ok)}},()=>{})}),new Promise(ok=>setTimeout(ok,7000))]);
   forget(last);if(asked&&asked!==last)location.hash=asked;else sayHome(t('Has abandonado la sala.'));
  });

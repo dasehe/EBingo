@@ -17,7 +17,7 @@ function paintTiles(el,who,on,lock){
   b.lastChild.textContent=a;b.setAttribute('aria-label',a?t`Cartón ${c}, de ${a}`:t`Cartón ${c}, libre`);
  }
 }
-const errText=e=>e.known?e.msg:tm`No hay conexión con el operador. Prueba otra vez.`;
+const errText=e=>e.known?e.msg:tm`No hay conexión con el administrador del juego. Prueba otra vez.`;
 const ballText=n=>n>9?n+'. '+[...String(n)].join(', '):''+n;
 function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=LOCALE();u.rate=.9;speechSynthesis.speak(u)}catch{}}
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch{}};
@@ -42,7 +42,7 @@ function fullButton(){
  document.onfullscreenchange=document.onwebkitfullscreenchange=paint;
  langHooks.push(paint);paint();
 }
-// Pantalla siempre encendida, para operador y jugadores
+// Pantalla siempre encendida, para administrador y jugadores
 function screenTools(){
  $('fullT').hidden=!$('full').hidden||matchMedia('(display-mode:standalone)').matches||!!navigator.standalone;
  let lock=null,busy=false;

@@ -5,7 +5,7 @@ const reserve=room=>new Promise(ok=>{
  const p=new Peer(PID(room),popts()),end=x=>{clearTimeout(w);p.off('open');p.off('error');if(x!==p)p.destroy();ok(x)},w=setTimeout(()=>end(null),9000);
  p.on('open',()=>end(p));p.on('error',e=>end(e.type==='unavailable-id'?'taken':null));
 });
-// Operador: atiende a los jugadores. onState('ok'|'wait'|'busy')
+// Administrador: atiende a los jugadores. onState('ok'|'wait'|'busy')
 function hostNet(game,onState,first){
  let peer=null,retry=0;const conns=new Map(); // conexión → {token, at}
  // PeerJS no admite mensajes de más de 16 KB: los largos van en trozos
@@ -43,7 +43,7 @@ function hostNet(game,onState,first){
   if(given)given.open?queueMicrotask(()=>onState('ok')):again(0);
  }
  const touch=k=>{const p=k.token&&game.s.players.find(x=>x.token===k.token);if(p)game.seen.set(p.id,Date.now())};
- // Solo a quien ya se ha identificado: antes, el operador aún no sabe qué jugador es
+ // Solo a quien ya se ha identificado: antes, el administrador aún no sabe qué jugador es
  // Varios cambios seguidos se envían juntos
  let due=0;
  const all=()=>{due=due||setTimeout(()=>{due=0;for(const[c,k]of conns)if(k.hi)tell(c,{t:'state',d:game.view(k.token)})},30);onState()};
@@ -54,7 +54,7 @@ function hostNet(game,onState,first){
  const end=()=>{for(const c of conns.keys())tell(c,{t:'end'});return new Promise(r=>setTimeout(r,600))};
  boot();return{all,end};
 }
-// Jugador: una conexión con el operador que se rehace sola
+// Jugador: una conexión con el administrador que se rehace sola
 function playerNet(room,getToken,onData,onState){
  let over=false,peer=null,conn=null,at=0,began=0,seq=0;const wait=new Map();
  const fail=()=>{for(const w of wait.values())w.no(new Error('red'));wait.clear()};
@@ -84,7 +84,7 @@ function playerNet(room,getToken,onData,onState){
   if(Date.now()-at>(conn&&conn.open?14000:12000)){onState('lost');clearTimeout(timer);boot()}
  },4000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-at>9000&&Date.now()-began>5000){clearTimeout(timer);boot()}});
- // Al recargar o salir se cierra la conexión, para que el operador no la cuente como viva
+ // Al recargar o salir se cierra la conexión, para que el administrador no la cuente como viva
  addEventListener('pagehide',e=>{if(!e.persisted&&peer){const o=peer;peer=conn=null;o.destroy()}});
  boot();
  return(act,q)=>new Promise((ok,no)=>{

@@ -18,7 +18,7 @@ const run=(a,x)=>op(a,x).catch(fail);
 function say(t){if(pref.voice)speak(t)}
 function paintVoice(){
  const b=$('voice'),l=pref.voice?t('Voz activada'):t('Voz apagada');if(b.title===l)return;b.title=l;b.setAttribute('aria-label',l);
- b.innerHTML=`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path d="${pref.voice?'M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11':'M3 3l18 18'}"/></svg>`;
+ b.innerHTML=`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path d="${pref.voice?'M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11':'M3 3l18 18'}"/></svg>`;
 }
 async function next(){
  if(busy||!S||S.pend||S.calls.length)return;if(S.drawn.length>89)return stop();busy=true;
@@ -152,7 +152,7 @@ $('share').hidden=!navigator.share;$('share').onclick=()=>navigator.share({title
 $('quit').onclick=()=>ask(t('¿Eliminar la sala y finalizar el juego?'),t('Se borran la partida, los jugadores, el historial y el marcador, y los jugadores salen de la sala. No se puede deshacer.'),t('Eliminar sala'),async()=>{
  $('quit').disabled=true;await net.end();dropRoom();sayHome(t('Juego finalizado. La sala se ha eliminado.'));
 });
-$('home').onclick=()=>{const n=S.players.filter(p=>game.online(p)).length;if(n)ask(t('¿Volver al inicio?'),(n===1?t('Hay 1 jugador conectado.'):t`Hay ${n} jugadores conectados.`)+' '+t('La partida queda en pausa y no se pierde nada: sigue cuando vuelvas a entrar como operador.'),t('Volver al inicio'),()=>goHome());else goHome()};
+$('home').onclick=()=>{const n=S.players.filter(p=>game.online(p)).length;if(n)ask(t('¿Volver al inicio?'),(n===1?t('Hay 1 jugador conectado.'):t`Hay ${n} jugadores conectados.`)+' '+t('La partida queda en pausa y no se pierde nada: sigue cuando vuelvas a entrar como administrador del juego.'),t('Volver al inicio'),()=>goHome());else goHome()};
 $('shuf').onclick=()=>ask(t('¿Generar cartones aleatorios?'),t('Se cambian los números de todos los cartones. Los jugadores conservan sus números de cartón, pero con un contenido nuevo.'),t('Generar cartones'),async()=>{try{await op('shuffle');shufMsg=tm`Cartones nuevos generados.`}catch(e){fail(e)}draw()});
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(url);$('copy').textContent=t('Enlace copiado')}catch{$('copy').textContent=t('Cópialo a mano')}};
 // Con créditos sin repartir se pregunta antes qué se hace con él

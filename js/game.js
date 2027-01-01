@@ -1,4 +1,4 @@
-// La partida, en el navegador del operador. Nada de aquí se fía de lo que mandan los jugadores.
+// La partida, en el navegador del administrador. Nada de aquí se fía de lo que mandan los jugadores.
 // A partir de SAFE jugadores funciona, pero es experimental: un solo móvil atiende todas las conexiones
 const MAXP=50,SAFE=10;
 // Los avisos viajan sin traducir (tm): cada navegador los muestra en su idioma
@@ -70,15 +70,15 @@ class Game{
    if(p&&this.online(p))bad(tm`Ya hay alguien conectado como ${p.name}. Elige otro nombre.`);
    p=p||this.add(n);this.seen.set(p.id,Date.now());this.onChange();return{token:p.token};
   }
-  const p=s.players.find(x=>x.token===q.token)||bad(tm`El operador te ha quitado de la partida.`);
+  const p=s.players.find(x=>x.token===q.token)||bad(tm`El administrador del juego te ha quitado de la partida.`);
   this.seen.set(p.id,Date.now());
   // Ya tiene la bola en curso. No cambia la partida, así que no se guarda ni se reenvía
   if(act==='got'){if(q.k===s.drawn.length+(s.pend?1:0)){this.acks.add(p.id);if(s.pend)this.tick();this.onAck()}return{ok:true}}
-  // Abandonar: sus cartones quedan libres. Si ha pagado, sigue en la lista hasta que el operador lo quite
+  // Abandonar: sus cartones quedan libres. Si ha pagado, sigue en la lista hasta que el administrador lo quite
   if(act==='leave'){if(p.put){this.seen.delete(p.id);this.onChange();return{ok:true}}this.op('kick',{id:p.id});return{ok:true}}
   if(act==='cards'){
    if(this.started())bad(tm`La partida ya ha empezado: no se pueden cambiar los cartones.`);
-   if(p.put)bad(tm`Tu pago ya está confirmado. Para cambiar de cartones, pide al operador que lo anule.`);
+   if(p.put)bad(tm`Tu pago ya está confirmado. Para cambiar de cartones, pide al administrador del juego que lo anule.`);
    this.setCards(p,this.cards(q.cards,p,1));
   }else if(act==='marks'){
    if((q.deck||0)!==(s.deck||0))bad(tm`Los cartones han cambiado.`);
@@ -101,7 +101,7 @@ class Game{
   }else bad(tm`Acción desconocida.`);
   this.onChange();return{ok:true};
  }
- // Órdenes del operador: solo se llaman desde su propia pantalla
+ // Órdenes del administrador: solo se llaman desde su propia pantalla
  op(act,q={}){
   const s=this.s,out={ok:true};
   if(act==='draw'){
@@ -134,9 +134,9 @@ class Game{
   }else if(act==='reject'){
    const c=s.calls.find(x=>x.pid===q.id),p=s.players.find(x=>x.id===q.id);s.calls=s.calls.filter(x=>x!==c);
    if(c&&p)this.note(p.name,c.kind,c.card,false);
-   if(c&&p)p.note={k:(p.note?p.note.k:0)+1,text:wins(c.card,s.drawn)[c.kind]?tm`El operador no ha dado el premio al cartón ${c.card}.`:c.kind==='bingo'?tm`El operador ha revisado el cartón ${c.card}: no tiene bingo.`:tm`El operador ha revisado el cartón ${c.card}: no tiene línea.`};
+   if(c&&p)p.note={k:(p.note?p.note.k:0)+1,text:wins(c.card,s.drawn)[c.kind]?tm`El administrador del juego no ha dado el premio al cartón ${c.card}.`:c.kind==='bingo'?tm`El administrador del juego ha revisado el cartón ${c.card}: no tiene bingo.`:tm`El administrador del juego ha revisado el cartón ${c.card}: no tiene línea.`};
   }
-  // El operador confirma que ha cobrado a un jugador, o lo anula
+  // El administrador confirma que ha cobrado a un jugador, o lo anula
   else if(act==='paid'){
    const p=s.players.find(x=>x.id===q.id)||bad(tm`Ese jugador ya no está.`);
    if(!s.money||this.started())bad(tm`Los pagos se confirman antes de empezar.`);
