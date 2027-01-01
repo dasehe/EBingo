@@ -61,6 +61,6 @@ const cred=c=>c===100?t('1 crédito'):t`${plain(c)} créditos`;
 const plain=c=>(c%100?(c/100).toFixed(2).replace(/0$/,''):''+c/100).replace('.',LANG==='es'?',':'.');
 // Premios en juego, tachados los ya concedidos
 function paintPrize(m,line,bingo){
- $('prize').hidden=!m||!m.pot;if(!m)return;const x=(text,won)=>make(won?'s':'span',text);
+ if(!$('toasts'))$('prize').hidden=!m||!m.pot;if(!m)return;const x=(text,won)=>make(won?'s':'span',text);
  $('prize').replaceChildren(x(t`Línea: ${cred(m.line)}`,line),' · ',x(t`Bingo: ${cred(m.bingo)}`,bingo));
 }

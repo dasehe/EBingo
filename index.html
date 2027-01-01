@@ -21,22 +21,27 @@
 <main>
 <p id="off" class="warn" role="status">Conectando con el operador… Puede tardar unos segundos.</p>
 <form id="join" hidden class="box"><h2>¿Cómo te llamas?</h2><label for="name" style="min-height:0">Tu nombre o alias</label><input id="name" maxlength="20" autocomplete="nickname"><p id="jmsg" role="status"></p><button class="red">Entrar</button></form>
-<p id="exp" class="warn" role="status" hidden>Con más de 10 jugadores la función es experimental: puede haber retrasos o cortes.</p>
-<p id="prize" hidden></p><p id="purse" hidden></p>
 <section id="pick" hidden>
  <p id="ptext"></p><div id="tiles" class="tiles"></div>
  <div id="bar"><div id="peek" class="small"></div><div class="bar"><p id="sum" role="status"></p><button id="ok" class="red">Confirmar</button></div></div>
 </section>
 <section id="play" hidden>
  <div id="now"><div class="row" id="balls" role="status"></div><div class="two" id="calls"><button id="cl">¡Línea!</button><button id="cb" class="red">¡Bingo!</button></div><p id="cmsg" role="status"></p></div>
- <div id="news" class="warn" role="status" hidden></div>
- <details class="box" id="opts"><summary>Opciones</summary><label><input type="checkbox" id="auto">Marcar automáticamente los números que salen</label><label><input type="checkbox" id="all">Al tocar un número, marcarlo en todos mis cartones</label><label><input type="checkbox" id="voice">Cantar las bolas en este móvil</label></details>
+ <button id="notes" hidden></button>
+ <details class="box" id="opts"><summary>Opciones</summary><label><input type="checkbox" id="auto">Marcar automáticamente los números que salen</label><label><input type="checkbox" id="all">Al tocar un número, marcarlo en todos mis cartones</label><label><input type="checkbox" id="voice">Cantar las bolas en este móvil</label><label><input type="checkbox" id="quiet">Sin notificaciones, solo las importantes</label><p>Siempre verás los cantos y su revisión, los pagos pendientes, los premios por entregar y los cortes de conexión.</p></details>
  <button id="change">Cambiar cartones</button>
  <div id="cards"></div>
 </section>
 <p id="fullT" hidden>Para verlo a pantalla completa, añade esta página a la pantalla de inicio desde el menú Compartir del navegador.</p><p id="awake" role="status"></p>
 <button id="home">Volver al inicio</button>
 <button id="quit">Abandonar sala</button>
+<div id="toasts">
+<div class="toast" id="t-exp" role="status" hidden><p id="exp">Con más de 10 jugadores la función es experimental: puede haber retrasos o cortes.</p><button class="x" aria-label="Cerrar aviso">✕</button></div>
+<div class="toast" id="t-prize" role="status" hidden><p id="prize"></p><button class="x" aria-label="Cerrar aviso">✕</button></div>
+<div class="toast" id="t-purse" role="status" hidden><p id="purse"></p><button class="x" aria-label="Cerrar aviso">✕</button></div>
+<div class="toast" id="t-win" role="status" hidden><div id="win"></div><button class="x" aria-label="Cerrar aviso">✕</button></div>
+<div class="toast" id="t-news" role="status" hidden><div id="news"></div><button class="x" aria-label="Cerrar aviso">✕</button></div>
+</div>
 </main>
 <dialog id="ask"><h2 id="askT"></h2><p id="askP"></p><div class="row"><button id="no">Cancelar</button><button id="yes" class="red"></button></div></dialog></template>
 <template id="tOp"><header><div class="top"><h1>EBingo</h1><p id="who"></p><div class="tools"><button id="infoB" aria-haspopup="dialog" aria-label="Cómo se usa EBingo">i</button><button id="lang"></button><button id="full"></button></div></div><nav role="tablist"><button data-tab="play">Bombo</button><button data-tab="people" id="tp">Jugadores</button><button data-tab="past">Historial</button></nav></header>

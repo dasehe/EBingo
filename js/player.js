@@ -34,16 +34,19 @@ function react(a,b){
  if(b.game===a.game&&b.drawn.length>a.drawn.length){if($('voice').checked)speak(ballText(b.drawn[b.drawn.length-1]))}
  if((b.deck||0)!==(a.deck||0)){cmsg=tm`El operador ha generado cartones nuevos: mantienes tus números de cartón.`;note=tm`El operador ha generado cartones nuevos.`;buzz(200)}
  if(b.me.note&&b.me.note.k!==(a.me.note?a.me.note.k:0)){cmsg=b.me.note.text;buzz(200)}
- if(b.line&&!a.line){buzz(200);if($('voice').checked)speak(t`Han cantado línea. ${who(b.line.who)}`)}
- if(b.bingo&&!a.bingo){buzz([200,100,200,100,400]);party();if($('voice').checked)speak(t`Han cantado bingo. ${who(b.bingo.who)}`)}
+ const calm=$('quiet').checked;
+ if(b.line&&!a.line){if(!calm)buzz(200);if($('voice').checked)speak(t`Han cantado línea. ${who(b.line.who)}`)}
+ if(b.bingo&&!a.bingo){if(!calm){buzz([200,100,200,100,400]);party()}if($('voice').checked)speak(t`Han cantado bingo. ${who(b.bingo.who)}`)}
 }
 function draw(){
  if(!S)return;const me=S.me,picking=me&&(edit||!me.cards.length);
  $('who').textContent=me?me.name:'';$('join').hidden=!!me;$('pick').hidden=!picking;$('play').hidden=!me||picking;
- $('exp').hidden=!(S.n>SAFE);$('prize').hidden=$('purse').hidden=true;if(me)paintPrize(S.money,S.line,S.bingo);
+ const on=!S.open,z=S.money;if(me)paintPrize(z,S.line,S.bingo);
+ toast('exp',me&&S.n>SAFE,1);toast('prize',me&&z&&z.pot,[S.game,on,!!S.line,!!S.bingo]);
+ if(!me||picking)for(const k of['purse','win','news'])toast(k,false);
  if(picking){
   $('ptext').textContent=S.open?t('Elige de 1 a 5 cartones libres y pulsa Confirmar.'):t('La partida ya ha empezado. Podrás elegir cartones en la siguiente, o pide al operador que te asigne uno.');
-  $('purse').hidden=true;
+  placeToasts();
   $('tiles').hidden=$('bar').hidden=!S.open;
   paintTiles($('tiles'),S.taken,sel,true);
   $('sum').textContent=note?tr(note):sel.length?t`${sel.length} de ${MAX}: ${sel.join(', ')}`+(S.money?' · '+cred(sel.length*S.money.price):''):t('Ningún cartón elegido');
@@ -51,19 +54,23 @@ function draw(){
   $('peek').replaceChildren(...(peek?[make('p',t`Cartón ${peek}`),grid(peek,n=>make('span',n))]:[]));
   return;
  }
- if(!me)return;
+ if(!me)return placeToasts();
  const d=S.drawn,k=d.length;
  $('balls').replaceChildren(...(k?d.slice(-5).reverse().map((n,i)=>{const b=ball(n);if(!i)b.style.cssText+=';width:72px;height:72px;font-size:32px';return b}):[]),make('p',S.pend&&Date.now()-pendAt>700?t`Llega la bola ${k+1}: se verá cuando la tengan todos`:k?t`Bola ${k} de 90`:t('Esperando la primera bola')));
  const w=[S.line&&t`Línea: ${who(S.line.who)}, cartón ${who(S.line.card)}.`,S.bingo&&t`¡Bingo! ${who(S.bingo.who)}, cartón ${who(S.bingo.card)}.`].filter(Boolean).join(' ');
- // Cantos en revisión, resultado de cada uno y premios por entregar, a la vista de todos
- const feed=[S.over&&t('Juego terminado: no quedan premios. Espera a que el operador prepare otra partida.'),w,
+ const pay=x=>x.done?x.kind==='bingo'?t`${x.name} ha recibido ${cred(x.amount)} por el bingo.`:t`${x.name} ha recibido ${cred(x.amount)} por la línea.`:x.kind==='bingo'?t`${x.name} debe recibir ${cred(x.amount)} por el bingo.`:t`${x.name} debe recibir ${cred(x.amount)} por la línea.`;
+ const got=S.pays.filter(x=>x.done),owed=S.pays.filter(x=>!x.done);
+ toast('win',w,[S.game,S.line,S.bingo,got],false,[w,...got.map(pay)]);
+ // Cantos en revisión, resultado de cada uno y premios por entregar: los ven todos, también sin notificaciones
+ const feed=[S.over&&t('Juego terminado: no quedan premios. Espera a que el operador prepare otra partida.'),
   ...S.calls.length>4?[t`Cantan ${S.calls.length} jugadores. El operador los está revisando.`]:S.calls.map(c=>c.kind==='bingo'?t`${c.name} canta bingo. El operador lo está revisando.`:t`${c.name} canta línea. El operador lo está revisando.`),
   S.calls.length&&!me.call&&t('Si tú también lo tienes, cántalo ahora.'),
   ...S.log.map(c=>c.kind==='bingo'?c.ok?t`Bingo de ${c.name}, cartón ${c.card}: correcto.`:t`Bingo de ${c.name}, cartón ${c.card}: no concedido.`:c.ok?t`Línea de ${c.name}, cartón ${c.card}: correcta.`:t`Línea de ${c.name}, cartón ${c.card}: no concedida.`),
-  ...S.pays.map(x=>x.done?x.kind==='bingo'?t`${x.name} ha recibido ${cred(x.amount)} por el bingo.`:t`${x.name} ha recibido ${cred(x.amount)} por la línea.`:x.kind==='bingo'?t`${x.name} debe recibir ${cred(x.amount)} por el bingo.`:t`${x.name} debe recibir ${cred(x.amount)} por la línea.`)].filter(Boolean);
- $('news').hidden=!feed.length;if($('news').dataset.k!==feed.join('|')){$('news').dataset.k=feed.join('|');$('news').replaceChildren(...feed.map(x=>make('p',x)))}
- const cost=S.money?me.put||me.cards.length*S.money.price:0;$('purse').hidden=!cost;
+  ...owed.map(pay)].filter(Boolean);
+ toast('news',feed.length,[S.game,S.over,S.calls,S.log,owed],true,feed);
+ const cost=S.money?me.put||me.cards.length*S.money.price:0;toast('purse',cost,[S.game,cost,!!me.put],!me.put);
  if(cost)$('purse').textContent=me.put?t`Tu bolsa: ${cred(cost)}. Pago confirmado.`:t`Tu bolsa: ${cred(cost)}. Págaselo al operador para poder empezar.`;
+ placeToasts();
  $('change').hidden=!S.open||!!me.put;
  $('calls').hidden=!k||S.over;
  for(const[id,kind,label]of[['cl','line',t('¡Línea!')],['cb','bingo',t('¡Bingo!')]]){$(id).disabled=!!me.call||!S.free[kind];$(id).textContent=me.call===kind?t('Comprobando…'):label}
@@ -82,6 +89,22 @@ function draw(){
   for(const b of a.querySelectorAll('[data-n]'))b.setAttribute('aria-pressed',has(c,+b.dataset.n));
  }
 }
+// Avisos que se cierran con ✕. Uno cerrado solo vuelve si cambia lo que cuenta (key) o al pulsar «Ver avisos»
+const closed={},forced=new Set();
+function toast(id,has,key,important,lines){
+ const e=$('t-'+id);key=JSON.stringify(key);
+ if(lines&&$(id).dataset.k!==lines.join('|')){$(id).dataset.k=lines.join('|');$(id).replaceChildren(...lines.map(x=>make('p',x)))}
+ e.dataset.on=has?'1':'';e.hidden=!has||!forced.has(id)&&(closed[id]===key||$('quiet').checked&&!important);
+ e.querySelector('.x').onclick=()=>{closed[id]=key;forced.delete(id);e.hidden=true;placeToasts()};
+}
+// Encima de la barra de elegir cartones, y con hueco al final de la página para que no tapen nada
+function placeToasts(){
+ const off=[...$('toasts').children].filter(e=>e.dataset.on&&e.hidden).length;
+ $('notes').hidden=!off;$('notes').textContent=t`Ver avisos (${off})`;
+ $('toasts').style.bottom=($('pick').hidden||$('bar').hidden?0:$('bar').offsetHeight)+'px';
+ document.body.style.paddingBottom=$('toasts').offsetHeight+'px';
+}
+$('notes').onclick=()=>{for(const e of $('toasts').children)if(e.dataset.on)forced.add(e.id.slice(2));draw()};
 // Marcado automático: en cada cartón, justo los números que han salido
 function autoMark(){
  if(!S||!S.me||!$('auto').checked)return;
@@ -110,7 +133,7 @@ $('quit').onclick=()=>confirmBox(t('¿Abandonar la sala?'),S&&S.me&&S.me.put?t('
 });
 $('home').onclick=async()=>{clearTimeout(timer);await Promise.race([push(),new Promise(r=>setTimeout(r,800))]);goHome()};
 $('change').onclick=()=>{edit=true;sel=S.me.cards.slice();peek=0;draw();scrollTo(0,0)};
-for(const k of['all','auto','voice']){$(k).checked=store.get('bingo-online-'+k)==='1';$(k).onchange=()=>{store.set('bingo-online-'+k,$(k).checked?'1':'0');autoMark();if(k==='voice'&&$(k).checked)speak(t('Voz activada'));draw()}}
+for(const k of['all','auto','voice','quiet']){$(k).checked=store.get('bingo-online-'+k)==='1';$(k).onchange=()=>{store.set('bingo-online-'+k,$(k).checked?'1':'0');if(k==='quiet')forced.clear();autoMark();if(k==='voice'&&$(k).checked)speak(t('Voz activada'));draw()}}
 const call=kind=>async()=>{try{await send('call',{kind});cmsg=''}catch(x){cmsg=errText(x)}draw()};
 $('cl').onclick=call('line');$('cb').onclick=call('bingo');
 langHooks.push(()=>{if(net!=='ok')offText();draw()});
