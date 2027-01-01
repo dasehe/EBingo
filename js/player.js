@@ -45,7 +45,7 @@ function draw(){
  toast('exp',me&&S.n>SAFE,1);toast('prize',me&&z&&z.pot,[S.game,on,!!S.line,!!S.bingo]);
  if(!me||picking)for(const k of['purse','win','news'])toast(k,false);
  if(picking){
-  $('ptext').textContent=S.open?t('Elige de 1 a 5 cartones libres y pulsa Confirmar.'):t('La partida ya ha empezado. Podrás elegir cartones en la siguiente, o pide al administrador del juego que te asigne uno.');
+  $('ptext').textContent=S.open?t('Elige de 1 a 5 cartones libres y pulsa Confirmar.'):t('La partida ya ha empezado. Podrás elegir cartones en la siguiente.');
   placeToasts();
   $('tiles').hidden=$('bar').hidden=!S.open;
   paintTiles($('tiles'),S.taken,sel,true);

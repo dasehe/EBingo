@@ -43,13 +43,17 @@ h.op('set',{id:1,name:'Eva',cards:[1]});while(!wins(1,h.s.drawn).line)D(h);h.pla
 h.op('draw');const v=h.view(x);assert(v.pend>0&&!v.drawn.length&&!v.open);no(()=>h.op('draw'),/todavía está llegando/);no(()=>h.player('cards',{token:x,cards:[3]}),/ya ha empezado/);
 h.player('got',{token:x,k:1});assert(h.s.pend);assert(h.view(x).got);h.player('got',{token:y,k:7});assert(h.s.pend);h.player('got',{token:y,k:1});assert(!h.s.pend);assert.equal(h.s.drawn.length,1);
 h.op('draw');h.player('call',{token:x,kind:'line'});assert.equal(h.s.calls.length,1);h.op('reject',{id:1});h.player('got',{token:x,k:2});h.tick();assert(h.s.pend);h.s.pend.at-=7000;h.tick();assert.equal(h.s.drawn.length,2)}
+// Empezada la partida, el administrador no añade jugadores ni cambia cartones; sí corrige nombres, y al acabar vuelve a poder
+{const h=new Game(null,()=>{});h.op('set',{name:'Ana',cards:[1]});h.op('set',{name:'Luis',cards:[]});h.op('draw');
+const tr=()=>{no(()=>h.op('set',{name:'Leo',cards:[]}),/añadir jugadores/);no(()=>h.op('set',{id:2,name:'Luis',cards:[2]}),/partida empezada/)};tr();if(h.s.pend)h.reveal();tr();
+h.op('set',{id:1,name:'Anabel',cards:[1]});assert.equal(h.s.players[0].name,'Anabel');h.op('new',{});h.op('set',{name:'Leo',cards:[9]});assert.equal(h.s.players.length,3)}
 // Con dinero
 {const h=new Game(null,()=>{},{price:250,extra:0,carry:0,mode:'pct',fix:'line',val:20}),[x,y]=['Ana','Luis'].map(n=>h.player('join',{name:n}).token),m=q=>h.op('money',q),z=()=>{const p=h.prizes();return[p.pot,p.line,p.bingo].join()};
 h.player('cards',{token:x,cards:[1,3]});h.player('cards',{token:y,cards:[2]});no(()=>h.op('draw'),/pago de: Ana, Luis/);
 h.op('paid',{id:1,on:true});assert.equal(z(),'500,100,400');no(()=>h.player('cards',{token:x,cards:[1]}),/pago ya está confirmado/);no(()=>m({price:300}),/precio/);no(()=>h.op('set',{id:1,name:'Ana',cards:[1]}),/Anula antes/);
 h.player('leave',{token:x});assert.equal(h.s.players.length,2);h.op('paid',{id:2,on:true});m({extra:251});assert.equal(z(),'1001,200,801');for(const q of[{extra:-1},{extra:1.5},{extra:NaN},{val:101}])no(()=>m(q),/válida/);
 m({mode:'amt',fix:'bingo',val:800});assert.equal(z(),'1001,201,800');m({val:2000});no(()=>h.op('draw'),/superar la bolsa/);m({fix:'line',val:301});
-h.op('draw');h.reveal();assert.equal(z(),'1001,301,700');no(()=>m({extra:0}),/antes de empezar/);no(()=>h.op('paid',{id:1,on:false}),/antes de empezar/);no(()=>h.op('set',{name:'Leo',cards:[9]}),/partida empezada/);
+h.op('draw');h.reveal();assert.equal(z(),'1001,301,700');no(()=>m({extra:0}),/antes de empezar/);no(()=>h.op('paid',{id:1,on:false}),/antes de empezar/);no(()=>h.op('set',{name:'Leo',cards:[9]}),/añadir jugadores/);
 h.s.drawn=[...new Set([...CARDS[0][0],...CARDS[1][0]])];h.player('call',{token:x,kind:'line'});no(()=>h.op('draw'),/por revisar/);assert.equal(h.view(y).calls[0].name,'Ana');
 h.op('line',{card:1});assert.equal(h.s.pays[0].amount,301);h.op('line',{card:2});assert.equal(h.s.pays.map(p=>p.amount).join(),'151,150');no(()=>h.op('draw'),/entregado/);
 h.op('pay',{id:1,kind:'line'});no(()=>h.player('call',{token:y,kind:'line'}),/ya está dada/);h.op('pay',{id:2,kind:'line'});assert.equal(h.left(),700);assert(!h.over());

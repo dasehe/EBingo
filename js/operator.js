@@ -47,7 +47,7 @@ function draw(){
  $('won').textContent=[[t('Línea'),S.line],[t('Bingo'),S.bingo]].filter(x=>x[1]).map(([k,w])=>t`${k}: ${who(w.who)}, cartón ${who(w.card)}, bola ${w.n}.`).join(' ');
  $('solo').hidden=S.players.length>1||started;
  if(qrFor!==url){qrFor=url;$('rid').textContent=game.s.room;$('url').textContent=url.replace(/^https?:\/\//,'');const q=qrcode(0,'M');q.addData(url);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})}
- $('shuf').disabled=started;$('shufT').textContent=started?t('Los cartones no se pueden cambiar con la partida empezada.'):tr(shufMsg);
+ $('shuf').disabled=$('add').disabled=$('edC').disabled=started;$('shufT').textContent=started?t('Con la partida empezada no se pueden añadir jugadores ni cambiar cartones.'):tr(shufMsg);
  const cs=S.players.reduce((x,p)=>x+p.cards.length,0);
  $('pn').textContent=cs===1?t`${S.players.length} de ${MAXP} jugadores, 1 cartón`:t`${S.players.length} de ${MAXP} jugadores, ${cs} cartones`;$('none').hidden=!!S.players.length;$('exp').hidden=S.players.length<=SAFE;
  redo('list',S.players.map(p=>[p.id,p.name,p.cards,game.online(p),p.put,S.money&&S.money.price,started]),()=>S.players.map(p=>{

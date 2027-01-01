@@ -166,7 +166,9 @@ class Game{
    const n=this.name(q.name),same=this.named(n);let p=q.id?s.players.find(x=>x.id===q.id)||bad(tm`Ese jugador ya no está.`):null;
    if(same&&same!==p)bad(tm`Ya hay un jugador llamado ${same.name}.`);
    const cs=this.cards(q.cards,p,0);
-   if(s.money&&cs.join()!==(p?p.cards:[]).join()){
+   // Con la partida empezada no entra nadie más: solo se puede corregir el nombre
+   if(!p&&this.started())bad(tm`No se pueden añadir jugadores con la partida empezada.`);
+   if(cs.join()!==(p?p.cards:[]).join()){
     if(this.started())bad(tm`Los cartones no se pueden cambiar con la partida empezada.`);
     if(p&&p.put)bad(tm`Anula antes el pago de ${p.name}.`);
    }
