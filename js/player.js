@@ -1,5 +1,5 @@
 function player(){
-const room=location.hash.slice(1).toLowerCase(),TK='bingo-online-'+room;
+const room=roomOf(location.hash),TK='bingo-online-'+room;
 const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
 let token=store.get(TK)||'',S=null,marks={},sel=[],edit=false,note='',peek=0,pending=0,saving=false,timer=0;
 const has=(c,n)=>(marks[c]||[]).includes(n);

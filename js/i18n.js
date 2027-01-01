@@ -99,6 +99,9 @@ const EN={
 'La pantalla no se apagará mientras esta página esté a la vista.':'The screen will stay on while this page is visible.',
 'La pantalla puede apagarse. Toca la página para evitarlo; si no cambia, desactiva el ahorro de batería.':'The screen may turn off. Tap the page to prevent it; if nothing changes, turn off battery saver.',
 'Este navegador no permite mantener la pantalla encendida: alarga el tiempo de apagado en los ajustes del móvil.':'This browser can\'t keep the screen on: set a longer screen timeout in your phone\'s settings.',
+'La sala ya está abierta en otra pestaña de este navegador. Sigue en ella o ciérrala.':'The room is already open in another tab of this browser. Carry on there or close it.',
+'Ese código no es válido: tiene 8 letras y números. También puedes pegar el enlace entero.':'That code isn\'t valid: it has 8 letters and numbers. You can also paste the whole link.',
+'El operador no ha dado el premio al cartón {0}.':'The host didn\'t award the prize to card {0}.',
 // Ayuda
 'Cómo se usa EBingo':'How to use EBingo',
 'Si llevas el bombo':'If you\'re the host',

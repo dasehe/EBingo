@@ -11,20 +11,36 @@ function sayHome(text){try{sessionStorage.setItem('bingo-online-aviso',text)}cat
 function forget(room){mem.set('bingo-online-'+room,'');if(mem.get('bingo-online-ultima')===room)mem.set('bingo-online-ultima','')}
 function dropRoom(){try{localStorage.removeItem('bingo-online-sala')}catch{}}
 function confirmBox(title,p,y,fn){$('askT').textContent=title;$('askP').textContent=p;$('yes').textContent=y;$('no').onclick=()=>$('ask').close();$('yes').onclick=()=>{$('ask').close();fn()};$('ask').showModal()}
+// Una sola pestaña lleva la sala: dos a la vez se pisarían la partida guardada. Al recargar, la anterior tarda un instante en soltarla
+let mineRoom=false;
+function takeRoom(){
+ if(mineRoom||!navigator.locks)return Promise.resolve(true);
+ return new Promise(ok=>{
+  const a=new AbortController(),w=setTimeout(()=>a.abort(),1500);
+  navigator.locks.request('bingo-online-sala',{signal:a.signal},()=>{clearTimeout(w);mineRoom=true;ok(true);return new Promise(()=>{})}).catch(e=>ok(e.name!=='AbortError'));
+ });
+}
+const TAKEN=()=>t('La sala ya está abierta en otra pestaña de este navegador. Sigue en ella o ciérrala.');
+const BADCODE=()=>t('Ese código no es válido: tiene 8 letras y números. También puedes pegar el enlace entero.');
+// Código de sala, también si se pega el enlace entero
+const roomOf=v=>{const m=/^[a-z0-9]{8}(?![a-z0-9])/.exec(String(v).trim().toLowerCase().split('#').pop());return m?m[0]:''};
 function startOp(){mem.set('bingo-online-rol','op');document.body.className='op';show('tOp');operator();scrollTo(0,0)}
 addEventListener('hashchange',()=>location.reload());
 const sala=mem.get('bingo-online-sala');
-if(location.hash.length>1){show('tPlayer');player()}
-else if(sala&&mem.get('bingo-online-rol')!=='')startOp();
-else{
- show('tHome');
+if(roomOf(location.hash)){show('tPlayer');player()}
+else if(location.hash.length>1)home(BADCODE());
+else if(sala&&mem.get('bingo-online-rol')!=='')takeRoom().then(ok=>ok?startOp():home(TAKEN()));
+else home();
+function home(warn){
+ show('tHome');const tell=x=>{$('msg').hidden=false;$('msg').textContent=x;scrollTo(0,0)};if(warn)tell(warn);
  try{const text=sessionStorage.getItem('bingo-online-aviso');if(text){sessionStorage.removeItem('bingo-online-aviso');$('msg').hidden=false;$('msg').textContent=text}}catch{}
- // Operador
+ // Operador. «busy» evita que un doble toque abra la sala dos veces
+ let busy=false;const take=async fn=>{if(busy)return;busy=true;if(await takeRoom())fn();else{busy=false;tell(TAKEN())}};
  const open=()=>{langHooks.length=0;document.querySelectorAll('body>header,body>main,body>dialog').forEach(e=>e.remove());startOp()};
- $('cont').disabled=!sala;$('cont').onclick=open;
- const fresh=()=>{dropRoom();open()};
+ $('cont').disabled=!sala;$('cont').onclick=()=>take(open);
+ const fresh=()=>take(()=>{dropRoom();open()});
  $('mk').onclick=()=>sala?confirmBox(t('¿Crear una sala nueva?'),t('Se borra la sala guardada: la partida, los jugadores, el historial y el marcador. El enlace será otro y habrá que volver a mandarlo.'),t('Crear sala nueva'),fresh):fresh();
- $('del').disabled=!sala;$('del').onclick=()=>confirmBox(t('¿Eliminar la sala?'),t('Se borran la partida, los jugadores, el historial y el marcador. No se puede deshacer.'),t('Eliminar sala'),()=>{dropRoom();sayHome(t('La sala se ha eliminado.'))});
+ $('del').disabled=!sala;$('del').onclick=()=>confirmBox(t('¿Eliminar la sala?'),t('Se borran la partida, los jugadores, el historial y el marcador. No se puede deshacer.'),t('Eliminar sala'),()=>take(()=>{dropRoom();sayHome(t('La sala se ha eliminado.'))}));
  // Jugador
  const last=mem.get('bingo-online-ultima')||'',tk=last&&mem.get('bingo-online-'+last),mine=!!tk;
  $('back').disabled=$('leave').disabled=!mine;
@@ -36,6 +52,6 @@ else{
   await Promise.race([new Promise(ok=>{let sent=false;const send=playerNet(last,()=>tk,()=>{if(!sent){sent=true;send('leave',{}).then(ok,ok)}},()=>{})}),new Promise(ok=>setTimeout(ok,7000))]);
   forget(last);sayHome(t('Has abandonado la sala.'));
  });
- $('go').onsubmit=e=>{e.preventDefault();const c=$('rc').value.trim().toLowerCase();if(c)location.hash=c};
+ $('go').onsubmit=e=>{e.preventDefault();const c=roomOf($('rc').value);if(c)location.hash=c;else tell(BADCODE())};
 }
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});

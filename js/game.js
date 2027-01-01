@@ -36,6 +36,8 @@ class Game{
  player(act,q){
   const s=this.s;
   if(act==='join'){
+   // Si ya había entrado (doble toque o respuesta perdida), sigue siendo él
+   const me=q.token&&s.players.find(x=>x.token===q.token);if(me)return{token:me.token};
    const n=this.name(q.name);let p=this.named(n);
    if(p&&this.online(p))bad(tm`Ya hay alguien conectado como ${p.name}. Elige otro nombre.`);
    p=p||this.add(n);this.seen.set(p.id,Date.now());this.onChange();return{token:p.token};
@@ -84,7 +86,7 @@ class Game{
    s.calls=s.calls.filter(c=>c.pid!==o.id||c.kind!==act);
   }else if(act==='reject'){
    const c=s.calls.find(x=>x.pid===q.id),p=s.players.find(x=>x.id===q.id);s.calls=s.calls.filter(x=>x!==c);
-   if(c&&p)p.note={k:(p.note?p.note.k:0)+1,text:c.kind==='bingo'?tm`El operador ha revisado el cartón ${c.card}: no tiene bingo.`:tm`El operador ha revisado el cartón ${c.card}: no tiene línea.`};
+   if(c&&p)p.note={k:(p.note?p.note.k:0)+1,text:wins(c.card,s.drawn)[c.kind]?tm`El operador no ha dado el premio al cartón ${c.card}.`:c.kind==='bingo'?tm`El operador ha revisado el cartón ${c.card}: no tiene bingo.`:tm`El operador ha revisado el cartón ${c.card}: no tiene línea.`};
   }
   else if(act==='new'){
    if(s.drawn.length)s.hist=[{at:s.at,drawn:s.drawn,line:s.line,bingo:s.bingo},...s.hist].slice(0,50);
