@@ -33,6 +33,7 @@ function draw(){
  $('won').textContent=[['Línea',S.line],['Bingo',S.bingo]].filter(x=>x[1]).map(([t,w])=>`${t}: ${w.who}, cartón ${w.card}, bola ${w.n}.`).join(' ');
  $('solo').hidden=S.players.length>1;
  if(qrFor!==url){qrFor=url;$('url').textContent=url.replace(/^https?:\/\//,'');const q=qrcode(0,'M');q.addData(url);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})}
+ $('shuf').disabled=d.length>0;$('shufT').textContent=d.length?'Los cartones no se pueden cambiar con la partida empezada.':shufMsg;
  const cs=S.players.reduce((t,p)=>t+p.cards.length,0);
  $('pn').textContent=`${S.players.length} de ${MAXP} jugadores, ${cs} ${cs===1?'cartón':'cartones'}`;$('none').hidden=!!S.players.length;
  $('list').replaceChildren(...S.players.map(p=>{
@@ -46,7 +47,7 @@ function draw(){
  $('hist').replaceChildren(...S.hist.map(h=>{const li=make('li'),t=make('div');t.append(make('strong',new Date(h.at).toLocaleString('es-ES',{dateStyle:'medium',timeStyle:'short'})),make('p',`${h.drawn.length} bolas · ${w('Línea',h.line)} · ${w('Bingo',h.bingo)}`),make('p',h.drawn.join(', ')));li.append(t);return li}));
 }
 function ask(t,p,y,fn,alt,altFn){stop();$('askT').textContent=t;$('askP').textContent=p;$('yes').textContent=y;$('yes').onclick=()=>{$('ask').close();fn()};$('alt').hidden=!alt;$('alt').textContent=alt||'';$('alt').onclick=()=>{$('ask').close();altFn()};$('ask').showModal()}
-let shown=null;
+let shown=null,shufMsg='';
 function check(c,call){
  clearInterval(timer);timer=0;shown=call||null;const d=S.drawn,p=owner(c),at=r=>Math.max(...r.map(n=>d.indexOf(n)+1)),rows=CARDS[c-1].filter(r=>r.every(n=>d.includes(n))),miss=CARDS[c-1].flat().filter(n=>!d.includes(n)).sort((a,b)=>a-b);
  const bingo=!miss.length,line=rows.length>0,when=bingo?at(CARDS[c-1].flat()):line?Math.min(...rows.map(at)):0;
@@ -73,6 +74,7 @@ $('quit').onclick=()=>ask('¿Eliminar la sala y finalizar el juego?','Se borran 
  $('quit').disabled=true;await net.end();dropRoom();sayHome('Juego finalizado. La sala se ha eliminado.');
 });
 $('home').onclick=()=>{const n=S.players.filter(p=>game.online(p)).length;if(n)ask('¿Volver al inicio?',`Hay ${n} ${n===1?'jugador conectado':'jugadores conectados'}. La partida queda en pausa y no se pierde nada: sigue cuando vuelvas a entrar como operador.`,'Volver al inicio',()=>goHome());else goHome()};
+$('shuf').onclick=()=>ask('¿Generar cartones aleatorios?','Se cambian los números de los 100 cartones. Los jugadores conservan sus números de cartón, pero con un contenido nuevo.','Generar cartones',async()=>{try{await op('shuffle');shufMsg='Cartones nuevos generados.'}catch(e){fail(e)}draw()});
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(url);$('copy').textContent='Enlace copiado'}catch{$('copy').textContent='Cópialo a mano'}};
 $('fresh').onclick=()=>ask('¿Nueva partida?','Las 90 bolas vuelven al bombo y se borran las marcas de todos. Puedes mantener los cartones de cada jugador o dejarlos libres para que elijan otra vez.','Mantener cartones',()=>run('new',{drop:false}),'Liberar cartones',()=>run('new',{drop:true}));
 $('wipe').onclick=()=>ask('¿Borrar el historial?','No se puede deshacer.','Borrar',()=>run('wipe'));

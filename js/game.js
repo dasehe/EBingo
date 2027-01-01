@@ -9,6 +9,7 @@ const wins=(c,drawn)=>{const r=CARDS[c-1].map(f=>f.every(n=>drawn.includes(n)));
 class Game{
  constructor(saved,onChange){
   this.s={calls:[],...saved||{room:code(8),game:1,next:1,at:0,drawn:[],line:null,bingo:null,hist:[],players:[]}};
+  setDeck(this.s.deck||0);
   this.seen=new Map();this.onChange=onChange;
  }
  online(p){return Date.now()-(this.seen.get(p.id)||0)<15000}
@@ -46,6 +47,7 @@ class Game{
    if(s.drawn.length)bad('La partida ya ha empezado: no se pueden cambiar los cartones.');
    this.setCards(p,this.cards(q.cards,p,1));
   }else if(act==='marks'){
+   if((q.deck||0)!==(s.deck||0))bad('Los cartones han cambiado.');
    if(q.game!==s.game)bad('Ha empezado otra partida.');
    const m={};
    for(const c of p.cards){const a=q.marks&&q.marks[c];if(Array.isArray(a))m[c]=CARDS[c-1].flat().filter(n=>a.includes(n))}
@@ -92,6 +94,10 @@ class Game{
    const cs=this.cards(q.cards,p,0);p=p||this.add(n);p.name=n;this.setCards(p,cs);
   }else if(act==='kick'){s.players=s.players.filter(p=>p.id!==q.id);s.calls=s.calls.filter(c=>c.pid!==q.id)}
   else if(act==='wipe')s.hist=[];
+  else if(act==='shuffle'){
+   if(s.drawn.length)bad('La partida ya ha empezado: no se pueden cambiar los cartones.');
+   s.deck=rnd(2**31-1)+1;setDeck(s.deck);for(const p of s.players)p.marks={};
+  }
   else bad('Acción desconocida.');
   this.onChange();return out;
  }
@@ -104,6 +110,6 @@ class Game{
  view(token){
   const s=this.s,taken={};for(const p of s.players)for(const c of p.cards)taken[c]=p.name;
   const p=token&&s.players.find(x=>x.token===token);
-  return{gone:!!token&&!p,game:s.game,drawn:s.drawn,line:s.line,bingo:s.bingo,taken,open:!s.drawn.length,me:p?{name:p.name,cards:p.cards,marks:p.marks,note:p.note||null,call:(s.calls.find(c=>c.pid===p.id)||{}).kind||''}:null};
+  return{gone:!!token&&!p,deck:s.deck||0,game:s.game,drawn:s.drawn,line:s.line,bingo:s.bingo,taken,open:!s.drawn.length,me:p?{name:p.name,cards:p.cards,marks:p.marks,note:p.note||null,call:(s.calls.find(c=>c.pid===p.id)||{}).kind||''}:null};
  }
 }

@@ -4,12 +4,12 @@ const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:
 let token=store.get(TK)||'',S=null,marks={},sel=[],edit=false,note='',peek=0,pending=0,saving=false,timer=0;
 const has=(c,n)=>(marks[c]||[]).includes(n);
 const send=playerNet(room,()=>token,d=>{
- const before=S;S=d;
+ const before=S;S=d;setDeck(d.deck||0);const swapped=!!before&&(before.deck||0)!==(d.deck||0);
  // Solo se recuerda como «mi sala» aquella en la que ya se ha entrado
  if(d.me)mem.set('bingo-online-ultima',room);else if(d.gone&&token){token='';forget(room)}
  if(!d.me){edit=false;sel=[];marks={};pending=0}
  else{
-  if(!before||!before.me||before.game!==d.game){marks=d.me.marks;pending=0}
+  if(!before||!before.me||before.game!==d.game||swapped){marks=d.me.marks;pending=0}
   else if(!pending)marks=d.me.marks;
   if(!before||!before.me)sel=d.me.cards.slice();
   const lost=sel.filter(c=>d.taken[c]&&!d.me.cards.includes(c));
@@ -23,6 +23,7 @@ let cmsg='';
 function react(a,b){
  if(b.game!==a.game||b.drawn.length!==a.drawn.length)cmsg='';
  if(b.game===a.game&&b.drawn.length>a.drawn.length){if($('voice').checked)speak(ballText(b.drawn[b.drawn.length-1]))}
+ if((b.deck||0)!==(a.deck||0)){cmsg='El operador ha generado cartones nuevos: mantienes tus números de cartón.';note='El operador ha generado cartones nuevos.';buzz(200)}
  if(b.me.note&&b.me.note.k!==(a.me.note?a.me.note.k:0)){cmsg=b.me.note.text;buzz(200)}
  if(b.line&&!a.line){buzz(200);if($('voice').checked)speak('Han cantado línea. '+b.line.who)}
  if(b.bingo&&!a.bingo){buzz([200,100,200,100,400]);party();if($('voice').checked)speak('Han cantado bingo. '+b.bingo.who)}
@@ -48,7 +49,7 @@ function draw(){
  $('calls').hidden=!k;
  for(const[id,kind,t]of[['cl','line','Línea'],['cb','bingo','Bingo']]){$(id).disabled=!!me.call||!!(S[kind]&&S[kind].n!==k);$(id).textContent=me.call===kind?'Comprobando…':`¡${t}!`}
  if($('cmsg').textContent!==cmsg)$('cmsg').textContent=cmsg;
- const key=me.cards.join();
+ const key=deck+':'+me.cards.join();
  if($('cards').dataset.key!==key){
   $('cards').dataset.key=key;
   $('cards').replaceChildren(...me.cards.map(c=>{
@@ -77,7 +78,7 @@ function mark(c,n){
 }
 async function push(){
  if(saving||!pending||!S.me)return;saving=true;const p=pending;
- try{await send('marks',{game:S.game,marks});pending=Math.max(0,pending-p)}catch(e){if(e.known)pending=0}
+ try{await send('marks',{deck,game:S.game,marks});pending=Math.max(0,pending-p)}catch(e){if(e.known)pending=0}
  saving=false;if(pending)timer=setTimeout(push,1500);
 }
 tiles($('tiles'),c=>{note='';peek=c;if(sel.includes(c))sel=sel.filter(x=>x!==c);else if(sel.length<MAX)sel=[...sel,c].sort((a,b)=>a-b);else note='Ya tienes 6, el máximo.';draw()});
