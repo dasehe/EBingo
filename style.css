@@ -56,3 +56,7 @@ nav button{flex:1 1 auto;white-space:nowrap;font-size:15px}
 details.box{display:block;padding:4px 14px}details.box[open]{padding-bottom:14px}details.box>*+*{margin-top:10px}#more>button{width:100%}
 .op #play{gap:12px}#chkD{align-self:start}
 @media(max-width:600px){.op .stage{grid-template-columns:124px 1fr;gap:12px}.op .big{width:120px;height:120px;font-size:56px}.op #last{gap:5px;margin-top:6px;flex-wrap:nowrap}.op #last .ball{width:38px;height:38px;font-size:16px}.op #recv{font-size:14px}}
+@media(max-width:600px){.op nav{gap:0;margin:10px -10px 0;overflow-x:auto;scrollbar-width:none}.op nav button{padding:8px 4px;font-size:13px}}
+#pn{font-size:19px}li .row{gap:6px}li .row button{padding:8px 11px;font-size:15px}
+.trio{grid-template-columns:1fr 48px 1fr}#voice{display:grid;place-items:center;padding:0}
+@media(max-width:600px){.op nav button{flex:1 0 auto}}@media(max-width:345px){.op nav button{padding:8px 2px;font-size:12px}}

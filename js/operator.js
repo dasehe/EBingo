@@ -7,7 +7,7 @@ setInterval(()=>game.tick(),250);
 let unsaved=false,lastTap=0;
 const store=()=>{try{localStorage.setItem('bingo-online-sala',JSON.stringify(game.s));unsaved=false}catch{unsaved=true}};
 const op=async(act,x)=>game.op(act,x);
-let S=game.s,tab='people',timer=0,busy=false,edId=0,pref={speed:5,voice:true};
+let S=game.s,tab=game.started()?'play':S.players.length?'people':'link',timer=0,busy=false,edId=0,pref={speed:5,voice:true};
 try{pref={...pref,...JSON.parse(localStorage.getItem('bingo-online-pref'))}}catch{}
 const keep=()=>{try{localStorage.setItem('bingo-online-pref',JSON.stringify(pref))}catch{}draw()};
 let st='wait';
@@ -16,6 +16,10 @@ const status=x=>{if(x)st=x;if(x==='ok'&&!game.s.up){game.s.up=true;store()}$('of
 function fail(e){$('off').hidden=false;$('off').textContent=e.known?tr(e.msg):t('No se ha podido hacer.')}
 const run=(a,x)=>op(a,x).catch(fail);
 function say(t){if(pref.voice)speak(t)}
+function paintVoice(){
+ const b=$('voice'),l=pref.voice?t('Voz activada'):t('Voz apagada');if(b.title===l)return;b.title=l;b.setAttribute('aria-label',l);
+ b.innerHTML=`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path d="${pref.voice?'M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11':'M3 3l18 18'}"/></svg>`;
+}
 async function next(){
  if(busy||!S||S.pend||S.calls.length)return;if(S.drawn.length>89)return stop();busy=true;
  try{await op('draw')}catch(e){stop();fail(e)}busy=false;
@@ -38,7 +42,7 @@ function draw(){
  $('count').textContent=d.length?t`${d.length} de 90 bolas`:t('Bombo lleno: 90 bolas');$('last').replaceChildren(...d.slice(-5,-1).reverse().map(ball));
  redo('board',d,()=>Array.from({length:90},(_,i)=>{const e=make('div',i+1,'n'+(d.includes(i+1)?' hit':'')+(i+1===n?' now':''));e.style.setProperty('--c',COL[col(i+1)]);return e}));
  $('draw').disabled=$('auto').disabled=d.length>89||over||!!owed.length;if(S.pend)$('draw').disabled=true;$('draw').textContent=d.length>89?t('No quedan bolas'):d.length?t('Sacar bola'):t('Empezar juego');
- $('auto').textContent=timer?t('Parar automático'):t('Automático');$('auto').classList.toggle('on',!!timer);$('speed').value=pref.speed;$('voice').textContent=pref.voice?t('Voz activada'):t('Voz apagada');
+ $('auto').textContent=timer?t('Parar automático'):t('Automático');$('auto').classList.toggle('on',!!timer);$('speed').value=pref.speed;paintVoice();
  $('fresh').disabled=!!owed.length||!!S.pend||!!S.money&&!started;paintMoney(z,started);
  $('won').textContent=[[t('Línea'),S.line],[t('Bingo'),S.bingo]].filter(x=>x[1]).map(([k,w])=>t`${k}: ${who(w.who)}, cartón ${who(w.card)}, bola ${w.n}.`).join(' ');
  $('solo').hidden=S.players.length>1||started;
@@ -95,7 +99,7 @@ function paintPays(owed){
 }
 // Bolsa y reparto. El campo que se está escribiendo no se toca; el otro premio se calcula solo
 function paintMoney(z,started){
- const m=S.money;$('cashBox').hidden=!m;if(!m)return;
+ const m=S.money;$('tz').hidden=!m;if(!m)return;
  const put=(id,v)=>{if(document.activeElement!==$(id))$(id).value=v;$(id).disabled=started},pct=m.mode==='pct',n=v=>plain(Math.round(v*100));
  $('bag').textContent=t`Bolsa: ${cred(z.pot)}`+(started?'':' · '+t`Pagado por los jugadores: ${cred(game.bag())}`);
  put('mPrice',plain(m.price));$('bagB').disabled=started;if(game.bag())$('mPrice').disabled=true;
@@ -133,8 +137,8 @@ $('chk').onsubmit=e=>{e.preventDefault();const c=+$('cnum').value;if(!S)return;i
 function begin(go){
  if(S.drawn.length)return go();
  if(S.money){
-  const u=game.unpaid(),z=game.prizes(),go2=()=>{tab='people';draw()};
-  if(u.length||!z.ok||!z.pot)return ask(t('Todavía no se puede empezar'),u.length?t`Falta confirmar el pago de: ${u.map(p=>p.name).join(', ')}.`:z.ok?t('La bolsa está vacía: todavía no ha pagado nadie.'):t('El premio no puede superar la bolsa.'),t('Ver jugadores'),go2);
+  const u=game.unpaid(),z=game.prizes(),go2=()=>{tab=u.length?'people':'prizes';draw()};
+  if(u.length||!z.ok||!z.pot)return ask(t('Todavía no se puede empezar'),u.length?t`Falta confirmar el pago de: ${u.map(p=>p.name).join(', ')}.`:z.ok?t('La bolsa está vacía: todavía no ha pagado nadie.'):t('El premio no puede superar la bolsa.'),u.length?t('Ver jugadores'):t('Ver premios'),go2);
  }
  const names=l=>l.map(p=>p.name).join(', '),none=S.players.filter(p=>!p.cards.length),off=S.players.filter(p=>p.cards.length&&!game.online(p)),n=S.players.length;
  const some=none.length||off.length,head=!n?t('Todavía no ha entrado ningún jugador.'):n===1?some?t('Hay 1 jugador.'):t('Hay 1 jugador, con cartón y conectado.'):some?t`Hay ${n} jugadores.`:t`Hay ${n} jugadores, todos con cartón y conectados.`;
@@ -142,7 +146,7 @@ function begin(go){
 }
 // Un doble toque sin querer no saca dos bolas
 $('draw').onclick=()=>{const now=Date.now();if(now-lastTap<(popts().tap??350))return;lastTap=now;begin(()=>{if(timer)start();next()})};$('auto').onclick=()=>{if(timer)stop();else begin(()=>{start();next()})};
-$('speed').onchange=e=>{pref.speed=+e.target.value;keep();if(timer)start()};$('voice').onclick=()=>{pref.voice=!pref.voice;keep()};
+$('speed').onchange=e=>{pref.speed=+e.target.value;keep();if(timer)start()};$('voice').onclick=()=>{pref.voice=!pref.voice;if(!pref.voice)try{speechSynthesis.cancel()}catch{}keep()};
 $('share').hidden=!navigator.share;$('share').onclick=()=>navigator.share({title:'EBingo',text:t`Entra a la partida de bingo. Sala: ${game.s.room}`,url}).catch(()=>{});
 // Salir no borra nada: la sala sigue guardada y se retoma desde el inicio
 $('quit').onclick=()=>ask(t('¿Eliminar la sala y finalizar el juego?'),t('Se borran la partida, los jugadores, el historial y el marcador, y los jugadores salen de la sala. No se puede deshacer.'),t('Eliminar sala'),async()=>{
