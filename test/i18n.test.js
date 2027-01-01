@@ -8,7 +8,7 @@ for(const m of src.matchAll(/\bt\('([^']*)'\)/g))used.add(m[1]);
 for(const m of src.matchAll(/\btm?`/g)){let i=m.index+m[0].length,k='',n=0;while(src[i]!=='`'){if(src[i]==='$'&&src[i+1]==='{'){let z=1;i+=2;while(z){if(src[i]==='{')z++;if(src[i]==='}')z--;i++}k+=`{${n++}}`}else k+=src[i++]}used.add(k)}
 const html=fs.readFileSync(d+'index.html','utf8').split('<template')
  .slice(1).join('<template').split('<script')[0];
-for(const m of html.matchAll(/>([^<>]+)</g))if(/[a-z]/i.test(m[1].trim())&&m[1].trim()!=='Bingo online')used.add(m[1].trim());
+for(const m of html.matchAll(/>([^<>]+)</g))if(/[a-z]/i.test(m[1].trim())&&!['Bingo online','i'].includes(m[1].trim()))used.add(m[1].trim());
 for(const m of html.matchAll(/(?:placeholder|aria-label)="([^"]*[a-z][^"]*)"/g))used.add(m[1]);
 const miss=[...used].filter(k=>!Object.keys(EN).includes(k));assert.deepEqual(miss,[]);
 const holes=s=>(s.match(/\{\d\}/g)||[]).sort().join();
