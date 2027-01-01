@@ -27,7 +27,7 @@ function draw(){
  if($('big').dataset.n!==''+n){$('big').dataset.n=''+n;const b=ball(n);b.classList.add('big');$('big').replaceChildren(b)}
  $('count').textContent=d.length?`${d.length} de 90 bolas`:'Bombo lleno: 90 bolas';$('last').replaceChildren(...d.slice(-5,-1).reverse().map(ball));
  $('board').replaceChildren(...Array.from({length:90},(_,i)=>{const e=make('div',i+1,'n'+(d.includes(i+1)?' hit':'')+(i+1===n?' now':''));e.style.setProperty('--c',COL[col(i+1)]);return e}));
- $('draw').disabled=$('auto').disabled=d.length>89;$('draw').textContent=d.length>89?'No quedan bolas':'Sacar bola';
+ $('draw').disabled=$('auto').disabled=d.length>89;$('draw').textContent=d.length>89?'No quedan bolas':d.length?'Sacar bola':'Empezar juego';
  $('auto').textContent=timer?'Parar automático':'Automático';$('auto').classList.toggle('on',!!timer);$('speed').value=pref.speed;$('voice').textContent=pref.voice?'Voz activada':'Voz apagada';
  $('undo').disabled=!d.length;
  $('won').textContent=[['Línea',S.line],['Bingo',S.bingo]].filter(x=>x[1]).map(([t,w])=>`${t}: ${w.who}, cartón ${w.card}, bola ${w.n}.`).join(' ');
@@ -65,7 +65,14 @@ $('edF').onsubmit=async e=>{e.preventDefault();const t=$('edC').value.trim(),car
 $('edX').onclick=()=>$('ed').close();$('resX').onclick=()=>{const c=shown;shown=null;$('res').close();if(c)run('reject',{id:c.pid})};$('res').oncancel=e=>{if(shown)e.preventDefault()};$('no').onclick=()=>$('ask').close();$('add').onclick=()=>openEd();
 document.querySelector('nav').onclick=e=>{if(e.target.dataset.tab){tab=e.target.dataset.tab;draw()}};
 $('chk').onsubmit=e=>{e.preventDefault();const c=+$('cnum').value;if(!S)return;if(Number.isInteger(c)&&c>0&&c<101){$('cnum').value='';$('cnum').blur();check(c)}else{$('cnum').value='';$('cnum').placeholder='Del 1 al 100'}};
-$('draw').onclick=()=>{if(timer)start();next()};$('auto').onclick=()=>{if(timer)stop();else{start();next()}};
+// La primera bola empieza el juego: se confirma antes, también con el automático
+function begin(go){
+ if(S.drawn.length)return go();
+ const names=l=>l.map(p=>p.name).join(', '),none=S.players.filter(p=>!p.cards.length),off=S.players.filter(p=>p.cards.length&&!game.online(p)),n=S.players.length;
+ const t=!n?'Todavía no ha entrado ningún jugador.':`${n===1?'Hay 1 jugador':`Hay ${n} jugadores`}${none.length||off.length?'.':n===1?', con cartón y conectado.':', todos con cartón y conectados.'}`;
+ ask('¿Están listos todos los jugadores?',[t,none.length&&`Sin cartón: ${names(none)}.`,off.length&&`Sin conexión: ${names(off)}.`,'Al empezar sale la primera bola y los jugadores ya no pueden cambiar sus cartones.'].filter(Boolean).join(' '),'Empezar juego',go);
+}
+$('draw').onclick=()=>begin(()=>{if(timer)start();next()});$('auto').onclick=()=>{if(timer)stop();else begin(()=>{start();next()})};
 $('speed').onchange=e=>{pref.speed=+e.target.value;keep();if(timer)start()};$('voice').onclick=()=>{pref.voice=!pref.voice;keep()};
 $('undo').onclick=()=>{stop();run('undo')};
 $('share').hidden=!navigator.share;$('share').onclick=()=>navigator.share({title:'Bingo online',text:'Entra a la partida de bingo',url}).catch(()=>{});
