@@ -46,7 +46,7 @@ function draw(){
   $('purse').hidden=true;
   $('tiles').hidden=$('bar').hidden=!S.open;
   paintTiles($('tiles'),S.taken,sel,true);
-  $('sum').textContent=note?tr(note):sel.length?t`${sel.length} de ${MAX}: ${sel.join(', ')}`+(S.money?' · '+euro(sel.length*S.money.price):''):t('Ningún cartón elegido');
+  $('sum').textContent=note?tr(note):sel.length?t`${sel.length} de ${MAX}: ${sel.join(', ')}`+(S.money?' · '+cred(sel.length*S.money.price):''):t('Ningún cartón elegido');
   $('ok').disabled=!sel.length;
   $('peek').replaceChildren(...(peek?[make('p',t`Cartón ${peek}`),grid(peek,n=>make('span',n))]:[]));
   return;
@@ -60,10 +60,10 @@ function draw(){
   ...S.calls.length>4?[t`Cantan ${S.calls.length} jugadores. El operador los está revisando.`]:S.calls.map(c=>c.kind==='bingo'?t`${c.name} canta bingo. El operador lo está revisando.`:t`${c.name} canta línea. El operador lo está revisando.`),
   S.calls.length&&!me.call&&t('Si tú también lo tienes, cántalo ahora.'),
   ...S.log.map(c=>c.kind==='bingo'?c.ok?t`Bingo de ${c.name}, cartón ${c.card}: correcto.`:t`Bingo de ${c.name}, cartón ${c.card}: no concedido.`:c.ok?t`Línea de ${c.name}, cartón ${c.card}: correcta.`:t`Línea de ${c.name}, cartón ${c.card}: no concedida.`),
-  ...S.pays.map(x=>x.done?x.kind==='bingo'?t`${x.name} ha recibido ${euro(x.amount)} por el bingo.`:t`${x.name} ha recibido ${euro(x.amount)} por la línea.`:x.kind==='bingo'?t`${x.name} debe recibir ${euro(x.amount)} por el bingo.`:t`${x.name} debe recibir ${euro(x.amount)} por la línea.`)].filter(Boolean);
+  ...S.pays.map(x=>x.done?x.kind==='bingo'?t`${x.name} ha recibido ${cred(x.amount)} por el bingo.`:t`${x.name} ha recibido ${cred(x.amount)} por la línea.`:x.kind==='bingo'?t`${x.name} debe recibir ${cred(x.amount)} por el bingo.`:t`${x.name} debe recibir ${cred(x.amount)} por la línea.`)].filter(Boolean);
  $('news').hidden=!feed.length;if($('news').dataset.k!==feed.join('|')){$('news').dataset.k=feed.join('|');$('news').replaceChildren(...feed.map(x=>make('p',x)))}
  const cost=S.money?me.put||me.cards.length*S.money.price:0;$('purse').hidden=!cost;
- if(cost)$('purse').textContent=me.put?t`Tu bolsa: ${euro(cost)}. Pago confirmado.`:t`Tu bolsa: ${euro(cost)}. Págaselo al operador para poder empezar.`;
+ if(cost)$('purse').textContent=me.put?t`Tu bolsa: ${cred(cost)}. Pago confirmado.`:t`Tu bolsa: ${cred(cost)}. Págaselo al operador para poder empezar.`;
  $('change').hidden=!S.open||!!me.put;
  $('calls').hidden=!k||S.over;
  for(const[id,kind,label]of[['cl','line',t('¡Línea!')],['cb','bingo',t('¡Bingo!')]]){$(id).disabled=!!me.call||!S.free[kind];$(id).textContent=me.call===kind?t('Comprobando…'):label}
@@ -103,7 +103,7 @@ async function push(){
 tiles($('tiles'),c=>{note='';peek=c;if(sel.includes(c))sel=sel.filter(x=>x!==c);else if(sel.length<MAX)sel=[...sel,c].sort((a,b)=>a-b);else note=tm`Ya tienes ${MAX}, el máximo.`;draw()});
 $('join').onsubmit=async e=>{e.preventDefault();try{const r=await send('join',{name:$('name').value});token=r.token;store.set(TK,token);store.set('bingo-online-name',$('name').value);$('jmsg').textContent=''}catch(x){$('jmsg').textContent=tr(errText(x))}};
 $('ok').onclick=async()=>{try{await send('cards',{cards:sel});edit=false;note='';S.me.cards=sel.slice();draw();scrollTo(0,0)}catch(x){note=errText(x);draw()}};
-$('quit').onclick=()=>confirmBox(t('¿Abandonar la sala?'),S&&S.me&&S.me.put?t('Tu pago está confirmado: seguirás en la lista del operador hasta que te quite. Habla con él si te tiene que devolver el dinero.'):t('Tus cartones quedan libres y se pierden tus marcas.'),t('Abandonar sala'),async()=>{
+$('quit').onclick=()=>confirmBox(t('¿Abandonar la sala?'),S&&S.me&&S.me.put?t('Tu pago está confirmado: seguirás en la lista del operador hasta que te quite. Habla con él si te tiene que devolver los créditos.'):t('Tus cartones quedan libres y se pierden tus marcas.'),t('Abandonar sala'),async()=>{
  $('quit').disabled=true;clearTimeout(timer);pending=0;
  if(token)await Promise.race([send('leave',{}).catch(()=>{}),new Promise(r=>setTimeout(r,3000))]);
  forget(room);sayHome(t('Has abandonado la sala.'));

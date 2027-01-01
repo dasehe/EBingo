@@ -26,7 +26,7 @@ class Game{
  // Un premio admite empates en su misma bola hasta que se entrega
  free(k){const s=this.s;return!s[k]||s[k].n===s.drawn.length&&!s.pays.some(x=>x.kind===k&&x.done)}
  over(){const s=this.s;return!!(s.line&&s.bingo&&!s.calls.length&&!s.pays.some(x=>!x.done))}
- // Dinero, siempre en céntimos. Al empezar, la bolsa y los premios quedan fijos en money.fixed
+ // Créditos, siempre en centésimas. Al empezar, la bolsa y los premios quedan fijos en money.fixed
  bag(){return this.s.players.reduce((x,p)=>x+(p.put||0),0)}
  prizes(){
   const m=this.s.money;if(!m)return null;if(m.fixed)return{...m.fixed,ok:true};
@@ -143,7 +143,7 @@ class Game{
    if(q.on&&!p.cards.length)bad(tm`${p.name} todavía no tiene cartones.`);
    p.put=q.on?p.cards.length*s.money.price:0;
   }
-  // Precio, dinero añadido y reparto. Lo que sobró de la partida anterior (carry) no se puede quitar
+  // Precio, créditos añadidos y reparto. Lo que sobró de la partida anterior (carry) no se puede quitar
   else if(act==='money'){
    const m=s.money,x={...m,...q},int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
    if(!m||this.started())bad(tm`La bolsa y los premios se deciden antes de empezar.`);
