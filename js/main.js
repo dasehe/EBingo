@@ -8,7 +8,9 @@ const show=id=>{
 function goHome(){mem.set('bingo-online-rol','');if(location.hash.length>1)location.href=location.pathname+'#';else location.reload()}
 function sayHome(text){try{sessionStorage.setItem('bingo-online-aviso',text)}catch{}goHome()}
 // Olvidar una sala como jugador, o borrar la propia como operador
-function forget(room){mem.set('bingo-online-'+room,'');if(mem.get('bingo-online-ultima')===room)mem.set('bingo-online-ultima','')}
+// Ficha del jugador en cada sala. Los nombres elegidos llevan @ para no chocar con las otras claves
+const keyOf=room=>'bingo-online-'+(/^[a-z0-9]{8}$/.test(room)?'':'@')+room;
+function forget(room){mem.set(keyOf(room),'');if(mem.get('bingo-online-ultima')===room)mem.set('bingo-online-ultima','')}
 function dropRoom(){try{localStorage.removeItem('bingo-online-sala')}catch{}}
 function confirmBox(title,p,y,fn){$('askT').textContent=title;$('askP').textContent=p;$('yes').textContent=y;$('no').onclick=()=>$('ask').close();$('yes').onclick=()=>{$('ask').close();fn()};$('ask').showModal()}
 // Una sola pestaña lleva la sala: dos a la vez se pisarían la partida guardada. Al recargar, la anterior tarda un instante en soltarla
@@ -21,43 +23,81 @@ function takeRoom(){
  });
 }
 const TAKEN=()=>t('La sala ya está abierta en otra pestaña de este navegador. Sigue en ella o ciérrala.');
-const BADCODE=()=>t('Ese código no es válido: tiene 8 letras y números. También puedes pegar el enlace entero.');
-// Código de sala, también si se pega el enlace entero
-const roomOf=v=>{const m=/^[a-z0-9]{8}(?![a-z0-9])/.exec(String(v).trim().toLowerCase().split('#').pop());return m?m[0]:''};
-function startOp(money){mem.set('bingo-online-rol','op');document.body.className='op';show('tOp');operator(money);scrollTo(0,0)}
+const BADCODE=()=>t('Ese ID no es válido: tiene de 4 a 20 letras, números o guiones. También puedes pegar el enlace entero.');
+// ID de sala a partir de lo escrito («Bingo Peña» → bingo-pena) o de un enlace entero; vacío si no vale
+const slug=v=>v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const roomOf=v=>{
+ v=String(v).trim();const i=v.lastIndexOf('#');if(i<0&&v.includes('/'))return'';
+ const r=slug(i<0?v:/^[a-z0-9-]*/i.exec(v.slice(i+1))[0]);return r.length>3&&r.length<21?r:'';
+};
+// Sala en la que está este jugador, si la hay
+const myRoom=()=>{const r=mem.get('bingo-online-ultima')||'';return r&&mem.get(keyOf(r))?r:''};
+// Lee el QR con la cámara: con el lector del navegador si lo tiene o, si no, con jsQR, que solo se descarga aquí.
+// De lo leído solo se usa el ID de la sala; nunca se abre la dirección del QR
+async function scanRoom(found){
+ const box=$('cam'),video=$('camV'),say=x=>{$('camM').textContent=x};let stream=null,done=false;
+ const stop=()=>{done=true;if(stream)stream.getTracks().forEach(x=>x.stop());video.srcObject=null};
+ box.onclose=stop;$('camX').onclick=()=>box.close();say(t('Abriendo la cámara…'));box.showModal();
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});if(done)return stop();
+  video.srcObject=stream;await video.play();say(t('Apunta al código QR de la pantalla del operador.'));
+  let native=null;try{if('BarcodeDetector'in window&&(await BarcodeDetector.getSupportedFormats()).includes('qr_code'))native=new BarcodeDetector({formats:['qr_code']})}catch{}
+  const lib=()=>window.jsQR?Promise.resolve():new Promise((ok,no)=>{const e=make('script');e.src='vendor/jsqr.js';e.onload=ok;e.onerror=no;document.head.append(e)});
+  if(!native)await lib();
+  const c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true});
+  while(!done){
+   let text='';
+   if(video.videoWidth){
+    if(native)try{text=((await native.detect(video))[0]||{}).rawValue||''}catch{native=null;await lib()}
+    else{const k=Math.min(1,720/Math.max(video.videoWidth,video.videoHeight));c.width=video.videoWidth*k;c.height=video.videoHeight*k;g.drawImage(video,0,0,c.width,c.height);const r=jsQR(g.getImageData(0,0,c.width,c.height).data,c.width,c.height);text=r?r.data:''}
+   }
+   if(done)return;
+   if(text){const id=text.includes('#')?roomOf(text):'';if(id){box.close();return found(id)}say(t('Ese QR no es de una sala de EBingo.'))}
+   await new Promise(r=>setTimeout(r,150));
+  }
+ }catch(e){if(done)return;stop();say(e.name==='NotAllowedError'?t('La cámara está bloqueada. Permítela en los ajustes del navegador o escribe el ID de la sala.'):t('No se ha podido usar la cámara. Escribe el ID de la sala.'))}
+}
+function startOp(money,room){mem.set('bingo-online-rol','op');document.body.className='op';show('tOp');operator(money,room);scrollTo(0,0)}
 addEventListener('hashchange',()=>location.reload());
 const sala=mem.get('bingo-online-sala');
-if(roomOf(location.hash)){show('tPlayer');player()}
+const asked=roomOf(location.hash);
+if(asked&&(!myRoom()||myRoom()===asked)){show('tPlayer');player()}
+else if(asked)home(t`Estás en la sala ${myRoom()}. Abandónala para poder entrar en la sala ${asked}.`);
 else if(location.hash.length>1)home(BADCODE());
 else if(sala&&mem.get('bingo-online-rol')!=='')takeRoom().then(ok=>ok?startOp():home(TAKEN()));
 else home();
 function home(warn){
+ if(location.hash.length>1)history.replaceState(null,'',location.pathname+location.search);
  show('tHome');const tell=x=>{$('msg').hidden=false;$('msg').textContent=x;scrollTo(0,0)};if(warn)tell(warn);
  try{const text=sessionStorage.getItem('bingo-online-aviso');if(text){sessionStorage.removeItem('bingo-online-aviso');$('msg').hidden=false;$('msg').textContent=text}}catch{}
  // Operador. «busy» evita que un doble toque abra la sala dos veces
  let busy=false;const take=async fn=>{if(busy)return;busy=true;if(await takeRoom())fn();else{busy=false;tell(TAKEN())}};
- const open=money=>{langHooks.length=0;document.querySelectorAll('body>header,body>main,body>dialog').forEach(e=>e.remove());startOp(money)};
+ const open=(money,room)=>{langHooks.length=0;document.querySelectorAll('body>header,body>main,body>dialog').forEach(e=>e.remove());startOp(money,room)};
  $('cont').disabled=!sala;$('cont').onclick=()=>take(()=>open());
- const fresh=money=>take(()=>{dropRoom();open(money)});
+ const fresh=(money,room)=>take(()=>{dropRoom();open(money,room)});
  $('cash').onchange=()=>{$('cashB').hidden=!$('cash').checked;if($('cash').checked)$('price').focus()};$('newX').onclick=()=>$('new').close();
  $('newF').onsubmit=e=>{
-  e.preventDefault();const p=cents($('price').value);
+  e.preventDefault();const p=cents($('price').value),name=$('rname').value.trim(),room=slug(name)&&roomOf(slug(name));
+  if(name&&!room){$('newM').textContent=t('El nombre de la sala necesita de 4 a 20 letras o números.');return}
   if($('cash').checked&&!(p>0)){$('newM').textContent=t('Escribe el precio del cartón, por ejemplo 2 o 0,50.');return}
-  $('new').close();fresh($('cash').checked?{price:p,extra:0,carry:0,mode:'pct',fix:'line',val:20}:null);
+  $('new').close();fresh($('cash').checked?{price:p,extra:0,carry:0,mode:'pct',fix:'line',val:20}:null,room);
  };
  $('mk').onclick=()=>{$('newP').hidden=!sala;$('newM').textContent='';$('new').showModal()};
  $('del').disabled=!sala;$('del').onclick=()=>confirmBox(t('¿Eliminar la sala?'),t('Se borran la partida, los jugadores, el historial y el marcador. No se puede deshacer.'),t('Eliminar sala'),()=>take(()=>{dropRoom();sayHome(t('La sala se ha eliminado.'))}));
  // Jugador
- const last=mem.get('bingo-online-ultima')||'',tk=last&&mem.get('bingo-online-'+last),mine=!!tk;
+ const last=myRoom(),tk=last&&mem.get(keyOf(last)),mine=!!tk;
  $('back').disabled=$('leave').disabled=!mine;
- const backText=()=>{if(mine)$('back').textContent=t`Continuar en la sala ${last}`};backText();langHooks.push(backText);
+ // Para entrar en otra sala hay que abandonar antes la actual
+ $('rc').disabled=$('goB').disabled=$('scan').disabled=mine;
+ const backText=()=>{$('joinN').hidden=!mine;if(mine){$('back').textContent=t`Continuar en la sala ${last}`;$('joinN').textContent=t`Ya estás en la sala ${last}. Abandónala para unirte a otra.`}};backText();langHooks.push(backText);
  $('back').onclick=()=>{location.hash=last};
  $('leave').onclick=()=>confirmBox(t`¿Abandonar la sala ${last}?`,t('Tus cartones quedan libres y se pierden tus marcas.'),t('Abandonar sala'),async()=>{
   for(const b of document.querySelectorAll('button'))b.disabled=true;$('leave').textContent=t('Abandonando…');
   // Se avisa al operador para liberar los cartones; si no contesta, se sale igual
   await Promise.race([new Promise(ok=>{let sent=false;const send=playerNet(last,()=>tk,()=>{if(!sent){sent=true;send('leave',{}).then(ok,ok)}},()=>{})}),new Promise(ok=>setTimeout(ok,7000))]);
-  forget(last);sayHome(t('Has abandonado la sala.'));
+  forget(last);if(asked&&asked!==last)location.hash=asked;else sayHome(t('Has abandonado la sala.'));
  });
+ $('scan').hidden=!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);$('scan').onclick=()=>scanRoom(id=>{location.hash=id});
  $('go').onsubmit=e=>{e.preventDefault();const c=roomOf($('rc').value);if(c)location.hash=c;else tell(BADCODE())};
 }
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});

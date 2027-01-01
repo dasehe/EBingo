@@ -1,5 +1,5 @@
 function player(){
-const room=roomOf(location.hash),TK='bingo-online-'+room;
+const room=roomOf(location.hash),TK=keyOf(room);
 const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
 let token=store.get(TK)||'',S=null,marks={},sel=[],edit=false,note='',peek=0,pending=0,saving=false,timer=0;
 const has=(c,n)=>(marks[c]||[]).includes(n);
@@ -28,7 +28,7 @@ const send=playerNet(room,()=>token,d=>{
  autoMark();draw();
 },st=>{net=st;if(st==='end'){forget(room);sayHome(t('El operador ha finalizado el juego.'));return}$('off').hidden=st==='ok';if(st!=='ok')offText()});
 let cmsg='',net='',acking=false,pendAt=0;
-function offText(){$('off').textContent=net==='none'?t('El operador no está conectado o el código no es correcto. Reintentando…'):net?t('Sin conexión con el operador. Reintentando…'):t('Conectando con el operador… Puede tardar unos segundos.')}
+function offText(){$('off').textContent=net==='none'?t('El operador no está conectado o el ID no es correcto. Reintentando…'):net?t('Sin conexión con el operador. Reintentando…'):t('Conectando con el operador… Puede tardar unos segundos.')}
 function react(a,b){
  if(b.game!==a.game||b.drawn.length!==a.drawn.length)cmsg='';
  if(b.game===a.game&&b.drawn.length>a.drawn.length){if($('voice').checked)speak(ballText(b.drawn[b.drawn.length-1]))}

@@ -10,9 +10,9 @@ const code=n=>Array.from({length:n},()=>'abcdefghjkmnpqrstuvwxyz23456789'[rnd(31
 const wins=(c,drawn)=>{const r=CARDS[c-1].map(f=>f.every(n=>drawn.includes(n)));return{line:r.some(Boolean),bingo:r.every(Boolean)}};
 class Game{
  // onBall(n): la bola ya se muestra a todos. onAck(): alguien ha confirmado que la tiene
- constructor(saved,onChange,money){
+ constructor(saved,onChange,money,room){
   // pend: bola sacada que aún no se muestra. log: resultado de los cantos de esta bola. pays: premios por entregar
-  this.s={calls:[],log:[],pays:[],pend:null,callAt:0,money:money||null,...saved||{room:code(8),game:1,next:1,at:0,drawn:[],line:null,bingo:null,hist:[],players:[]}};
+  this.s={calls:[],log:[],pays:[],pend:null,callAt:0,money:money||null,...saved||{room:room||code(8),game:1,next:1,at:0,drawn:[],line:null,bingo:null,hist:[],players:[]}};
   setDeck(this.s.deck||0);
   this.seen=new Map();this.acks=new Set();this.onChange=onChange;this.onBall=this.onAck=this.onSave=()=>{};
  }

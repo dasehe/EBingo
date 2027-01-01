@@ -1,6 +1,6 @@
-function operator(money){
+function operator(money,room){
 let saved=null;try{saved=JSON.parse(localStorage.getItem('bingo-online-sala'))}catch{}
-const game=new Game(saved,()=>{store();net.all()},money);
+const game=new Game(saved,()=>{store();net.all()},money,room);
 game.onBall=n=>say(ballText(n));game.onSave=()=>store();
 let ackT=0;game.onAck=()=>{ackT=ackT||setTimeout(()=>{ackT=0;draw()},60)};
 setInterval(()=>game.tick(),250);
@@ -12,7 +12,7 @@ try{pref={...pref,...JSON.parse(localStorage.getItem('bingo-online-pref'))}}catc
 const keep=()=>{try{localStorage.setItem('bingo-online-pref',JSON.stringify(pref))}catch{}draw()};
 let st='wait';
 const url=location.href.split('#')[0]+'#'+game.s.room;
-const status=x=>{if(x)st=x;$('off').hidden=st==='ok'&&!unsaved;if(!$('off').hidden)$('off').textContent=st==='ok'?t('Este navegador no deja guardar: no recargues la página o se perderá la partida.'):st==='busy'?t('La sala está abierta en otra pestaña o se está liberando tras recargar. Reintentando…'):t('Conectando la sala… Todavía no pueden entrar jugadores nuevos.');draw()};
+const status=x=>{if(x)st=x;if(x==='ok'&&!game.s.up){game.s.up=true;store()}$('off').hidden=st==='ok'&&!unsaved;if(!$('off').hidden)$('off').textContent=st==='ok'?t('Este navegador no deja guardar: no recargues la página o se perderá la partida.'):st==='busy'&&!game.s.up?t`El nombre «${game.s.room}» ya lo usa otra sala, o se está liberando. Reintentando… Si no cambia, crea la sala con otro nombre.`:st==='busy'?t('La sala está abierta en otra pestaña o se está liberando tras recargar. Reintentando…'):t('Conectando la sala… Todavía no pueden entrar jugadores nuevos.');draw()};
 function fail(e){$('off').hidden=false;$('off').textContent=e.known?tr(e.msg):t('No se ha podido hacer.')}
 const run=(a,x)=>op(a,x).catch(fail);
 function say(t){if(pref.voice)speak(t)}
@@ -29,7 +29,7 @@ const seen={};const redo=(id,key,fn)=>{key=LANG+JSON.stringify(key);if(seen[id]!
 function draw(){
  S=game.s;const d=S.drawn,n=d[d.length-1];
  for(const b of document.querySelectorAll('[data-tab]')){b.setAttribute('aria-selected',b.dataset.tab===tab);$(b.dataset.tab).hidden=b.dataset.tab!==tab}
- $('tp').textContent=t`Jugadores (${S.players.length})`;
+ $('who').textContent=t`Sala ${game.s.room}`;$('tp').textContent=t`Jugadores (${S.players.length})`;
  if($('big').dataset.n!==''+n){$('big').dataset.n=''+n;const b=ball(n);b.classList.add('big');$('big').replaceChildren(b)}
  $('big').classList.toggle('wait',!!S.pend);
  const live=S.players.filter(p=>p.cards.length&&game.online(p)),miss=game.missing(),over=game.over(),owed=S.pays.filter(x=>!x.done),z=game.prizes(),started=game.started();
@@ -42,7 +42,7 @@ function draw(){
  $('fresh').disabled=!!owed.length||!!S.pend||!!S.money&&!started;paintMoney(z,started);
  $('won').textContent=[[t('Línea'),S.line],[t('Bingo'),S.bingo]].filter(x=>x[1]).map(([k,w])=>t`${k}: ${who(w.who)}, cartón ${who(w.card)}, bola ${w.n}.`).join(' ');
  $('solo').hidden=S.players.length>1;
- if(qrFor!==url){qrFor=url;$('url').textContent=url.replace(/^https?:\/\//,'');const q=qrcode(0,'M');q.addData(url);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})}
+ if(qrFor!==url){qrFor=url;$('rid').textContent=game.s.room;$('url').textContent=url.replace(/^https?:\/\//,'');const q=qrcode(0,'M');q.addData(url);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})}
  $('shuf').disabled=started;$('shufT').textContent=started?t('Los cartones no se pueden cambiar con la partida empezada.'):tr(shufMsg);
  const cs=S.players.reduce((x,p)=>x+p.cards.length,0);
  $('pn').textContent=cs===1?t`${S.players.length} de ${MAXP} jugadores, 1 cartón`:t`${S.players.length} de ${MAXP} jugadores, ${cs} cartones`;$('none').hidden=!!S.players.length;$('exp').hidden=S.players.length<=SAFE;
@@ -132,7 +132,7 @@ function begin(go){
 // Un doble toque sin querer no saca dos bolas
 $('draw').onclick=()=>{const now=Date.now();if(now-lastTap<(popts().tap??350))return;lastTap=now;begin(()=>{if(timer)start();next()})};$('auto').onclick=()=>{if(timer)stop();else begin(()=>{start();next()})};
 $('speed').onchange=e=>{pref.speed=+e.target.value;keep();if(timer)start()};$('voice').onclick=()=>{pref.voice=!pref.voice;keep()};
-$('share').hidden=!navigator.share;$('share').onclick=()=>navigator.share({title:'EBingo',text:t('Entra a la partida de bingo'),url}).catch(()=>{});
+$('share').hidden=!navigator.share;$('share').onclick=()=>navigator.share({title:'EBingo',text:t`Entra a la partida de bingo. Sala: ${game.s.room}`,url}).catch(()=>{});
 // Salir no borra nada: la sala sigue guardada y se retoma desde el inicio
 $('quit').onclick=()=>ask(t('¿Eliminar la sala y finalizar el juego?'),t('Se borran la partida, los jugadores, el historial y el marcador, y los jugadores salen de la sala. No se puede deshacer.'),t('Eliminar sala'),async()=>{
  $('quit').disabled=true;await net.end();dropRoom();sayHome(t('Juego finalizado. La sala se ha eliminado.'));

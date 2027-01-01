@@ -8,9 +8,12 @@
 <p id="msg" class="warn" role="status" hidden></p>
 <div class="box"><h2>Soy el operador</h2><p id="hp">Llevas el bombo y ves quién entra. Hasta 10 jugadores, o 50 de forma experimental.</p><button id="cont" class="red" disabled>Continuar mi sala</button><button id="mk">Crear sala nueva</button><button id="del" disabled>Eliminar sala</button></div>
 <div class="box"><h2>Soy jugador</h2><button id="back" class="red" disabled>Continuar en mi sala</button><button id="leave" disabled>Abandonar sala</button>
-<form id="go" class="box" style="padding:0"><label for="rc" style="min-height:0">Unirme con el código de otra sala</label><input id="rc" autocapitalize="none" autocomplete="off"><button>Unirme</button></form></div></main>
+<p id="joinN" hidden></p><button id="scan">Escanear el QR con la cámara</button>
+<form id="go" class="box" style="padding:0"><label for="rc" style="min-height:0">O escribe el ID de la sala</label><input id="rc" autocapitalize="none" autocomplete="off"><button id="goB">Unirme</button></form></div></main>
 <dialog id="ask"><h2 id="askT"></h2><p id="askP"></p><div class="row"><button id="no">Cancelar</button><button id="yes" class="red"></button></div></dialog>
+<dialog id="cam"><h2>Escanear el QR</h2><video id="camV" playsinline muted></video><p id="camM" role="status"></p><div class="row"><button id="camX">Cerrar</button></div></dialog>
 <dialog id="new"><form id="newF"><h2>Crear sala nueva</h2><p id="newP" hidden>Se borra la sala guardada: la partida, los jugadores, el historial y el marcador. El enlace será otro y habrá que volver a mandarlo.</p>
+<label for="rname">Nombre de la sala (opcional)</label><input id="rname" maxlength="20" autocomplete="off"><p>Será el ID para unirse. Si lo dejas vacío, se genera uno difícil de adivinar.</p>
 <label><input type="checkbox" id="cash">Jugar con dinero</label><div id="cashB" hidden><label for="price">Precio de cada cartón, en euros</label><input id="price" inputmode="decimal" autocomplete="off"><p>La web solo lleva las cuentas: el dinero se paga y se entrega en mano.</p></div>
 <p id="newM" role="status"></p><div class="row"><button type="button" id="newX">Cancelar</button><button id="newOk" class="red">Crear sala</button></div></form></dialog></template>
 <template id="tPlayer"><header><div class="top"><h1>EBingo</h1><p id="who"></p><div class="tools"><button id="infoB" aria-haspopup="dialog" aria-label="Cómo se usa EBingo">i</button><button id="lang"></button><button id="full"></button></div></div></header>
@@ -35,7 +38,7 @@
 <button id="quit">Abandonar sala</button>
 </main>
 <dialog id="ask"><h2 id="askT"></h2><p id="askP"></p><div class="row"><button id="no">Cancelar</button><button id="yes" class="red"></button></div></dialog></template>
-<template id="tOp"><header><div class="top"><h1>EBingo</h1><div class="tools"><button id="infoB" aria-haspopup="dialog" aria-label="Cómo se usa EBingo">i</button><button id="lang"></button><button id="full"></button></div></div><nav role="tablist"><button data-tab="play">Bombo</button><button data-tab="people" id="tp">Jugadores</button><button data-tab="past">Historial</button></nav></header>
+<template id="tOp"><header><div class="top"><h1>EBingo</h1><p id="who"></p><div class="tools"><button id="infoB" aria-haspopup="dialog" aria-label="Cómo se usa EBingo">i</button><button id="lang"></button><button id="full"></button></div></div><nav role="tablist"><button data-tab="play">Bombo</button><button data-tab="people" id="tp">Jugadores</button><button data-tab="past">Historial</button></nav></header>
 <main>
 <p id="off" class="warn" role="status">Arrancando…</p>
 <p id="solo" hidden>Modo de prueba: para jugar de verdad hacen falta al menos 2 jugadores.</p>
@@ -55,7 +58,7 @@
 </section>
 <section id="people" hidden>
 <p id="exp" class="warn" role="status" hidden>Con más de 10 jugadores la función es experimental: puede haber retrasos o cortes.</p>
- <div class="box"><h2>Para entrar</h2><p>Los jugadores abren esta dirección o escanean el código. Deja esta página abierta y a la vista mientras jugáis.</p><p id="url"></p><div id="qr"></div><div class="row"><button id="share" class="red" hidden>Compartir</button><button id="copy">Copiar enlace</button></div></div>
+ <div class="box"><h2>Para entrar</h2><p>Los jugadores abren esta dirección o escanean el código. Deja esta página abierta y a la vista mientras jugáis.</p><p>ID de la sala</p><p id="rid"></p><p id="url"></p><div id="qr"></div><div class="row"><button id="share" class="red" hidden>Compartir</button><button id="copy">Copiar enlace</button></div></div>
  <div class="box" id="cashBox" hidden><h2>Bolsa de premios</h2><p id="bag"></p>
   <div class="two"><div><label for="mPrice">Precio por cartón (€)</label><input id="mPrice" inputmode="decimal" autocomplete="off"></div><div><label for="mExtra">Añadido a la bolsa (€)</label><input id="mExtra" inputmode="decimal" autocomplete="off"></div></div>
   <label for="mMode">Reparto de los premios</label><select id="mMode"><option value="pct">En % de la bolsa</option><option value="amt">En euros</option></select>
@@ -75,10 +78,10 @@
 <dialog id="ed"><form id="edF"><h2 id="edT"></h2><p>Nombre</p><input id="edN" maxlength="20"><p>Cartones, separados por comas</p><input id="edC" placeholder="3, 14, 27" inputmode="text"><p id="edM" role="status"></p><div class="row"><button type="button" id="edX">Cancelar</button><button class="red">Guardar</button></div></form></dialog></template>
 <template id="tInfo"><dialog id="info" aria-labelledby="infoT"><div class="bar"><h2 id="infoT">Cómo se usa EBingo</h2><button id="infoX">Cerrar</button></div>
 <h3>Si llevas el bombo</h3><ol><li>Pulsa «Crear sala nueva» en el inicio.</li><li>En «Jugadores», enseña el código QR o manda el enlace.</li><li>Cuando todos tengan cartón, pulsa «Empezar juego».</li><li>Saca las bolas de una en una o con el automático. Cada bola se muestra cuando les ha llegado a todos.</li><li>Si alguien canta, la web revisa su cartón y tú das el premio.</li></ol>
-<h3>Si eres jugador</h3><ol><li>Abre el enlace, escanea el QR o escribe el código de la sala.</li><li>Escribe tu nombre y elige de 1 a 5 cartones antes de que empiece.</li><li>Toca los números que salgan, o activa el marcado automático en «Opciones».</li><li>Pulsa «¡Línea!» o «¡Bingo!» cuando lo tengas.</li></ol>
+<h3>Si eres jugador</h3><ol><li>Abre el enlace, escanea el QR con la cámara o escribe el ID de la sala.</li><li>Escribe tu nombre y elige de 1 a 5 cartones antes de que empiece.</li><li>Toca los números que salgan, o activa el marcado automático en «Opciones».</li><li>Pulsa «¡Línea!» o «¡Bingo!» cuando lo tengas.</li></ol>
 <h3>Si jugáis con dinero</h3><ul><li>Se elige al crear la sala, junto con el precio de cada cartón.</li><li>Antes de empezar, el operador confirma en «Jugadores» quién ha pagado y decide cuánto es para la línea y cuánto para el bingo.</li><li>Si varios ganan con la misma bola, el premio se divide a partes iguales.</li><li>La web solo lleva las cuentas: el dinero se paga y se entrega en mano.</li></ul>
 <h3>Conexión</h3><ul><li>Con más de 10 jugadores es mejor que el operador use un ordenador: un solo dispositivo atiende todas las conexiones.</li><li>Todos necesitan internet, por wifi o datos. No hace falta estar en la misma red.</li><li>El operador debe dejar la web abierta y a la vista. Si cambia de aplicación, la partida puede pararse hasta que vuelva.</li><li>Si alguien no conecta: recargar la página, quitar la VPN o usar todos la misma wifi.</li><li>Si se corta, vuelve a abrir el enlace en el mismo navegador: conservas tus cartones y marcas.</li></ul>
-<h3>Según tu dispositivo</h3><ul><li>Android: mejor con Chrome. El icono de arriba a la derecha pone la pantalla completa.</li><li>iPhone y iPad: mejor con Safari. Si no aparece ese icono, usa Compartir y «Añadir a pantalla de inicio». Hazlo antes de entrar en la sala y entra después con el código.</li><li>Ordenador: cómodo para llevar el bombo. No cierres la pestaña ni dejes que se suspenda.</li><li>En todos: evita el modo incógnito y el ahorro de batería.</li></ul>
+<h3>Según tu dispositivo</h3><ul><li>Android: mejor con Chrome. El icono de arriba a la derecha pone la pantalla completa.</li><li>iPhone y iPad: mejor con Safari. Si no aparece ese icono, usa Compartir y «Añadir a pantalla de inicio». Hazlo antes de entrar en la sala y entra después con el ID o la cámara.</li><li>Ordenador: cómodo para llevar el bombo. No cierres la pestaña ni dejes que se suspenda.</li><li>En todos: evita el modo incógnito y el ahorro de batería.</li></ul>
 <h3>Tus datos</h3><p>La partida se guarda solo en vuestros dispositivos. No hay cuentas ni registro.</p>
 </dialog></template>
 <script src="vendor/peerjs.min.js"></script>
