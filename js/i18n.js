@@ -14,7 +14,7 @@ const EN={
 'Pantalla completa':'Full screen','Salir de pantalla completa':'Exit full screen',
 'Para verlo a pantalla completa, añade esta página a la pantalla de inicio desde el menú Compartir del navegador.':'To see it in full screen, add this page to your home screen from the browser\'s Share menu.',
 'Volver al inicio':'Back to start',
-'Bingo en red':'Bingo host','Bombo':'Draw','Jugadores':'Players','Historial':'History','Arrancando…':'Starting…',
+'Bombo':'Draw','Jugadores':'Players','Historial':'History','Arrancando…':'Starting…',
 'Modo de prueba: para jugar de verdad hacen falta de 2 a 10 jugadores.':'Test mode: a real game needs 2 to 10 players.',
 'Sacar bola':'Draw ball','Empezar juego':'Start game','No quedan bolas':'No balls left','Comprobar':'Check',
 'N.º de cartón':'Card no.','Número de cartón':'Card number','Del 1 al 100':'From 1 to 100',

@@ -1,4 +1,4 @@
-# Bingo online
+# EBingo
 
 Bingo de 90 bolas en red, solo con el navegador. El operador crea una sala y lleva el bombo; hasta 10 jugadores entran con el enlace o el QR, ponen su nombre y eligen de 1 a 6 cartones de los 100 disponibles.
 

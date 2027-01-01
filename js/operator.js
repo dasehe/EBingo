@@ -131,7 +131,7 @@ function begin(go){
 // Un doble toque sin querer no saca dos bolas
 $('draw').onclick=()=>{const now=Date.now();if(now-lastTap<(popts().tap??350))return;lastTap=now;begin(()=>{if(timer)start();next()})};$('auto').onclick=()=>{if(timer)stop();else begin(()=>{start();next()})};
 $('speed').onchange=e=>{pref.speed=+e.target.value;keep();if(timer)start()};$('voice').onclick=()=>{pref.voice=!pref.voice;keep()};
-$('share').hidden=!navigator.share;$('share').onclick=()=>navigator.share({title:'Bingo online',text:t('Entra a la partida de bingo'),url}).catch(()=>{});
+$('share').hidden=!navigator.share;$('share').onclick=()=>navigator.share({title:'EBingo',text:t('Entra a la partida de bingo'),url}).catch(()=>{});
 // Salir no borra nada: la sala sigue guardada y se retoma desde el inicio
 $('quit').onclick=()=>ask(t('¿Eliminar la sala y finalizar el juego?'),t('Se borran la partida, los jugadores, el historial y el marcador, y los jugadores salen de la sala. No se puede deshacer.'),t('Eliminar sala'),async()=>{
  $('quit').disabled=true;await net.end();dropRoom();sayHome(t('Juego finalizado. La sala se ha eliminado.'));

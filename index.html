@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><title>Bingo online</title>
+<html lang="es"><head><meta charset="utf-8"><title>EBingo</title>
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#ffc928">
 <meta name="description" content="Bingo de 90 bolas en red: crea una sala o entra con el código.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="style.css"></head><body>
-<template id="tHome"><header><div class="top"><h1>Bingo online</h1><div class="tools"><button id="infoB" aria-haspopup="dialog" aria-label="Cómo se usa EBingo">i</button><button id="lang"></button><button id="full"></button></div></div></header><main>
+<template id="tHome"><header><div class="top"><h1>EBingo</h1><div class="tools"><button id="infoB" aria-haspopup="dialog" aria-label="Cómo se usa EBingo">i</button><button id="lang"></button><button id="full"></button></div></div></header><main>
 <p id="msg" class="warn" role="status" hidden></p>
 <div class="box"><h2>Soy el operador</h2><p id="hp">Llevas el bombo y ves quién entra. Máximo 10 jugadores.</p><button id="cont" class="red" disabled>Continuar mi sala</button><button id="mk">Crear sala nueva</button><button id="del" disabled>Eliminar sala</button></div>
 <div class="box"><h2>Soy jugador</h2><button id="back" class="red" disabled>Continuar en mi sala</button><button id="leave" disabled>Abandonar sala</button>
@@ -13,7 +13,7 @@
 <dialog id="new"><form id="newF"><h2>Crear sala nueva</h2><p id="newP" hidden>Se borra la sala guardada: la partida, los jugadores, el historial y el marcador. El enlace será otro y habrá que volver a mandarlo.</p>
 <label><input type="checkbox" id="cash">Jugar con dinero</label><div id="cashB" hidden><label for="price">Precio de cada cartón, en euros</label><input id="price" inputmode="decimal" autocomplete="off"><p>La web solo lleva las cuentas: el dinero se paga y se entrega en mano.</p></div>
 <p id="newM" role="status"></p><div class="row"><button type="button" id="newX">Cancelar</button><button id="newOk" class="red">Crear sala</button></div></form></dialog></template>
-<template id="tPlayer"><header><div class="top"><h1>Bingo</h1><p id="who"></p><div class="tools"><button id="infoB" aria-haspopup="dialog" aria-label="Cómo se usa EBingo">i</button><button id="lang"></button><button id="full"></button></div></div></header>
+<template id="tPlayer"><header><div class="top"><h1>EBingo</h1><p id="who"></p><div class="tools"><button id="infoB" aria-haspopup="dialog" aria-label="Cómo se usa EBingo">i</button><button id="lang"></button><button id="full"></button></div></div></header>
 <main>
 <p id="off" class="warn" role="status">Conectando con el operador… Puede tardar unos segundos.</p>
 <form id="join" hidden class="box"><h2>¿Cómo te llamas?</h2><label for="name" style="min-height:0">Tu nombre o alias</label><input id="name" maxlength="20" autocomplete="nickname"><p id="jmsg" role="status"></p><button class="red">Entrar</button></form>
@@ -34,7 +34,7 @@
 <button id="quit">Abandonar sala</button>
 </main>
 <dialog id="ask"><h2 id="askT"></h2><p id="askP"></p><div class="row"><button id="no">Cancelar</button><button id="yes" class="red"></button></div></dialog></template>
-<template id="tOp"><header><div class="top"><h1>Bingo en red</h1><div class="tools"><button id="infoB" aria-haspopup="dialog" aria-label="Cómo se usa EBingo">i</button><button id="lang"></button><button id="full"></button></div></div><nav role="tablist"><button data-tab="play">Bombo</button><button data-tab="people" id="tp">Jugadores</button><button data-tab="past">Historial</button></nav></header>
+<template id="tOp"><header><div class="top"><h1>EBingo</h1><div class="tools"><button id="infoB" aria-haspopup="dialog" aria-label="Cómo se usa EBingo">i</button><button id="lang"></button><button id="full"></button></div></div><nav role="tablist"><button data-tab="play">Bombo</button><button data-tab="people" id="tp">Jugadores</button><button data-tab="past">Historial</button></nav></header>
 <main>
 <p id="off" class="warn" role="status">Arrancando…</p>
 <p id="solo" hidden>Modo de prueba: para jugar de verdad hacen falta de 2 a 10 jugadores.</p>
