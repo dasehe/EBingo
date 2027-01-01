@@ -85,8 +85,6 @@ $('shuf').onclick=()=>ask('¿Generar cartones aleatorios?','Se cambian los núme
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(url);$('copy').textContent='Enlace copiado'}catch{$('copy').textContent='Cópialo a mano'}};
 $('fresh').onclick=()=>ask('¿Nueva partida?','Las 90 bolas vuelven al bombo y se borran las marcas de todos. Puedes mantener los cartones de cada jugador o dejarlos libres para que elijan otra vez.','Mantener cartones',()=>run('new',{drop:false}),'Liberar cartones',()=>run('new',{drop:true}));
 $('wipe').onclick=()=>ask('¿Borrar el historial?','No se puede deshacer.','Borrar',()=>run('wipe'));
-// Pantalla encendida: si el navegador se duerme, se corta la sala
-let lock=null;const awake=async()=>{try{if(!document.hidden&&navigator.wakeLock&&(!lock||lock.released))lock=await navigator.wakeLock.request('screen')}catch{}};
-awake();document.addEventListener('visibilitychange',awake);document.addEventListener('pointerdown',awake);
+screenTools();
 store();const net=hostNet(game,status);status();
 }

@@ -95,4 +95,5 @@ for(const k of['all','auto','voice']){$(k).checked=store.get('bingo-online-'+k)=
 const call=kind=>async()=>{try{await send('call',{kind});cmsg=''}catch(x){cmsg=errText(x)}draw()};
 $('cl').onclick=call('line');$('cb').onclick=call('bingo');
 $('name').value=store.get('bingo-online-name')||'';
+screenTools();
 }

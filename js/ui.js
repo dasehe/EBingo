@@ -27,3 +27,23 @@ function party(){
  for(let i=0;i<60;i++){const e=make('i');e.style.cssText=`left:${Math.random()*100}%;background:${COL[i%9]};animation-delay:${Math.random()*.8}s`;b.append(e)}
  document.body.append(b);setTimeout(()=>b.remove(),4000);
 }
+// Pantalla completa y pantalla siempre encendida, para operador y jugadores
+function screenTools(){
+ const root=document.documentElement,f=$('full'),ask=root.requestFullscreen||root.webkitRequestFullscreen,out=document.exitFullscreen||document.webkitExitFullscreen;
+ const on=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+ const paint=()=>{f.textContent=on()?'Salir de pantalla completa':'Pantalla completa'};
+ // En iPhone la web no puede pedirla: allí se consigue añadiéndola a la pantalla de inicio
+ f.hidden=!ask||!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+ $('fullT').hidden=!f.hidden||matchMedia('(display-mode:standalone)').matches||!!navigator.standalone;
+ f.onclick=async()=>{try{await(on()?out.call(document):ask.call(root,{navigationUI:'hide'}))}catch{}paint()};
+ for(const e of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(e,paint);
+ paint();
+ let lock=null,busy=false;
+ const say=ok=>{$('awake').textContent=ok?'La pantalla no se apagará mientras esta página esté a la vista.':navigator.wakeLock?'La pantalla puede apagarse. Toca la página para evitarlo; si no cambia, desactiva el ahorro de batería.':'Este navegador no permite mantener la pantalla encendida: alarga el tiempo de apagado en los ajustes del móvil.'};
+ const awake=async()=>{
+  if(document.hidden||busy||lock&&!lock.released)return;
+  if(!navigator.wakeLock)return say(false);
+  busy=true;try{const l=lock=await navigator.wakeLock.request('screen');say(true);l.addEventListener('release',()=>{if(l===lock&&!document.hidden){say(false);setTimeout(awake,1000)}})}catch{say(false)}busy=false;
+ };
+ awake();document.addEventListener('visibilitychange',awake);document.addEventListener('pointerdown',awake);
+}
