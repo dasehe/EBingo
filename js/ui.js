@@ -1,4 +1,4 @@
-const MAX=6,$=i=>document.getElementById(i);
+const MAX=5,$=i=>document.getElementById(i);
 const COL=['#d9143a','#c2540b','#8a6a00','#3b7d23','#0b7f86','#1763c6','#4a3fc4','#8b2fb3','#c2187f'];
 const col=n=>Math.min(8,Math.floor(n/10));
 const make=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
@@ -9,7 +9,7 @@ function grid(c,cell){
  for(const r of CARDS[c-1])for(let k=0;k<9;k++){const n=r.find(v=>col(v)===k);g.append(n?cell(n):make('i'))}
  return g;
 }
-const tiles=(el,fn)=>{for(let c=1;c<=100;c++){const b=make('button',c);b.dataset.c=c;b.append(make('small',''));b.onclick=()=>fn(c);el.append(b)}};
+const tiles=(el,fn)=>{for(let c=1;c<=TOTAL;c++){const b=make('button',c);b.dataset.c=c;b.append(make('small',''));b.onclick=()=>fn(c);el.append(b)}};
 function paintTiles(el,who,on,lock){
  for(const b of el.children){
   const c=+b.dataset.c,a=who[c]||'';

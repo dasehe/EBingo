@@ -1,5 +1,6 @@
 // La partida, en el navegador del operador. Nada de aquí se fía de lo que mandan los jugadores.
-const MAXP=10;
+// A partir de SAFE jugadores funciona, pero es experimental: un solo móvil atiende todas las conexiones
+const MAXP=50,SAFE=10;
 // Los avisos viajan sin traducir (tm): cada navegador los muestra en su idioma
 class Bad extends Error{constructor(m){super(tr(m));this.msg=m;this.known=true}}
 const bad=m=>{throw new Bad(m)};
@@ -13,7 +14,7 @@ class Game{
   // pend: bola sacada que aún no se muestra. log: resultado de los cantos de esta bola. pays: premios por entregar
   this.s={calls:[],log:[],pays:[],pend:null,callAt:0,money:money||null,...saved||{room:code(8),game:1,next:1,at:0,drawn:[],line:null,bingo:null,hist:[],players:[]}};
   setDeck(this.s.deck||0);
-  this.seen=new Map();this.acks=new Set();this.onChange=onChange;this.onBall=this.onAck=()=>{};
+  this.seen=new Map();this.acks=new Set();this.onChange=onChange;this.onBall=this.onAck=this.onSave=()=>{};
  }
  online(p){return Date.now()-(this.seen.get(p.id)||0)<15000}
  started(){return!!(this.s.drawn.length||this.s.pend)}
@@ -21,7 +22,7 @@ class Game{
  missing(){return this.s.players.filter(p=>p.cards.length&&this.online(p)&&!this.acks.has(p.id))}
  // Se muestra a la vez cuando la tienen todos; si alguien no responde en 6 s, no se espera más
  tick(){const p=this.s.pend;if(p&&(!this.missing().length||Date.now()-p.at>6000||Date.now()<p.at))this.reveal()}
- reveal(){const s=this.s,n=s.pend.n;s.pend=null;s.drawn.push(n);s.log=[];s.callAt=0;this.onChange();this.onBall(n)}
+ reveal(){const s=this.s,n=s.pend.n;s.pend=null;s.drawn.push(n);s.log=[];s.callAt=s.calls.length?Date.now():0;this.onChange();this.onBall(n)}
  // Un premio admite empates en su misma bola hasta que se entrega
  free(k){const s=this.s;return!s[k]||s[k].n===s.drawn.length&&!s.pays.some(x=>x.kind===k&&x.done)}
  over(){const s=this.s;return!!(s.line&&s.bingo&&!s.calls.length&&!s.pays.some(x=>!x.done))}
@@ -50,9 +51,9 @@ class Game{
  }
  cards(list,p,min){
   if(!Array.isArray(list))bad(tm`Faltan los cartones.`);
-  const s=[...new Set(list.slice(0,100))];
+  const s=[...new Set(list.slice(0,TOTAL))];
   for(const c of s){
-   if(!Number.isInteger(c)||c<1||c>100)bad(tm`Los cartones van del 1 al 100.`);
+   if(!Number.isInteger(c)||c<1||c>TOTAL)bad(tm`Los cartones van del 1 al ${TOTAL}.`);
    const o=this.owner(c);if(o&&o!==p)bad(tm`El ${c} ya es de ${o.name}.`);
   }
   if(s.length<min||s.length>MAX)bad(tm`Elige de 1 a ${MAX} cartones.`);
@@ -84,13 +85,15 @@ class Game{
    if(q.game!==s.game)bad(tm`Ha empezado otra partida.`);
    const m={};
    for(const c of p.cards){const a=q.marks&&q.marks[c];if(Array.isArray(a))m[c]=CARDS[c-1].flat().filter(n=>a.includes(n))}
-   p.marks=m;
+   // Las marcas solo le importan a él: se guardan sin reenviar la partida a todos
+   p.marks=m;this.onSave();return{ok:true};
   }else if(act==='call'){
    const k=q.kind==='bingo'?'bingo':'line',n=s.drawn.length;
-   if(!n||s.pend||!p.cards.length)bad(tm`Todavía no se puede cantar.`);
+   if(!n||!p.cards.length)bad(tm`Todavía no se puede cantar.`);
    if(this.over())bad(tm`El juego ha terminado.`);
    if(!this.free(k))bad(k==='bingo'?tm`El bingo ya está dado.`:tm`La línea ya está dada.`);
    if(s[k]&&s[k].ids.includes(p.id)||s.calls.some(c=>c.pid===p.id))bad(tm`Ya lo has cantado.`);
+   // Si canta justo cuando sale otra bola, vale igual: se revisa en cuanto se muestre
    // Se presenta su mejor cartón: el que tiene el premio o, si no, el que lleva más números
    const hit=c=>CARDS[c-1].flat().filter(v=>s.drawn.includes(v)).length;
    const card=p.cards.find(c=>wins(c,s.drawn)[k])||[...p.cards].sort((a,b)=>hit(b)-hit(a))[0];
@@ -184,12 +187,12 @@ class Game{
   return s.players.filter(p=>m.has(p.id)).map(p=>({name:p.name,...m.get(p.id)})).sort((a,b)=>b.bingo-a.bingo||b.line-a.line);
  }
  view(token){
-  const s=this.s,taken={};for(const p of s.players)for(const c of p.cards)taken[c]=p.name;
+  const s=this.s;
   const p=token&&s.players.find(x=>x.token===token);
   const z=this.prizes(),name=id=>(s.players.find(x=>x.id===id)||{}).name||'';
   return{pend:s.pend?s.pend.n:0,got:!!p&&this.acks.has(p.id),over:this.over(),free:{line:this.free('line'),bingo:this.free('bingo')},
    calls:s.calls.map(c=>({name:name(c.pid),kind:c.kind,card:c.card})),log:s.log,pays:s.pays.map(({name,kind,amount,done})=>({name,kind,amount,done})),
    money:z&&{price:s.money.price,pot:z.pot,line:z.line,bingo:z.bingo},
-   gone:!!token&&!p,deck:s.deck||0,game:s.game,drawn:s.drawn,line:s.line,bingo:s.bingo,taken,open:!this.started(),me:p?{name:p.name,put:p.put||0,cards:p.cards,marks:p.marks,note:p.note||null,call:(s.calls.find(c=>c.pid===p.id)||{}).kind||''}:null};
+   gone:!!token&&!p,deck:s.deck||0,game:s.game,drawn:s.drawn,line:s.line,bingo:s.bingo,n:s.players.length,own:s.players.filter(x=>x.cards.length).map(x=>[x.name,x.cards]),open:!this.started(),me:p?{name:p.name,put:p.put||0,cards:p.cards,marks:p.marks,note:p.note||null,call:(s.calls.find(c=>c.pid===p.id)||{}).kind||''}:null};
  }
 }

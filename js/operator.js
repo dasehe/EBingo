@@ -1,7 +1,8 @@
 function operator(money){
 let saved=null;try{saved=JSON.parse(localStorage.getItem('bingo-online-sala'))}catch{}
 const game=new Game(saved,()=>{store();net.all()},money);
-game.onBall=n=>say(ballText(n));game.onAck=()=>draw();
+game.onBall=n=>say(ballText(n));game.onSave=()=>store();
+let ackT=0;game.onAck=()=>{ackT=ackT||setTimeout(()=>{ackT=0;draw()},60)};
 setInterval(()=>game.tick(),250);
 let unsaved=false,lastTap=0;
 const store=()=>{try{localStorage.setItem('bingo-online-sala',JSON.stringify(game.s));unsaved=false}catch{unsaved=true}};
@@ -44,7 +45,7 @@ function draw(){
  if(qrFor!==url){qrFor=url;$('url').textContent=url.replace(/^https?:\/\//,'');const q=qrcode(0,'M');q.addData(url);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})}
  $('shuf').disabled=started;$('shufT').textContent=started?t('Los cartones no se pueden cambiar con la partida empezada.'):tr(shufMsg);
  const cs=S.players.reduce((x,p)=>x+p.cards.length,0);
- $('pn').textContent=cs===1?t`${S.players.length} de ${MAXP} jugadores, 1 cartón`:t`${S.players.length} de ${MAXP} jugadores, ${cs} cartones`;$('none').hidden=!!S.players.length;
+ $('pn').textContent=cs===1?t`${S.players.length} de ${MAXP} jugadores, 1 cartón`:t`${S.players.length} de ${MAXP} jugadores, ${cs} cartones`;$('none').hidden=!!S.players.length;$('exp').hidden=S.players.length<=SAFE;
  redo('list',S.players.map(p=>[p.id,p.name,p.cards,game.online(p),p.put,S.money&&S.money.price,started]),()=>S.players.map(p=>{
   const li=make('li'),box=make('div'),r=make('div',null,'row'),e=make('button',t('Editar')),q=make('button',t('Quitar'));
   box.append(make('strong',p.name),make('p',(p.cards.length?t`Cartones ${p.cards.join(', ')}`:t('Eligiendo cartones'))+' · '+(game.online(p)?t('conectado'):t('sin conexión'))));
@@ -52,7 +53,7 @@ function draw(){
   e.onclick=()=>openEd(p);q.onclick=()=>ask(t`¿Quitar a ${p.name}?`,t('Sus cartones quedan libres y sus marcas se borran.')+(p.put&&!started?' '+t`Ha pagado ${euro(p.put)}: devuélveselo.`:''),t('Quitar'),()=>run('kick',{id:p.id}));r.append(e,q);li.append(box,r);return li}));
  // Un canto para el automático y cierra la ayuda, para que se revise antes de sacar otra bola
  if(S.calls.length){if(timer){clearInterval(timer);timer=0;$('auto').textContent=t('Automático');$('auto').classList.remove('on')}if($('info').open)$('info').close()}
- if(S.calls.length&&!document.querySelector('dialog[open]')){const c=S.calls[0],p=S.players.find(x=>x.id===c.pid);if(p&&p.cards.includes(c.card)){buzz([200,100,200]);say(c.kind==='bingo'?t`${p.name} canta bingo`:t`${p.name} canta línea`);check(c.card,c)}else queueMicrotask(()=>run('reject',{id:c.pid}))}
+ if(S.calls.length&&!S.pend&&!document.querySelector('dialog[open]')){const c=S.calls[0],p=S.players.find(x=>x.id===c.pid);if(p&&p.cards.includes(c.card)){buzz([200,100,200]);say(c.kind==='bingo'?t`${p.name} canta bingo`:t`${p.name} canta línea`);check(c.card,c)}else queueMicrotask(()=>run('reject',{id:c.pid}))}
  const sc=game.score();$('scoreBox').hidden=!sc.length;$('score').replaceChildren(...sc.map(x=>make('li',`${x.name}: ${x.bingo===1?t`1 bingo`:t`${x.bingo} bingos`}, ${x.line===1?t`1 línea`:t`${x.line} líneas`}`)));
  $('hnone').hidden=!!S.hist.length;$('wipe').hidden=!S.hist.length;
  const w=(k,x,no)=>x?t`${k}: ${who(x.who)}, bola ${x.n}`:no;
@@ -116,7 +117,7 @@ function openEd(p){edId=p?p.id:0;$('edT').textContent=p?t('Editar jugador'):t('A
 $('edF').onsubmit=async e=>{e.preventDefault();const v=$('edC').value.trim(),cards=v?v.split(/[\s,;.]+/).filter(Boolean).map(Number):[];try{await op('set',{id:edId,name:$('edN').value,cards});$('ed').close()}catch(x){$('edM').textContent=tr(errText(x))}};
 $('edX').onclick=()=>$('ed').close();$('resX').onclick=()=>{const c=shown;shown=null;$('res').close();if(c)run('reject',{id:c.pid})};$('res').oncancel=e=>{if(shown)e.preventDefault()};$('no').onclick=()=>$('ask').close();$('add').onclick=()=>openEd();
 document.querySelector('nav').onclick=e=>{if(e.target.dataset.tab){tab=e.target.dataset.tab;draw()}};
-$('chk').onsubmit=e=>{e.preventDefault();const c=+$('cnum').value;if(!S)return;if(Number.isInteger(c)&&c>0&&c<101){$('cnum').value='';$('cnum').blur();check(c)}else{$('cnum').value='';$('cnum').placeholder=t('Del 1 al 100')}};
+$('chk').onsubmit=e=>{e.preventDefault();const c=+$('cnum').value;if(!S)return;if(Number.isInteger(c)&&c>0&&c<=TOTAL){$('cnum').value='';$('cnum').blur();check(c)}else{$('cnum').value='';$('cnum').placeholder=t`Del 1 al ${TOTAL}`}};
 // La primera bola empieza el juego: se confirma antes, también con el automático
 function begin(go){
  if(S.drawn.length)return go();
@@ -126,7 +127,7 @@ function begin(go){
  }
  const names=l=>l.map(p=>p.name).join(', '),none=S.players.filter(p=>!p.cards.length),off=S.players.filter(p=>p.cards.length&&!game.online(p)),n=S.players.length;
  const some=none.length||off.length,head=!n?t('Todavía no ha entrado ningún jugador.'):n===1?some?t('Hay 1 jugador.'):t('Hay 1 jugador, con cartón y conectado.'):some?t`Hay ${n} jugadores.`:t`Hay ${n} jugadores, todos con cartón y conectados.`;
- ask(t('¿Están listos todos los jugadores?'),[head,none.length&&t`Sin cartón: ${names(none)}.`,off.length&&t`Sin conexión: ${names(off)}.`,t('Al empezar sale la primera bola y los jugadores ya no pueden cambiar sus cartones.'),S.money&&t`Bolsa de ${euro(game.prizes().pot)}: ${euro(game.prizes().line)} para la línea y ${euro(game.prizes().bingo)} para el bingo.`].filter(Boolean).join(' '),t('Empezar juego'),go);
+ ask(t('¿Están listos todos los jugadores?'),[head,none.length&&t`Sin cartón: ${names(none)}.`,off.length&&t`Sin conexión: ${names(off)}.`,t('Al empezar sale la primera bola y los jugadores ya no pueden cambiar sus cartones.'),n>SAFE&&t('Con más de 10 jugadores la función es experimental: puede haber retrasos o cortes.'),S.money&&t`Bolsa de ${euro(game.prizes().pot)}: ${euro(game.prizes().line)} para la línea y ${euro(game.prizes().bingo)} para el bingo.`].filter(Boolean).join(' '),t('Empezar juego'),go);
 }
 // Un doble toque sin querer no saca dos bolas
 $('draw').onclick=()=>{const now=Date.now();if(now-lastTap<(popts().tap??350))return;lastTap=now;begin(()=>{if(timer)start();next()})};$('auto').onclick=()=>{if(timer)stop();else begin(()=>{start();next()})};
@@ -137,7 +138,7 @@ $('quit').onclick=()=>ask(t('¿Eliminar la sala y finalizar el juego?'),t('Se bo
  $('quit').disabled=true;await net.end();dropRoom();sayHome(t('Juego finalizado. La sala se ha eliminado.'));
 });
 $('home').onclick=()=>{const n=S.players.filter(p=>game.online(p)).length;if(n)ask(t('¿Volver al inicio?'),(n===1?t('Hay 1 jugador conectado.'):t`Hay ${n} jugadores conectados.`)+' '+t('La partida queda en pausa y no se pierde nada: sigue cuando vuelvas a entrar como operador.'),t('Volver al inicio'),()=>goHome());else goHome()};
-$('shuf').onclick=()=>ask(t('¿Generar cartones aleatorios?'),t('Se cambian los números de los 100 cartones. Los jugadores conservan sus números de cartón, pero con un contenido nuevo.'),t('Generar cartones'),async()=>{try{await op('shuffle');shufMsg=tm`Cartones nuevos generados.`}catch(e){fail(e)}draw()});
+$('shuf').onclick=()=>ask(t('¿Generar cartones aleatorios?'),t('Se cambian los números de todos los cartones. Los jugadores conservan sus números de cartón, pero con un contenido nuevo.'),t('Generar cartones'),async()=>{try{await op('shuffle');shufMsg=tm`Cartones nuevos generados.`}catch(e){fail(e)}draw()});
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(url);$('copy').textContent=t('Enlace copiado')}catch{$('copy').textContent=t('Cópialo a mano')}};
 // Con dinero sin repartir se pregunta antes qué se hace con él
 $('again').onclick=()=>$('fresh').click();

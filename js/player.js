@@ -6,6 +6,7 @@ const has=(c,n)=>(marks[c]||[]).includes(n);
 const send=playerNet(room,()=>token,d=>{
  // Si el operador aún tiene abierta una versión anterior, faltan estos datos
  const late=k=>!d[k]||d[k].n===d.drawn.length;d={calls:[],log:[],pays:[],free:{line:late('line'),bingo:late('bingo')},pend:0,got:true,...d};
+ d.taken={};for(const[n,cs]of d.own||[])for(const c of cs)d.taken[c]=n;
  const before=S;S=d;setDeck(d.deck||0);const swapped=!!before&&(before.deck||0)!==(d.deck||0);
  // Solo se recuerda como «mi sala» aquella en la que ya se ha entrado
  if(d.me)mem.set('bingo-online-ultima',room);else if(d.gone&&token){token='';forget(room)}
@@ -39,9 +40,9 @@ function react(a,b){
 function draw(){
  if(!S)return;const me=S.me,picking=me&&(edit||!me.cards.length);
  $('who').textContent=me?me.name:'';$('join').hidden=!!me;$('pick').hidden=!picking;$('play').hidden=!me||picking;
- $('prize').hidden=$('purse').hidden=true;if(me)paintPrize(S.money,S.line,S.bingo);
+ $('exp').hidden=!(S.n>SAFE);$('prize').hidden=$('purse').hidden=true;if(me)paintPrize(S.money,S.line,S.bingo);
  if(picking){
-  $('ptext').textContent=S.open?t('Elige de 1 a 6 cartones libres y pulsa Confirmar.'):t('La partida ya ha empezado. Podrás elegir cartones en la siguiente, o pide al operador que te asigne uno.');
+  $('ptext').textContent=S.open?t('Elige de 1 a 5 cartones libres y pulsa Confirmar.'):t('La partida ya ha empezado. Podrás elegir cartones en la siguiente, o pide al operador que te asigne uno.');
   $('purse').hidden=true;
   $('tiles').hidden=$('bar').hidden=!S.open;
   paintTiles($('tiles'),S.taken,sel,true);
@@ -56,7 +57,7 @@ function draw(){
  const w=[S.line&&t`Línea: ${who(S.line.who)}, cartón ${who(S.line.card)}.`,S.bingo&&t`¡Bingo! ${who(S.bingo.who)}, cartón ${who(S.bingo.card)}.`].filter(Boolean).join(' ');
  // Cantos en revisión, resultado de cada uno y premios por entregar, a la vista de todos
  const feed=[S.over&&t('Juego terminado: no quedan premios. Espera a que el operador prepare otra partida.'),w,
-  ...S.calls.map(c=>c.kind==='bingo'?t`${c.name} canta bingo. El operador lo está revisando.`:t`${c.name} canta línea. El operador lo está revisando.`),
+  ...S.calls.length>4?[t`Cantan ${S.calls.length} jugadores. El operador los está revisando.`]:S.calls.map(c=>c.kind==='bingo'?t`${c.name} canta bingo. El operador lo está revisando.`:t`${c.name} canta línea. El operador lo está revisando.`),
   S.calls.length&&!me.call&&t('Si tú también lo tienes, cántalo ahora.'),
   ...S.log.map(c=>c.kind==='bingo'?c.ok?t`Bingo de ${c.name}, cartón ${c.card}: correcto.`:t`Bingo de ${c.name}, cartón ${c.card}: no concedido.`:c.ok?t`Línea de ${c.name}, cartón ${c.card}: correcta.`:t`Línea de ${c.name}, cartón ${c.card}: no concedida.`),
   ...S.pays.map(x=>x.done?x.kind==='bingo'?t`${x.name} ha recibido ${euro(x.amount)} por el bingo.`:t`${x.name} ha recibido ${euro(x.amount)} por la línea.`:x.kind==='bingo'?t`${x.name} debe recibir ${euro(x.amount)} por el bingo.`:t`${x.name} debe recibir ${euro(x.amount)} por la línea.`)].filter(Boolean);
@@ -65,7 +66,7 @@ function draw(){
  if(cost)$('purse').textContent=me.put?t`Tu bolsa: ${euro(cost)}. Pago confirmado.`:t`Tu bolsa: ${euro(cost)}. Págaselo al operador para poder empezar.`;
  $('change').hidden=!S.open||!!me.put;
  $('calls').hidden=!k||S.over;
- for(const[id,kind,label]of[['cl','line',t('¡Línea!')],['cb','bingo',t('¡Bingo!')]]){$(id).disabled=!!me.call||!!S.pend||!S.free[kind];$(id).textContent=me.call===kind?t('Comprobando…'):label}
+ for(const[id,kind,label]of[['cl','line',t('¡Línea!')],['cb','bingo',t('¡Bingo!')]]){$(id).disabled=!!me.call||!S.free[kind];$(id).textContent=me.call===kind?t('Comprobando…'):label}
  const cm=tr(cmsg);if($('cmsg').textContent!==cm)$('cmsg').textContent=cm;
  const key=LANG+deck+':'+me.cards.join();
  if($('cards').dataset.key!==key){
@@ -99,7 +100,7 @@ async function push(){
  try{await send('marks',{deck,game:S.game,marks});pending=Math.max(0,pending-p)}catch(e){if(e.known)pending=0}
  saving=false;if(pending)timer=setTimeout(push,1500);
 }
-tiles($('tiles'),c=>{note='';peek=c;if(sel.includes(c))sel=sel.filter(x=>x!==c);else if(sel.length<MAX)sel=[...sel,c].sort((a,b)=>a-b);else note=tm`Ya tienes 6, el máximo.`;draw()});
+tiles($('tiles'),c=>{note='';peek=c;if(sel.includes(c))sel=sel.filter(x=>x!==c);else if(sel.length<MAX)sel=[...sel,c].sort((a,b)=>a-b);else note=tm`Ya tienes ${MAX}, el máximo.`;draw()});
 $('join').onsubmit=async e=>{e.preventDefault();try{const r=await send('join',{name:$('name').value});token=r.token;store.set(TK,token);store.set('bingo-online-name',$('name').value);$('jmsg').textContent=''}catch(x){$('jmsg').textContent=tr(errText(x))}};
 $('ok').onclick=async()=>{try{await send('cards',{cards:sel});edit=false;note='';S.me.cards=sel.slice();draw();scrollTo(0,0)}catch(x){note=errText(x);draw()}};
 $('quit').onclick=()=>confirmBox(t('¿Abandonar la sala?'),S&&S.me&&S.me.put?t('Tu pago está confirmado: seguirás en la lista del operador hasta que te quite. Habla con él si te tiene que devolver el dinero.'):t('Tus cartones quedan libres y se pierden tus marcas.'),t('Abandonar sala'),async()=>{

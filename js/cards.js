@@ -1,4 +1,5 @@
-// Cartón N = CARDS[N-1]. Son los mismos 100 que en la web de cartones: no cambiar ni reordenar.
+// Cartón N = CARDS[N-1]. Los 100 primeros son los mismos que en la web de cartones: no cambiar ni reordenar.
+const TOTAL=250;
 const BASE=[
 [[6,10,21,35,72],[17,22,58,64,75],[9,37,47,65,80]],
 [[11,26,30,57,81],[16,27,33,40,68],[7,28,59,76,84]],
@@ -101,17 +102,20 @@ const BASE=[
 [[1,30,48,52,75],[5,17,54,64,88],[25,36,56,66,77]],
 [[14,39,66,70,81],[5,16,44,74,85],[8,20,46,51,79]]
 ];
-// Serie en uso: 0 son los cartones de arriba; cualquier otro número genera siempre los mismos 100,
+// Serie en uso: 0 son los cartones de arriba, completados hasta TOTAL; cualquier otro número genera siempre los mismos,
 // así que basta con enviar ese número a los jugadores. Si se cambia makeDeck, cambian las series guardadas.
-let CARDS=BASE,deck=0;
-function setDeck(n){n=n>>>0;if(n!==deck){CARDS=n?makeDeck(n):BASE;deck=n}}
-function makeDeck(seed){
+const FIRST=makeDeck(1,BASE);
+let CARDS=FIRST,deck=0;
+function setDeck(n){n=n>>>0;if(n!==deck){CARDS=n?makeDeck(n):FIRST;deck=n}}
+function makeDeck(seed,start=[]){
  let a=seed|0;
  const next=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return(t^t>>>14)>>>0};
  const pick=(list,k)=>{const l=list.slice(),o=[];while(o.length<k)o.push(l.splice(next()%l.length,1)[0]);return o};
  const cols=Array.from({length:9},(_,c)=>{const r=[];for(let n=c?c*10:1;n<=(c===8?90:c*10+9);n++)r.push(n);return r});
  const used=Array(91).fill(0),lines=new Set(),sets=[],out=[],asc=(x,y)=>x-y;
- while(out.length<100){
+ const add=card=>{const all=card.flat();card.forEach(r=>lines.add(r.join()));sets.push(new Set(all));all.forEach(n=>used[n]++);out.push(card)};
+ start.forEach(add);
+ while(out.length<TOTAL){
   // 5 columnas por fila y ninguna columna vacía
   const rows=[0,1,2].map(()=>pick([0,1,2,3,4,5,6,7,8],5).sort(asc)),k=cols.map((_,c)=>rows.filter(r=>r.includes(c)).length);
   if(k.includes(0))continue;
@@ -120,7 +124,7 @@ function makeDeck(seed){
   const card=rows.map(r=>r.map(c=>v[c].shift())),all=card.flat(),keys=card.map(r=>r.join());
   // Ninguna fila repetida, y dos cartones comparten como mucho 7 números
   if(keys.some(x=>lines.has(x))||sets.some(s=>all.filter(n=>s.has(n)).length>7))continue;
-  keys.forEach(x=>lines.add(x));sets.push(new Set(all));all.forEach(n=>used[n]++);out.push(card);
+  add(card);
  }
  return out;
 }

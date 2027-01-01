@@ -3,7 +3,8 @@ const PID=r=>'bingo90-'+r,popts=()=>window.PEER_OPTS||{};
 // Operador: atiende a los jugadores. onState('ok'|'wait'|'busy')
 function hostNet(game,onState){
  let peer=null,retry=0;const conns=new Map(); // conexión → {token, at}
- const tell=(c,m)=>{try{if(c.open)c.send(m)}catch{}};
+ // PeerJS no admite mensajes de más de 16 KB: los largos van en trozos
+ const tell=(c,m)=>{try{if(!c.open)return;const s=JSON.stringify(m);if(s.length<5000)c.send(m);else for(let i=0;i<s.length;i+=4000)c.send({t:'part',i,s:s.slice(i,i+4000),n:s.length})}catch{}};
  const drop=c=>{conns.delete(c);try{c.close()}catch{}};
  const again=ms=>{clearTimeout(retry);retry=setTimeout(boot,ms)};
  function boot(){
@@ -37,7 +38,9 @@ function hostNet(game,onState){
  }
  const touch=k=>{const p=k.token&&game.s.players.find(x=>x.token===k.token);if(p)game.seen.set(p.id,Date.now())};
  // Solo a quien ya se ha identificado: antes, el operador aún no sabe qué jugador es
- const all=()=>{for(const[c,k]of conns)if(k.hi)tell(c,{t:'state',d:game.view(k.token)});onState()};
+ // Varios cambios seguidos se envían juntos
+ let due=0;
+ const all=()=>{due=due||setTimeout(()=>{due=0;for(const[c,k]of conns)if(k.hi)tell(c,{t:'state',d:game.view(k.token)})},30);onState()};
  setInterval(()=>{for(const[c,k]of conns)if(Date.now()-k.at>20000)drop(c);onState()},5000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)boot()});
  addEventListener('pagehide',e=>{if(!e.persisted&&peer)peer.destroy()});
@@ -55,8 +58,10 @@ function playerNet(room,getToken,onData,onState){
   p.on('open',()=>{
    if(p!==peer||conn)return;const c=conn=p.connect(PID(room),{reliable:true,serialization:'json'});
    c.on('open',()=>{if(c===conn){at=Date.now();c.send({t:'hi',token:getToken()})}});
+   let parts='';
    c.on('data',m=>{
     if(c!==conn)return;at=Date.now();onState('ok');
+    if(m.t==='part'){parts=(m.i?parts:'')+m.s;if(parts.length<m.n)return;m=JSON.parse(parts);parts=''}
     if(m.t==='end'){over=true;fail();onState('end');return}
     if(m.t==='state')onData(m.d);
     else if(m.t==='res'){const w=wait.get(m.id);wait.delete(m.id);if(w)m.r.error?w.no(Object.assign(new Error('aviso'),{known:true,msg:m.r.error})):w.ok(m.r)}
