@@ -12,4 +12,4 @@ Incluye peerjs 1.5.5 (MIT), qrcode-generator 2.0.4 (MIT) y Lilita One (OFL 1.1).
 - `js/net.js`: conexión entre móviles. `js/operator.js` y `js/player.js`: las dos pantallas.
 - `js/cards.js`: los 100 cartones. No cambiar ni reordenar.
 - Prueba de las reglas: `node test/game.test.js`.
-- Idiomas: los textos se escriben en español dentro de `t` (o `tm` si se guardan o se envían) y su traducción va en `js/i18n.js`. `node test/i18n.test.js` avisa si falta alguna.
+- Idiomas: cada navegador elige el suyo con el botón ES/EN de la cabecera. Los textos se escriben en español dentro de `t` (o `tm` si se guardan o se envían) y su traducción va en `js/i18n.js`. `node test/i18n.test.js` avisa si falta alguna.
