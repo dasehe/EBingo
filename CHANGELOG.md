@@ -1,41 +1,45 @@
-# Cambios
+# Changelog
 
-Cada función nueva sube el segundo número (0.1.0 → 0.2.0) y cada corrección o ajuste, el tercero (0.1.0 → 0.1.1).
+Each new feature raises the second number (0.1.0 → 0.2.0) and each fix or adjustment the third (0.1.0 → 0.1.1).
+
+## v0.3.2 · 2027-01-02
+
+- Folders, documentation, server settings and code comments are now in English. The `servidor` folder is now `server`, and `DOMINIO` is now `DOMAIN`.
 
 ## v0.3.1 · 2027-01-02
 
-- Con una sala creada ya no se puede crear otra: antes hay que eliminarla, igual que el jugador tiene que abandonar la suya.
+- With a room already created, another one cannot be created until it is deleted, just as players have to leave theirs.
 
 ## v0.3.0 · 2027-01-02
 
-- Carpeta `servidor` para alojar EBingo en un servidor propio, con Docker o con Node, sin depender del servidor público de PeerJS.
+- Folder to self-host EBingo, with Docker or Node, without depending on the public PeerJS server.
 
 ## v0.2.0 · 2027-01-02
 
-- Modo guiado: cada jugador puede activar «Avisarme cuando tenga línea o bingo», que resalta el botón y el cartón en ese momento.
+- Guided mode: each player can turn on an alert for when they have a line or bingo, which highlights the button and the card at that moment.
 
 ## v0.1.3 · 2027-01-02
 
-- Con el marcado automático activado se oculta «marcarlo en todos mis cartones», porque ya lo hace. Vuelve al apagarlo.
+- With automatic marking on, the option to mark a number on all cards is hidden, because it is already covered. It returns when automatic marking is turned off.
 
 ## v0.1.2 · 2027-01-02
 
-- «Al tocar un número, marcarlo en todos mis cartones» está disponible en todas las salas. El modo guiado solo controla el marcado automático.
+- Marking a tapped number on all of your cards is available in every room. Guided mode only controls automatic marking.
 
 ## v0.1.1 · 2027-01-02
 
-- «Jugar con créditos» explica en qué consiste al crear la sala.
+- The option to play for credits explains what it does when creating the room.
 
 ## v0.1.0 · 2027-01-02
 
-Primera versión numerada.
+First numbered version.
 
-- Salas con nombre o ID propio, a las que se entra con QR, ID o enlace. Hasta 50 jugadores; más de 10, de forma experimental.
-- 250 cartones, de 1 a 5 por jugador.
-- Bombo manual o automático, con voz. Cada bola se muestra cuando les ha llegado a todos.
-- Cantos de línea y bingo, revisados por la web y confirmados por el administrador del juego.
-- Créditos opcionales: precio por cartón, pagos, bolsa y reparto de premios.
-- Modo guiado opcional, que se permite al crear la sala.
-- Temas de color para toda la sala, con paleta personalizada.
-- Español e inglés, ayuda, pantalla completa y adaptación a cualquier dispositivo y orientación.
-- Licencia GNU AGPL 3.0.
+- Rooms with their own name or ID, joined by QR code, ID or link. Up to 50 players; more than 10 is experimental.
+- 250 cards, 1 to 5 per player.
+- Manual or automatic drawing, with voice. Each ball is shown once it has reached everyone.
+- Line and bingo calls, checked by the site and confirmed by the host.
+- Optional credits: price per card, payments, pot and prize split.
+- Optional guided mode, allowed when creating the room.
+- Colour themes for the whole room, with a custom palette.
+- Spanish and English, help, full screen, and a layout that adapts to any device and orientation.
+- GNU AGPL 3.0 license.

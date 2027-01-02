@@ -1,17 +1,17 @@
 services:
   ebingo:
-    build: {context: .., dockerfile: servidor/Dockerfile}
+    build: {context: .., dockerfile: server/Dockerfile}
     restart: unless-stopped
     environment:
       ICE_SERVERS: ${ICE_SERVERS:-}
-  # Pone el HTTPS: pide y renueva el certificado solo
+  # Provides HTTPS: requests and renews the certificate by itself
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped
     depends_on: [ebingo]
     ports: ["80:80", "443:443"]
     environment:
-      DOMINIO: ${DOMINIO:?Escribe tu dominio en el archivo .env}
+      DOMAIN: ${DOMAIN:?Set your domain in the .env file}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data

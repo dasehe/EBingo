@@ -1,7 +1,7 @@
 {
-  "name": "ebingo-servidor",
+  "name": "ebingo-server",
   "private": true,
-  "description": "Servidor propio de EBingo: la web y el PeerServer",
+  "description": "Self-hosted EBingo: the site and the PeerServer",
   "author": "dasehe",
   "license": "AGPL-3.0-only",
   "main": "server.js",

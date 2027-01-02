@@ -1,5 +1,5 @@
-// Conexión entre dispositivos. Vacío: se usa el servidor público de PeerJS.
-// La carpeta «servidor» sustituye este archivo por otro que apunta al servidor propio.
-// Si solo alojas la web y tienes un PeerServer aparte, rellénalo así:
-// window.EBINGO={host:'peer.ejemplo.com',port:443,path:'/',secure:true};
+// Connection between devices. Empty: the public PeerJS server is used.
+// The «server» folder replaces this file with one that points to your own server.
+// If you only host the site and have a separate PeerServer, fill it in like this:
+// window.EBINGO={host:'peer.example.com',port:443,path:'/',secure:true};
 window.EBINGO={};

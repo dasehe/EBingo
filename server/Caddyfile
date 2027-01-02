@@ -1,7 +1,7 @@
 {
-	default_sni {$DOMINIO}
+	default_sni {$DOMAIN}
 }
-{$DOMINIO} {
+{$DOMAIN} {
 	encode zstd gzip
 	reverse_proxy ebingo:8080
 }

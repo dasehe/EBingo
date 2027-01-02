@@ -1,14 +1,14 @@
-// Conexión directa entre navegadores (WebRTC). El servidor público de PeerJS solo presenta a los dispositivos; la partida no pasa por él.
+// Direct connection between browsers (WebRTC). The PeerJS server only introduces the devices; the game does not go through it.
 const PID=r=>'bingo90-'+r,popts=()=>({...window.EBINGO,...window.PEER_OPTS});
-// Reserva el ID de una sala nueva. Devuelve la conexión ya abierta, 'taken' si otra sala lo está usando o null si no se ha podido comprobar
+// Reserves the ID of a new room. Returns the open connection, 'taken' if another room is using it, or null if it could not be checked
 const reserve=room=>new Promise(ok=>{
  const p=new Peer(PID(room),popts()),end=x=>{clearTimeout(w);p.off('open');p.off('error');if(x!==p)p.destroy();ok(x)},w=setTimeout(()=>end(null),9000);
  p.on('open',()=>end(p));p.on('error',e=>end(e.type==='unavailable-id'?'taken':null));
 });
-// Administrador: atiende a los jugadores. onState('ok'|'wait'|'busy')
+// Host: serves the players. onState('ok'|'wait'|'busy')
 function hostNet(game,onState,first){
- let peer=null,retry=0;const conns=new Map(); // conexión → {token, at}
- // PeerJS no admite mensajes de más de 16 KB: los largos van en trozos
+ let peer=null,retry=0;const conns=new Map(); // connection → {token, at}
+ // PeerJS does not accept messages over 16 KB: long ones are sent in chunks
  const tell=(c,m)=>{try{if(!c.open)return;const s=JSON.stringify(m);if(s.length<5000)c.send(m);else for(let i=0;i<s.length;i+=4000)c.send({t:'part',i,s:s.slice(i,i+4000),n:s.length})}catch{}};
  const drop=c=>{conns.delete(c);try{c.close()}catch{}};
  const again=ms=>{clearTimeout(retry);retry=setTimeout(boot,ms)};
@@ -20,7 +20,7 @@ function hostNet(game,onState,first){
   p.on('disconnected',()=>{if(p===peer&&!p.destroyed){onState('wait');again(3000)}});
   p.on('error',e=>{
    if(p!==peer||e.type==='peer-unavailable'||e.type==='webrtc')return;
-   // Tras recargar, el servidor tarda unos segundos en soltar el código de la sala
+   // After a reload, the server takes a few seconds to release the room code
    onState(e.type==='unavailable-id'?'busy':'wait');
    if(p.destroyed||e.type==='unavailable-id'){if(!p.destroyed){peer=null;p.destroy()}}
    again(4000);
@@ -43,18 +43,18 @@ function hostNet(game,onState,first){
   if(given)given.open?queueMicrotask(()=>onState('ok')):again(0);
  }
  const touch=k=>{const p=k.token&&game.s.players.find(x=>x.token===k.token);if(p)game.seen.set(p.id,Date.now())};
- // Solo a quien ya se ha identificado: antes, el administrador aún no sabe qué jugador es
- // Varios cambios seguidos se envían juntos
+ // Only to those already identified: before that, the host does not know which player it is
+ // Several changes in a row are sent together
  let due=0;
  const all=()=>{due=due||setTimeout(()=>{due=0;for(const[c,k]of conns)if(k.hi)tell(c,{t:'state',d:game.view(k.token)})},30);onState()};
  setInterval(()=>{for(const[c,k]of conns)if(Date.now()-k.at>20000)drop(c);onState()},5000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)boot()});
  addEventListener('pagehide',e=>{if(!e.persisted&&peer)peer.destroy()});
- // Fin del juego: se avisa a todos antes de cerrar
+ // End of the game: everyone is told before closing
  const end=()=>{for(const c of conns.keys())tell(c,{t:'end'});return new Promise(r=>setTimeout(r,600))};
  boot();return{all,end};
 }
-// Jugador: una conexión con el administrador que se rehace sola
+// Player: one connection to the host that restores itself
 function playerNet(room,getToken,onData,onState){
  let over=false,peer=null,conn=null,at=0,began=0,seq=0;const wait=new Map();
  const fail=()=>{for(const w of wait.values())w.no(new Error('red'));wait.clear()};
@@ -74,7 +74,7 @@ function playerNet(room,getToken,onData,onState){
    });
    c.on('close',()=>{if(c===conn)lost()});c.on('error',()=>{if(c===conn)lost()});
   });
-  // Si ya hay conexión directa, un fallo del servidor de presentación no importa: no se corta
+  // With a direct connection already in place, a failure of the introducing server does not matter: keep going
   p.on('error',e=>{if(p===peer&&!(conn&&conn.open))lost(e.type==='peer-unavailable'?'none':'')});
  }
  let timer=0;const lost=why=>{if(over)return;onState(why||'lost');fail();clearTimeout(timer);timer=setTimeout(boot,2000+Math.random()*1500)};
@@ -84,7 +84,7 @@ function playerNet(room,getToken,onData,onState){
   if(Date.now()-at>(conn&&conn.open?14000:12000)){onState('lost');clearTimeout(timer);boot()}
  },4000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-at>9000&&Date.now()-began>5000){clearTimeout(timer);boot()}});
- // Al recargar o salir se cierra la conexión, para que el administrador no la cuente como viva
+ // On reload or exit the connection is closed, so that the host does not count it as alive
  addEventListener('pagehide',e=>{if(!e.persisted&&peer){const o=peer;peer=conn=null;o.destroy()}});
  boot();
  return(act,q)=>new Promise((ok,no)=>{

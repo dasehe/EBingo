@@ -1,38 +1,38 @@
 # EBingo
 
-Bingo de 90 bolas en red, solo con el navegador. El administrador crea una sala y lleva el bombo; hasta 50 jugadores (más de 10, de forma experimental) entran con el enlace o el QR, ponen su nombre y eligen de 1 a 5 cartones de los 250 disponibles.
+Online 90-ball bingo that only needs a browser. The host creates a room and draws the balls; up to 50 players (more than 10 is experimental) join with the link or the QR code, enter their name and choose 1 to 5 cards out of the 250 available.
 
-Los dispositivos se conectan directamente entre sí con WebRTC (PeerJS), así que la página del administrador debe quedar abierta y a la vista durante la partida.
+Devices connect directly to each other with WebRTC (PeerJS), so the host's page must stay open and visible during the game. The site is available in Spanish and English.
 
-**Demo con la versión actual:** https://dasehe.github.io/EBingo/
+**Demo with the current version:** https://dasehe.github.io/EBingo/
 
-## Servidor propio
+## Self-hosting
 
 ```sh
 git clone https://github.com/dasehe/EBingo.git
-cd EBingo/servidor
-cp .env.example .env     # escribe tu dominio
+cd EBingo/server
+cp .env.example .env     # set your domain
 docker compose up -d --build
 ```
 
-Incluye la web, el servidor de conexión y el HTTPS. Los detalles, y cómo hacerlo sin Docker, están en [servidor/README.md](servidor/README.md).
+This includes the site, the connection server and HTTPS. Details, and how to do it without Docker, are in [server/README.md](server/README.md).
 
-## Licencia
+## License
 
-© 2027 [dasehe](https://github.com/dasehe). Software libre bajo la [GNU AGPL 3.0](LICENSE).
+© 2027 [dasehe](https://github.com/dasehe). Free software under the [GNU AGPL 3.0](LICENSE).
 
-Incluye peerjs 1.5.5 (MIT), qrcode-generator 2.0.4 (MIT), jsQR 1.4.0 (Apache 2.0) y Lilita One (OFL 1.1), cada uno con su propia licencia.
+Includes peerjs 1.5.5 (MIT), qrcode-generator 2.0.4 (MIT), jsQR 1.4.0 (Apache 2.0) and Lilita One (OFL 1.1), each under its own license.
 
-## Versiones
+## Versions
 
-Los cambios de cada versión están en [CHANGELOG.md](CHANGELOG.md). Al publicar se cambia `VERSION` en `js/ui.js`, los `?v=` de `index.html` y el registro; `node test/i18n.test.js` avisa si no coinciden.
+Changes in each version are listed in [CHANGELOG.md](CHANGELOG.md). To publish, update `VERSION` in `js/ui.js`, the `?v=` in `index.html` and the changelog; `node test/i18n.test.js` fails if they do not match.
 
-## Archivos
+## Files
 
-- `js/game.js`: reglas y estado de la partida, en el navegador del administrador.
-- `js/net.js`: conexión entre dispositivos. `js/operator.js` y `js/player.js`: las dos pantallas.
-- `config.js`: servidor de conexión que usa la web; vacío, el público de PeerJS. `servidor/`: todo para el servidor propio.
-- `js/theme.js`: tema de la sala (colores) y su editor.
-- `js/cards.js`: los cartones; los 100 primeros son fijos. No cambiar ni reordenar.
-- Prueba de las reglas: `node test/game.test.js`.
-- Idiomas: cada navegador elige el suyo con el botón ES/EN de la cabecera. Los textos se escriben en español dentro de `t` (o `tm` si se guardan o se envían) y su traducción va en `js/i18n.js`. `node test/i18n.test.js` avisa si falta alguna.
+- `js/game.js`: rules and game state, in the host's browser.
+- `js/net.js`: connection between devices. `js/operator.js` and `js/player.js`: the host and player screens.
+- `config.js`: connection server used by the site; empty means the public PeerJS one. `server/`: everything for self-hosting.
+- `js/theme.js`: room theme (colours) and its editor.
+- `js/cards.js`: the cards; the first 100 are fixed. Do not change or reorder them.
+- Rules test: `node test/game.test.js`.
+- Languages: each browser picks its own with the ES/EN button in the header. Texts are written in Spanish inside `t` (or `tm` if they are saved or sent), and their English translation goes in `js/i18n.js`. `node test/i18n.test.js` fails if one is missing.

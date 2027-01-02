@@ -4,16 +4,16 @@ const show=id=>{
  const info=$('info');$('infoB').onclick=()=>{info.showModal();info.scrollTop=0};$('infoX').onclick=()=>info.close();info.onclick=e=>{if(e.target===info)info.close()};
  $('lang').onclick=()=>setLang(LANG==='es'?'en':'es');fullButton();
 };
-// «bingo-online-rol»: op = al abrir la web se retoma la sala; vacío = se eligió volver al inicio
+// «bingo-online-rol»: op = opening the site resumes the room; empty = the user chose to go back home
 function goHome(){mem.set('bingo-online-rol','');if(location.hash.length>1)location.href=location.pathname+'#';else location.reload()}
 function sayHome(text){try{sessionStorage.setItem('bingo-online-aviso',text)}catch{}goHome()}
-// Olvidar una sala como jugador, o borrar la propia como administrador
-// Ficha del jugador en cada sala. Los nombres elegidos llevan @ para no chocar con las otras claves
+// Forget a room as a player, or delete your own as the host
+// Player's record for each room. Chosen names carry @ so they do not clash with the other keys
 const keyOf=room=>'bingo-online-'+(/^[a-z0-9]{8}$/.test(room)?'':'@')+room;
 function forget(room){mem.set(keyOf(room),'');if(mem.get('bingo-online-ultima')===room)mem.set('bingo-online-ultima','')}
 function dropRoom(){try{localStorage.removeItem('bingo-online-sala')}catch{}}
 function confirmBox(title,p,y,fn){$('askT').textContent=title;$('askP').textContent=p;$('yes').textContent=y;$('no').onclick=()=>$('ask').close();$('yes').onclick=()=>{$('ask').close();fn()};$('ask').showModal()}
-// Una sola pestaña lleva la sala: dos a la vez se pisarían la partida guardada. Al recargar, la anterior tarda un instante en soltarla
+// A single tab runs the room: two at once would overwrite the saved game. On reload, the old one takes a moment to let go
 let mineRoom=false;
 function takeRoom(){
  if(mineRoom||!navigator.locks)return Promise.resolve(true);
@@ -24,16 +24,16 @@ function takeRoom(){
 }
 const TAKEN=()=>t('La sala ya está abierta en otra pestaña de este navegador. Sigue en ella o ciérrala.');
 const BADCODE=()=>t('Ese ID no es válido: tiene de 4 a 20 letras, números o guiones. También puedes pegar el enlace entero.');
-// ID de sala a partir de lo escrito («Bingo Peña» → bingo-pena) o de un enlace entero; vacío si no vale
+// Room ID from typed text («Bingo Peña» → bingo-pena) or from a whole link; empty if invalid
 const slug=v=>v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const roomOf=v=>{
  v=String(v).trim();const i=v.lastIndexOf('#');if(i<0&&v.includes('/'))return'';
  const r=slug(i<0?v:/^[a-z0-9-]*/i.exec(v.slice(i+1))[0]);return r.length>3&&r.length<21?r:'';
 };
-// Sala en la que está este jugador, si la hay
+// Room this player is in, if any
 const myRoom=()=>{const r=mem.get('bingo-online-ultima')||'';return r&&mem.get(keyOf(r))?r:''};
-// Lee el QR con la cámara: con el lector del navegador si lo tiene o, si no, con jsQR, que solo se descarga aquí.
-// De lo leído solo se usa el ID de la sala; nunca se abre la dirección del QR
+// Reads the QR with the camera: with the browser's reader if available or else with jsQR, which is only downloaded here.
+// Only the room ID is used from what is read; the QR address is never opened
 async function scanRoom(found){
  const box=$('cam'),video=$('camV'),say=(x,bad)=>{$('camM').textContent=x;$('camM').classList.toggle('err',!!bad)};let stream=null,done=false;
  const stop=()=>{done=true;if(stream)stream.getTracks().forEach(x=>x.stop());video.srcObject=null};
@@ -70,7 +70,7 @@ function home(warn,at){
  if(location.hash.length>1)history.replaceState(null,'',location.pathname+location.search);
  show('tHome');const tell=x=>{$('msg').hidden=false;$('msg').textContent=x;$('msg').classList.add('err');scrollTo(0,0)};if(warn)tell(warn);
  try{const text=sessionStorage.getItem('bingo-online-aviso');if(text){sessionStorage.removeItem('bingo-online-aviso');$('msg').hidden=false;$('msg').textContent=text}}catch{}
- // Portada: dos botones y, al elegir, sus opciones. Va en el historial para que «atrás» vuelva a los dos botones
+ // Home: two buttons and, once one is chosen, its options. Kept in history so that «back» returns to the two buttons
  const role=v=>{if(!$('roles'))return;$('roles').hidden=!!v;$('roleX').hidden=!v;$('vA').hidden=v!=='A';$('vP').hidden=v!=='P'};
  const go=v=>{history.pushState({role:v},'');role(v);scrollTo(0,0);$('roleX').focus({preventScroll:true})};
  $('goA').onclick=()=>go('A');$('goP').onclick=()=>go('P');$('roleX').onclick=()=>history.back();
@@ -79,13 +79,13 @@ function home(warn,at){
  for(const e of document.querySelectorAll('.ver'))e.textContent='v'+VERSION;
  const about=$('about');$('aboutB').onclick=()=>{about.showModal();about.scrollTop=0};$('aboutX').onclick=()=>about.close();about.onclick=e=>{if(e.target===about)about.close()};
  const roleText=()=>{$('roleA').textContent=sala?t('Tienes una sala guardada'):t('Crear o continuar una sala');$('roleP').textContent=myRoom()?t`Estás en la sala ${myRoom()}`:t('Entrar con el QR o el ID')};roleText();langHooks.push(roleText);
- // Administrador. «busy» evita que un doble toque abra la sala dos veces
+ // Host. «busy» prevents a double tap from opening the room twice
  let busy=false;const take=async fn=>{if(busy)return;busy=true;if(await takeRoom())fn();else{busy=false;tell(TAKEN())}};
  const open=(money,room,peer,guided)=>{langHooks.length=0;document.querySelectorAll('body>header,body>main,body>dialog').forEach(e=>e.remove());startOp(money,room,peer,guided)};
- // Una sola sala a la vez: para crear otra hay que eliminar antes la guardada
+ // One room at a time: to create another, the saved one must be deleted first
  $('mk').disabled=!!sala;$('mkN').hidden=!sala;$('cont').disabled=!sala;$('mk').classList.toggle('red',!sala);$('cont').classList.toggle('red',!!sala);$('cont').onclick=()=>take(()=>open());
  $('cash').onchange=()=>{$('cashB').hidden=!$('cash').checked;if($('cash').checked)$('price').focus()};$('newX').onclick=()=>$('new').close();
- // El ID, escrito o generado, se reserva antes de crear la sala: así no se repite con otra que esté abierta
+ // The ID, typed or generated, is reserved before creating the room, so it cannot clash with another open one
  let tries=0;$('new').onclose=()=>{tries++;$('newOk').disabled=false};
  $('newF').onsubmit=async e=>{
   e.preventDefault();if($('newOk').disabled)return;const p=cents($('price').value),name=$('rname').value.trim(),room=slug(name)&&roomOf(slug(name));
@@ -94,7 +94,7 @@ function home(warn,at){
   const mine=++tries,money=$('cash').checked?{price:p,extra:0,carry:0,mode:'pct',fix:'line',val:20}:null,stop=(x,f)=>{formMsg('newM',x,true,f);$('newOk').disabled=false};
   $('newOk').disabled=true;formMsg('newM',t('Comprobando que el nombre esté libre…'));
   if(!await takeRoom()){if(mine===tries)stop(TAKEN());return}
-  if(mem.get('bingo-online-sala'))return location.reload(); // creada mientras tanto en otra pestaña
+  if(mem.get('bingo-online-sala'))return location.reload(); // created meanwhile in another tab
   let id,peer;for(let i=0;i<5;i++){id=room||code(8);peer=await reserve(id);if(room||peer!=='taken'||mine!==tries)break}
   if(mine!==tries){if(peer&&peer.destroy)peer.destroy();return}
   if(peer==='taken')return stop(t`Ya hay una sala abierta con el nombre «${id}». Elige otro.`,'rname');
@@ -103,16 +103,16 @@ function home(warn,at){
  };
  $('mk').onclick=()=>{formMsg('newM','');$('new').showModal()};
  $('del').disabled=!sala;$('del').onclick=()=>confirmBox(t('¿Eliminar la sala?'),t('Se borran la partida, los jugadores, el historial y el marcador. No se puede deshacer.'),t('Eliminar sala'),()=>take(()=>{dropRoom();sayHome(t('La sala se ha eliminado.'))}));
- // Jugador
+ // Player
  const last=myRoom(),tk=last&&mem.get(keyOf(last)),mine=!!tk;
  $('back').disabled=$('leave').disabled=!mine;$('back').classList.toggle('red',mine);$('goB').classList.toggle('red',!mine);
- // Para entrar en otra sala hay que abandonar antes la actual
+ // To join another room, the current one must be left first
  $('rc').disabled=$('goB').disabled=$('scan').disabled=mine;
  const backText=()=>{$('joinN').hidden=!mine;if(mine){$('back').textContent=t`Continuar en la sala ${last}`;$('joinN').textContent=t`Ya estás en la sala ${last}. Abandónala para unirte a otra.`}};backText();langHooks.push(backText);
  $('back').onclick=()=>{location.hash=last};
  $('leave').onclick=()=>confirmBox(t`¿Abandonar la sala ${last}?`,t('Tus cartones quedan libres y se pierden tus marcas.'),t('Abandonar sala'),async()=>{
   for(const b of document.querySelectorAll('button'))b.disabled=true;$('leave').textContent=t('Abandonando…');
-  // Se avisa al administrador para liberar los cartones; si no contesta, se sale igual
+  // The host is told so that the cards are released; if there is no answer, leave anyway
   await Promise.race([new Promise(ok=>{let sent=false;const send=playerNet(last,()=>tk,()=>{if(!sent){sent=true;send('leave',{}).then(ok,ok)}},()=>{})}),new Promise(ok=>setTimeout(ok,7000))]);
   forget(last);if(asked&&asked!==last)location.hash=asked;else sayHome(t('Has abandonado la sala.'));
  });

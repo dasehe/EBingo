@@ -2,18 +2,18 @@ function player(){
 const room=roomOf(location.hash),TK=keyOf(room);
 const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
 let token=store.get(TK)||'',S=null,marks={},sel=[],edit=false,note='',peek=0,pending=0,saving=false,timer=0;
-// El último tema de esta sala, para no ver otros colores mientras se conecta
+// Last theme of this room, to avoid showing other colours while connecting
 let themeKey='';const dress=x=>{const k=JSON.stringify(x);if(k===themeKey)return;themeKey=k;applyTheme(x);store.set('bingo-online-vista',JSON.stringify({room,theme:x}))};
 try{const v=JSON.parse(store.get('bingo-online-vista'));if(v&&v.room===room)dress(cleanTheme(v.theme))}catch{}
-// Marcado automático: solo si la sala permite el modo guiado. La elección del jugador se conserva para otras
+// Automatic marking: only if the room allows guided mode. The player's choice is kept for other rooms
 const autoOn=()=>!!S&&S.guided!==false&&$('auto').checked;
 const has=(c,n)=>(marks[c]||[]).includes(n);
 const send=playerNet(room,()=>token,d=>{
- // Si el administrador aún tiene abierta una versión anterior, faltan estos datos
+ // If the host still has an older version open, these fields are missing
  const late=k=>!d[k]||d[k].n===d.drawn.length;d={calls:[],log:[],pays:[],free:{line:late('line'),bingo:late('bingo')},pend:0,got:true,...d};
  d.taken={};for(const[n,cs]of d.own||[])for(const c of cs)d.taken[c]=n;
  dress(cleanTheme(d.theme));const before=S;S=d;setDeck(d.deck||0);const swapped=!!before&&(before.deck||0)!==(d.deck||0);
- // Solo se recuerda como «mi sala» aquella en la que ya se ha entrado
+ // Only a room already joined is remembered as «my room»
  if(d.me)mem.set('bingo-online-ultima',room);else if(d.gone&&token){token='';forget(room)}
  if(!d.me){edit=false;sel=[];marks={};pending=0}
  else{
@@ -26,7 +26,7 @@ const send=playerNet(room,()=>token,d=>{
  }
  if(before&&before.me&&d.me)react(before,d);
  if(before&&before.me&&d.calls.length>before.calls.length)buzz(120);
- // Se confirma al administrador que la bola en curso ha llegado
+ // Tells the host that the current ball has arrived
  const k=d.drawn.length+(d.pend?1:0);
  if(d.pend&&!(before&&before.pend))setTimeout(draw,750);if(d.pend!==(before?before.pend:0))pendAt=Date.now();
  if(d.me&&d.me.cards.length&&k&&!d.got&&!acking){acking=true;send('got',{k}).catch(()=>{}).then(()=>{acking=false})}
@@ -45,7 +45,7 @@ function react(a,b){
 }
 function draw(){
  if(!S)return;for(const e of document.querySelectorAll('.guide'))e.hidden=S.guided===false;$('noGuide').hidden=S.guided!==false;
- // El automático ya marca en todos los cartones: con él, la otra opción sobra
+ // Automatic marking already covers every card, so the other option is not needed
  $('all').closest('label').hidden=autoOn();const me=S.me,picking=me&&(edit||!me.cards.length);
  $('who').textContent=me?me.name:'';$('join').hidden=!!me;$('pick').hidden=!picking;$('play').hidden=!me||picking;
  const on=!S.open,z=S.money;if(me)paintPrize(z,S.line,S.bingo);
@@ -68,7 +68,7 @@ function draw(){
  const pay=x=>x.done?x.kind==='bingo'?t`${x.name} ha recibido ${cred(x.amount)} por el bingo.`:t`${x.name} ha recibido ${cred(x.amount)} por la línea.`:x.kind==='bingo'?t`${x.name} debe recibir ${cred(x.amount)} por el bingo.`:t`${x.name} debe recibir ${cred(x.amount)} por la línea.`;
  const got=S.pays.filter(x=>x.done),owed=S.pays.filter(x=>!x.done);
  toast('win',w,[S.game,S.line,S.bingo,got],false,[w,...got.map(pay)]);
- // Cantos en revisión, resultado de cada uno y premios por entregar: los ven todos, también sin notificaciones
+ // Calls under review, their outcomes and prizes to hand over: everyone sees them, even with notifications off
  const feed=[S.over&&t('Juego terminado: no quedan premios. Espera a que el administrador del juego prepare otra partida.'),
   ...S.calls.length>4?[t`Cantan ${S.calls.length} jugadores. El administrador del juego los está revisando.`]:S.calls.map(c=>c.kind==='bingo'?t`${c.name} canta bingo. El administrador del juego lo está revisando.`:t`${c.name} canta línea. El administrador del juego lo está revisando.`),
   S.calls.length&&!me.call&&t('Si tú también lo tienes, cántalo ahora.'),
@@ -97,7 +97,7 @@ function draw(){
   for(const b of a.querySelectorAll('[data-n]'))b.setAttribute('aria-pressed',has(c,+b.dataset.n));
  }
 }
-// Modo guiado: resalta el botón cuando el jugador tiene el premio con las bolas que han salido, las haya marcado o no
+// Guided mode: highlights the button when the player has the prize with the balls drawn, marked or not
 let hinted='';
 function paintHint(){
  const me=S.me,on=S.guided!==false&&$('hint').checked&&!S.over&&!me.call;
@@ -109,7 +109,7 @@ function paintHint(){
  if(text&&key!==hinted)buzz([120,80,120]);hinted=text?key:'';
  return bingo.length?bingo:line;
 }
-// Avisos que se cierran con ✕. Uno cerrado solo vuelve si cambia lo que cuenta (key) o al pulsar «Ver avisos»
+// Notices closed with ✕. A closed one only returns if what it reports changes (key) or on tapping «Ver avisos»
 const closed={},forced=new Set();
 function toast(id,has,key,important,lines){
  const e=$('t-'+id);key=JSON.stringify(key);
@@ -117,7 +117,7 @@ function toast(id,has,key,important,lines){
  e.dataset.on=has?'1':'';e.hidden=!has||!forced.has(id)&&(closed[id]===key||$('quiet').checked&&!important);
  e.querySelector('.x').onclick=()=>{closed[id]=key;forced.delete(id);e.hidden=true;placeToasts()};
 }
-// Encima de la barra de elegir cartones, y con hueco al final de la página para que no tapen nada
+// Above the card selection bar, with room at the end of the page so that they cover nothing
 function placeToasts(){
  const off=[...$('toasts').children].filter(e=>e.dataset.on&&e.hidden).length;
  $('notes').hidden=!off;$('notes').textContent=t`Ver avisos (${off})`;
@@ -127,7 +127,7 @@ function placeToasts(){
 }
 $('hideAll').onclick=()=>{for(const x of document.querySelectorAll('.toast:not([hidden]) .x'))x.click()};
 $('notes').onclick=()=>{for(const e of $('toasts').children)if(e.dataset.on)forced.add(e.id.slice(2));draw()};
-// Marcado automático: en cada cartón, justo los números que han salido
+// Automatic marking: on each card, exactly the numbers drawn
 function autoMark(){
  if(!S||!S.me||!autoOn())return;
  const m=Object.fromEntries(S.me.cards.map(c=>[c,CARDS[c-1].flat().filter(n=>S.drawn.includes(n))]));

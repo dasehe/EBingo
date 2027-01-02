@@ -7,7 +7,7 @@ g.player('cards',{token:a,cards:[1]});no(()=>g.player('cards',{token:b,cards:[1]
 for(const c of[[],[0],[251],['2'],[2,3,4,5,6,7],null])assert.throws(()=>g.player('cards',{token:b,cards:c}),e=>e.known);
 g.player('cards',{token:b,cards:[2]});
 no(()=>g.player('call',{token:a,kind:'line'}),/Todavía/);
-// Empate en la misma bola: las dos primeras filas completas
+// Tie on the same ball: the first two rows completed
 g.s.drawn=[...new Set([...CARDS[0][0],...CARDS[1][0]])];
 no(()=>g.player('cards',{token:b,cards:[3]}),/ya ha empezado/);
 g.player('call',{token:a,kind:'line'});g.player('call',{token:b,kind:'line'});no(()=>g.player('call',{token:b,kind:'bingo'}),/Ya lo has/);
@@ -20,7 +20,7 @@ no(()=>g.op('shuffle'),/ya ha empezado/);
 g.op('bingo',{card:1});g.op('new',{});
 g.op('shuffle');assert.notDeepEqual(current(),CARDS);assert.deepEqual(makeDeck(g.s.deck),current());assert.equal(g.s.players[0].cards[0],1);
 no(()=>g.player('marks',{token:a,game:g.s.game,marks:{}}),/han cambiado/);
-// Series generadas: formato español, 100 distintos y números repartidos
+// Generated decks: Spanish format, all different and numbers spread out
 const col=n=>Math.min(8,Math.floor(n/10)),t0=Date.now();
 for(let i=1;i<=60;i++){
  const D=makeDeck(i*35791394+i),f=Array(91).fill(0),L=new Set();assert.equal(D.length,250);
@@ -30,30 +30,30 @@ for(let i=1;i<=60;i++){
   all.forEach(n=>f[n]++)}
  assert.equal(L.size,750);const u=f.slice(1);assert(Math.min(...u)>=30&&Math.max(...u)<=55,Math.min(...u)+'-'+Math.max(...u));
 }
-console.log('serie:',((Date.now()-t0)/60).toFixed(0),'ms');
+console.log('deck:',((Date.now()-t0)/60).toFixed(0),'ms');
 assert.equal(g.score()[0].bingo,1);assert.equal(g.s.players[0].cards.length,1);
 for(let i=0;i<48;i++)j('J'+i);no(()=>j('Once'),/completa/);
 const n=g.s.players.length;g.player('leave',{token:b});assert.equal(g.s.players.length,n-1);assert(!g.owner(2));
 g.op('kick',{id:1});no(()=>g.player('marks',{token:a}),/te ha quitado/);
-// Volver a pulsar Entrar devuelve al mismo jugador, y rechazar una línea buena no dice que no la tiene
+// Tapping Join again returns the same player, and rejecting a valid line does not say it is missing
 {const h=new Game(null,()=>{}),k=h.player('join',{name:'Eva'}).token;assert.equal(h.player('join',{name:'Eva',token:k}).token,k);
 h.op('set',{id:1,name:'Eva',cards:[1]});while(!wins(1,h.s.drawn).line)D(h);h.player('call',{token:k,kind:'line'});h.op('reject',{id:1});assert(/no ha dado el premio/.test(h.s.players[0].note.text[0]))}
-// La bola no se muestra hasta que la tienen todos los conectados con cartón
+// The ball is not shown until every connected player with a card has it
 {const h=new Game(null,()=>{}),[x,y]=['Ana','Luis'].map(n=>h.player('join',{name:n}).token);h.player('cards',{token:x,cards:[1]});h.player('cards',{token:y,cards:[2]});
 h.op('draw');const v=h.view(x);assert(v.pend>0&&!v.drawn.length&&!v.open);no(()=>h.op('draw'),/todavía está llegando/);no(()=>h.player('cards',{token:x,cards:[3]}),/ya ha empezado/);
 h.player('got',{token:x,k:1});assert(h.s.pend);assert(h.view(x).got);h.player('got',{token:y,k:7});assert(h.s.pend);h.player('got',{token:y,k:1});assert(!h.s.pend);assert.equal(h.s.drawn.length,1);
 h.op('draw');h.player('call',{token:x,kind:'line'});assert.equal(h.s.calls.length,1);h.op('reject',{id:1});h.player('got',{token:x,k:2});h.tick();assert(h.s.pend);h.s.pend.at-=7000;h.tick();assert.equal(h.s.drawn.length,2)}
-// Empezada la partida, el administrador no añade jugadores ni cambia cartones; sí corrige nombres, y al acabar vuelve a poder
+// Once started, the host cannot add players or change cards; names can be corrected, and it is all allowed again afterwards
 {const h=new Game(null,()=>{});h.op('set',{name:'Ana',cards:[1]});h.op('set',{name:'Luis',cards:[]});h.op('draw');
 const tr=()=>{no(()=>h.op('set',{name:'Leo',cards:[]}),/añadir jugadores/);no(()=>h.op('set',{id:2,name:'Luis',cards:[2]}),/partida empezada/)};tr();if(h.s.pend)h.reveal();tr();
 h.op('set',{id:1,name:'Anabel',cards:[1]});assert.equal(h.s.players[0].name,'Anabel');h.op('new',{});h.op('set',{name:'Leo',cards:[9]});assert.equal(h.s.players.length,3)}
-// Tema de la sala: se guarda, llega a los jugadores y solo admite colores válidos
+// Room theme: saved, sent to the players and limited to valid colours
 {const h=new Game(null,()=>{}),v=()=>JSON.stringify(h.view('').theme),c={bg:'#000000',card:'#111111',soft:'#222222',main:'#ff0000',ink:'#ffffff',line:'#333333'};assert.equal(v(),'{"id":"azul"}');
 h.op('theme',{id:'propio',c});assert.equal(v(),JSON.stringify({id:'propio',c}));h.op('theme',{id:'noche',c});assert.equal(v(),'{"id":"noche"}');assert.equal(new Game(JSON.parse(JSON.stringify(h.s)),()=>{}).s.theme.c.main,'#ff0000');
 for(const x of[{id:'propio',c:{...c,bg:'url(x)'}},{id:'toString'},{id:'propio'},{}]){h.op('theme',x);assert.equal(v(),'{"id":"azul"}')}}
-// Modo guiado: permitido salvo que se diga que no; se conserva al recargar y las salas antiguas lo mantienen
+// Guided mode: allowed unless told otherwise; kept on reload and in older rooms
 {const v=(...a)=>new Game(...a).view('').guided,f=()=>{};assert.equal(v(null,f),true);assert.equal(v(null,f,null,'sala',false),false);const h=new Game(null,f,null,'sala',false);assert.equal(v({...h.s},f),false);const{guided,...old}=h.s;assert.equal(v(old,f),true)}
-// Con dinero
+// With credits
 {const h=new Game(null,()=>{},{price:250,extra:0,carry:0,mode:'pct',fix:'line',val:20}),[x,y]=['Ana','Luis'].map(n=>h.player('join',{name:n}).token),m=q=>h.op('money',q),z=()=>{const p=h.prizes();return[p.pot,p.line,p.bingo].join()};
 h.player('cards',{token:x,cards:[1,3]});h.player('cards',{token:y,cards:[2]});no(()=>h.op('draw'),/pago de: Ana, Luis/);
 h.op('paid',{id:1,on:true});assert.equal(z(),'500,100,400');no(()=>h.player('cards',{token:x,cards:[1]}),/pago ya está confirmado/);no(()=>m({price:300}),/precio/);no(()=>h.op('set',{id:1,name:'Ana',cards:[1]}),/Anula antes/);

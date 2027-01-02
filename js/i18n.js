@@ -1,4 +1,4 @@
-// Idioma de cada navegador. El español es la clave: t`Bola ${n} de 90` busca «Bola {0} de 90» en EN.
+// Language of each browser. Spanish is the key: t`Bola ${n} de 90` looks up «Bola {0} de 90» in EN.
 const EN={
 'Soy administrador':'I\'m the host','‹ Volver':'‹ Back','Crear o continuar una sala':'Create or continue a room','Entrar con el QR o el ID':'Join with the QR code or ID','Tienes una sala guardada':'You have a saved room','Estás en la sala {0}':'You are in room {0}',
 'Llevas el bombo y ves quién entra. Hasta 10 jugadores, o 50 de forma experimental.':'You draw the balls and see who joins. Up to 10 players, or 50 as an experimental feature.',
@@ -28,7 +28,7 @@ const EN={
 'Marcador':'Scoreboard','Partidas anteriores':'Past games','Borrar':'Clear','Todavía no hay partidas terminadas.':'No finished games yet.',
 'Eliminar sala (finalizar juego)':'Delete room (end game)','Cerrar':'Close','Dar línea':'Award line','Dar bingo':'Award bingo','No dar premio':'Don\'t award',
 'Nombre':'Name','Cartones, separados por comas':'Cards, separated by commas','Guardar':'Save','Editar':'Edit','Quitar':'Remove','Editar jugador':'Edit player','Añadir jugador':'Add player',
-// Inicio
+// Home
 
 'Ya tienes una sala. Elimínala para crear otra.':'You already have a room. Delete it to create another.',
 '¿Eliminar la sala?':'Delete the room?',
@@ -36,7 +36,7 @@ const EN={
 'La sala se ha eliminado.':'The room has been deleted.','Continuar en la sala {0}':'Continue in room {0}',
 '¿Abandonar la sala {0}?':'Leave room {0}?','¿Abandonar la sala?':'Leave the room?','Tus cartones quedan libres y se pierden tus marcas.':'Your cards become free and your marks are lost.',
 'Abandonando…':'Leaving…','Has abandonado la sala.':'You have left the room.',
-// Jugador
+// Player
 'El administrador del juego ha finalizado el juego.':'The host has ended the game.',
 'El administrador del juego no está conectado o el ID no es correcto. Reintentando…':'The host is offline or the ID is wrong. Retrying…',
 'Sin conexión con el administrador del juego. Reintentando…':'No connection to the host. Retrying…',
@@ -52,7 +52,7 @@ const EN={
 'Bola {0} de 90':'Ball {0} of 90','Esperando la primera bola':'Waiting for the first ball',
 'Línea: {0}, cartón {1}.':'Line: {0}, card {1}.','¡Bingo! {0}, cartón {1}.':'Bingo! {0}, card {1}.','Comprobando…':'Checking…',
 '¡Dos líneas! · {0} de 15':'Two lines! · {0} of 15','¡Línea! · {0} de 15':'Line! · {0} of 15','{0} de 15':'{0} of 15',
-// Administrador
+// Host
 'Este navegador no deja guardar: no recargues la página o se perderá la partida.':'This browser can\'t save: don\'t reload the page or the game will be lost.',
 'La sala está abierta en otra pestaña o se está liberando tras recargar. Reintentando…':'The room is open in another tab or is being released after a reload. Retrying…',
 'Conectando la sala… Todavía no pueden entrar jugadores nuevos.':'Connecting the room… New players can\'t join yet.','No se ha podido hacer.':'That didn\'t work.',
@@ -86,7 +86,7 @@ const EN={
 'Generar cartones':'Generate cards','¿Nueva partida?':'New game?',
 'Las 90 bolas vuelven al bombo y se borran las marcas de todos. Puedes mantener los cartones de cada jugador o dejarlos libres para que elijan otra vez.':'All 90 balls go back in and everyone\'s marks are cleared. You can keep each player\'s cards or free them so they choose again.',
 'Mantener cartones':'Keep cards','Liberar cartones':'Free cards','¿Borrar el historial?':'Clear the history?','No se puede deshacer.':'This can\'t be undone.',
-// Avisos de las reglas
+// Rule notices
 'Escribe un nombre.':'Enter a name.','La sala está completa: {0} jugadores.':'The room is full: {0} players.','Faltan los cartones.':'No cards given.',
 'Los cartones van del 1 al {0}.':'Cards go from 1 to {0}.','El {0} ya es de {1}.':'{0} already belongs to {1}.','Elige de 1 a {0} cartones.':'Choose 1 to {0} cards.',
 'Ya hay alguien conectado como {0}. Elige otro nombre.':'Someone is already online as {0}. Choose another name.','El administrador del juego te ha quitado de la partida.':'The host has removed you from the game.',
@@ -95,14 +95,14 @@ const EN={
 'Acción desconocida.':'Unknown action.','No quedan bolas.':'No balls left.','Ese cartón no es de nadie.':'That card belongs to nobody.','Ese cartón no lo tiene completo.':'That card hasn\'t completed it.','Ese premio ya está dado.':'That prize has already been awarded.',
 'El administrador del juego ha revisado el cartón {0}: no tiene bingo.':'The host checked card {0}: it doesn\'t have bingo.','El administrador del juego ha revisado el cartón {0}: no tiene línea.':'The host checked card {0}: it doesn\'t have a line.',
 'Ese jugador ya no está.':'That player is no longer here.','Ya hay un jugador llamado {0}.':'There is already a player called {0}.','Petición no válida.':'Invalid request.',
-// Pantalla
+// Display
 'La pantalla no se apagará mientras esta página esté a la vista.':'The screen will stay on while this page is visible.',
 'La pantalla puede apagarse. Toca la página para evitarlo; si no cambia, desactiva el ahorro de batería.':'The screen may turn off. Tap the page to prevent it; if nothing changes, turn off battery saver.',
 'Este navegador no permite mantener la pantalla encendida: alarga el tiempo de apagado en los ajustes del dispositivo.':'This browser can\'t keep the screen on: set a longer screen timeout in your device\'s settings.',
 'La sala ya está abierta en otra pestaña de este navegador. Sigue en ella o ciérrala.':'The room is already open in another tab of this browser. Carry on there or close it.',
 'Ese ID no es válido: tiene de 4 a 20 letras, números o guiones. También puedes pegar el enlace entero.':'That ID isn\'t valid: it has 4 to 20 letters, numbers or hyphens. You can also paste the whole link.',
 'El administrador del juego no ha dado el premio al cartón {0}.':'The host didn\'t award the prize to card {0}.',
-// Cantos, créditos y final
+// Calls, credits and end of game
 'Juego terminado: no quedan premios. Espera a que el administrador del juego prepare otra partida.':'Game over: no prizes left. Wait for the host to set up another game.',
 'Juego terminado: no quedan premios.':'Game over: no prizes left.',
 'Preparar otra partida':'Set up another game',
@@ -201,7 +201,7 @@ const EN={
 'La cámara está bloqueada. Permítela en los ajustes del navegador o escribe el ID de la sala.':'The camera is blocked. Allow it in your browser settings or type the room ID.',
 'No se ha podido usar la cámara. Escribe el ID de la sala.':'The camera couldn\'t be used. Type the room ID.',
 'El nombre «{0}» ya lo usa otra sala, o se está liberando. Reintentando… Si no cambia, crea la sala con otro nombre.':'The name “{0}” is used by another room, or is being released. Retrying… If this doesn\'t change, create the room with another name.',
-// Ayuda
+// Help
 'Con más de 10 jugadores es mejor que el administrador del juego use el dispositivo más potente que tengáis: él solo atiende todas las conexiones.':'With more than 10 players the host should use the most powerful device you have: it handles every connection on its own.',
 'Acerca de EBingo':'About EBingo',
 'EBingo es un bingo de 90 bolas para jugar en grupo desde el navegador, sin instalar nada ni registrarse. Una persona administra la sala y lleva el bombo; las demás entran desde su dispositivo con un QR o un ID y juegan con sus cartones.':'EBingo is a 90-ball bingo to play as a group in the browser, with nothing to install and no sign-up. One person hosts the room and draws the balls; everyone else joins from their device with a QR code or an ID and plays with their own cards.',
@@ -241,7 +241,7 @@ const EN={
 'Tus datos':'Your data',
 'La partida se guarda solo en vuestros dispositivos. No hay cuentas ni registro.':'The game is saved only on your own devices. There are no accounts or sign-ups.',
 };
-// Lo elegido en este navegador o, si no se ha elegido nada, el idioma del propio navegador
+// The language chosen in this browser or, if none was chosen, the browser's own
 const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 let LANG=(()=>{
  try{const s=localStorage.getItem('bingo-online-idioma');if(s==='es'||s==='en')return s}catch{}
@@ -250,12 +250,12 @@ let LANG=(()=>{
 const LOCALE=()=>LANG==='en'?'en-GB':'es-ES';
 const fill=(k,a)=>(LANG==='en'&&own(EN,k)?EN[k]:k).replace(/\{(\d)\}/g,(_,i)=>String(a[i]??''));
 const key=s=>Array.isArray(s)?s.reduce((k,x,i)=>k+`{${i-1}}`+x):s;
-// t: texto ya en el idioma actual. tm: aviso sin traducir, que se guarda o se envía y se muestra con tr
+// t: text already in the current language. tm: untranslated notice, saved or sent, and shown with tr
 const t=(s,...a)=>fill(key(s),a),tm=(s,...a)=>[key(s),...a];
 const tr=x=>Array.isArray(x)?fill(String(x[0]),x.slice(1)):fill(String(x??''),[]);
-// Varios ganadores se guardan separados por AND y se muestran con «y» o «and»
+// Several winners are stored separated by AND and shown with «y» or «and»
 const AND='\u0001',who=s=>String(s).split(AND).join(LANG==='en'?' and ':' y ');
-// Textos fijos de la pantalla: se recuerda el original para poder cambiar de idioma sin recargar
+// Fixed texts on screen: the original is kept so the language can change without reloading
 const fixed=[],langHooks=[];
 function localize(){
  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);

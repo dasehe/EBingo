@@ -1,5 +1,5 @@
-// Tema de la sala: lo elige el administrador, se guarda con la partida y lo reciben los jugadores.
-// Seis colores; el resto (texto sobre el acento, bordes de los campos…) se calcula para que se lea
+// Room theme: chosen by the host, saved with the game and sent to the players.
+// Six colours; the rest (text on the accent, field borders…) is calculated to stay readable
 const PARTS=['bg','card','soft','main','ink','line'];
 const THEMES={
  azul:['#eef2f8','#ffffff','#dfe7f3','#1d4ed8','#14213d','#c3cede'],
@@ -10,7 +10,7 @@ const THEMES={
 };
 const HEX=/^#[0-9a-f]{6}$/;
 const themeOf=id=>Object.fromEntries(PARTS.map((k,i)=>[k,THEMES[id][i]]));
-// Solo pasan colores válidos: también se usa con lo que llega por la red
+// Only valid colours get through: also used with what arrives over the network
 function cleanTheme(x){
  x=x&&typeof x==='object'?x:{};const c=x.c&&PARTS.every(k=>HEX.test(x.c[k]))?Object.fromEntries(PARTS.map(k=>[k,x.c[k]])):null;
  const id=x.id==='propio'&&c||Object.hasOwn(THEMES,String(x.id))?x.id:'azul';return{id,c};
@@ -19,7 +19,7 @@ const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const mixed=(a,b,k)=>{const x=rgb(a),y=rgb(b);return'#'+x.map((v,i)=>Math.round(v+(y[i]-v)*k).toString(16).padStart(2,'0')).join('')};
 const lum=h=>{const[r,g,b]=rgb(h).map(v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b};
 const contrast=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
-// «azul» es el aspecto de style.css, que sigue el modo claro u oscuro de cada dispositivo
+// «azul» is the look in style.css, which follows each device's light or dark mode
 function applyTheme(x){
  const{id,c:own}=cleanTheme(x),st=document.documentElement.style,c=id==='azul'?null:id==='propio'?own:themeOf(id);
  const v=c&&{...c,dim:mixed(c.ink,c.card,.3),edge:mixed(c.line,c.ink,.35),
@@ -28,10 +28,10 @@ function applyTheme(x){
  st.colorScheme=c?lum(c.bg)<.2?'dark':'light':'';
  for(const m of document.querySelectorAll('meta[name=theme-color]')){m.dataset.own=m.dataset.own||m.content;m.content=c?c.bg:m.dataset.own}
 }
-// Paleta del tema personalizado: una fila por luminosidad, grises y nueve tonos
+// Palette of the custom theme: one row per lightness, greys and nine hues
 const hsl=(h,s,l)=>'#'+[0,8,4].map(n=>{const k=(n+h/30)%12;return Math.round(255*(l-s*Math.min(l,1-l)*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')}).join('');
 const PALETTE=[.96,.86,.7,.5,.36,.24,.12].flatMap((l,i)=>[i?hsl(0,0,l):'#ffffff',...[0,25,45,95,160,190,217,260,325].map(h=>hsl(h,.72,l))]);
-// Sección «Tema» del administrador. get(): tema de la sala; set(t): lo guarda y lo envía
+// Host's «Tema» section. get(): room theme; set(t): saves and sends it
 function themeEditor(get,set){
  let part='main';const own=()=>{const x=get();return x.id==='propio'?x.c:x.id==='azul'?x.c||themeOf('azul'):themeOf(x.id)};
  const strip=c=>`linear-gradient(90deg,${c.bg} 0 25%,${c.card} 0 50%,${c.soft} 0 75%,${c.main} 0)`;

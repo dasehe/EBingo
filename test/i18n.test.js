@@ -1,10 +1,10 @@
-// node test/i18n.test.js: todo texto usado tiene traducción y los huecos {n} coinciden
+// node test/i18n.test.js: every text in use has a translation and the {n} holes match
 const fs=require('fs'),vm=require('vm'),assert=require('assert'),d=__dirname+'/../';
 const src=['ui','theme','game','net','player','operator','main'].map(f=>fs.readFileSync(d+`js/${f}.js`,'utf8')).join('\n');
 const {EN,t,tr,tm}=vm.runInNewContext(fs.readFileSync(d+'js/i18n.js','utf8')+";LANG='en';({EN,t,tr,tm})",{navigator:{language:'en-US'}});
 const used=new Set();
 for(const m of src.matchAll(/\bt\('([^']*)'\)/g))used.add(m[1]);
-// Plantillas t`…` y tm`…`, contando llaves anidadas
+// t`…` and tm`…` templates, counting nested braces
 for(const m of src.matchAll(/\btm?`/g)){let i=m.index+m[0].length,k='',n=0;while(src[i]!=='`'){if(src[i]==='$'&&src[i+1]==='{'){let z=1;i+=2;while(z){if(src[i]==='{')z++;if(src[i]==='}')z--;i++}k+=`{${n++}}`}else k+=src[i++]}used.add(k)}
 const html=fs.readFileSync(d+'index.html','utf8').split('<template')
  .slice(1).join('<template').split('<script')[0];
@@ -13,12 +13,12 @@ for(const m of html.matchAll(/(?:placeholder|aria-label)="([^"]*[a-z][^"]*)"/g))
 const miss=[...used].filter(k=>!Object.keys(EN).includes(k));assert.deepEqual(miss,[]);
 const holes=s=>(s.match(/\{\d\}/g)||[]).sort().join();
 for(const k in EN)assert.equal(holes(k),holes(EN[k]),k);
-// Ningún literal con pinta de texto sin pasar por t
+// No literal that looks like text skips t
 const loose=[...src.replace(/\/\/.*$/gm,'').matchAll(/(?<!\bt\()'([¿¡]?[A-ZÁÉÍÓÚa-z][^'\n]*[ áéíóúñ¿¡][^'\n]*)'/g)].map(m=>m[1]).filter(s=>/[áéíóúñ¿¡]|^[A-Z]\w+ /.test(s)&&!Object.keys(EN).includes(s));
-console.log('sueltos:',loose);console.log('sin uso:',Object.keys(EN).filter(k=>!used.has(k)));
+console.log('loose:',loose);console.log('unused:',Object.keys(EN).filter(k=>!used.has(k)));
 assert.equal(t`Bola ${3} de 90`,'Ball 3 of 90');assert.equal(tr(tm`El ${5} ya es de ${'{0}'}.`),'5 already belongs to {0}.');
 console.log('ok',used.size);
-// La versión es la misma en el código, en index.html (evita mezclar archivos viejos en caché) y en el registro de cambios
+// The version is the same in the code, in index.html (avoids mixing old cached files) and in the changelog
 const V=/VERSION='(\d+\.\d+\.\d+)'/.exec(src)[1],page=fs.readFileSync(d+'index.html','utf8');
 assert.deepEqual([...new Set([...page.matchAll(/\?v=([^"]+)"/g)].map(m=>m[1]))],[V]);assert.equal(page.match(/(?:src|href)="(?:js|vendor|style|config)[^"]*"/g).filter(x=>!x.includes('?v=')).length,0);
-assert.equal(/^## v(\S+)/m.exec(fs.readFileSync(d+'CHANGELOG.md','utf8'))[1],V);console.log('versión',V);
+assert.equal(/^## v(\S+)/m.exec(fs.readFileSync(d+'CHANGELOG.md','utf8'))[1],V);console.log('version',V);
