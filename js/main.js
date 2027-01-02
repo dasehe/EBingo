@@ -82,7 +82,8 @@ function home(warn,at){
  // Administrador. «busy» evita que un doble toque abra la sala dos veces
  let busy=false;const take=async fn=>{if(busy)return;busy=true;if(await takeRoom())fn();else{busy=false;tell(TAKEN())}};
  const open=(money,room,peer,guided)=>{langHooks.length=0;document.querySelectorAll('body>header,body>main,body>dialog').forEach(e=>e.remove());startOp(money,room,peer,guided)};
- $('cont').disabled=!sala;$('mk').classList.toggle('red',!sala);$('cont').classList.toggle('red',!!sala);$('cont').onclick=()=>take(()=>open());
+ // Una sola sala a la vez: para crear otra hay que eliminar antes la guardada
+ $('mk').disabled=!!sala;$('mkN').hidden=!sala;$('cont').disabled=!sala;$('mk').classList.toggle('red',!sala);$('cont').classList.toggle('red',!!sala);$('cont').onclick=()=>take(()=>open());
  $('cash').onchange=()=>{$('cashB').hidden=!$('cash').checked;if($('cash').checked)$('price').focus()};$('newX').onclick=()=>$('new').close();
  // El ID, escrito o generado, se reserva antes de crear la sala: así no se repite con otra que esté abierta
  let tries=0;$('new').onclose=()=>{tries++;$('newOk').disabled=false};
@@ -93,13 +94,14 @@ function home(warn,at){
   const mine=++tries,money=$('cash').checked?{price:p,extra:0,carry:0,mode:'pct',fix:'line',val:20}:null,stop=(x,f)=>{formMsg('newM',x,true,f);$('newOk').disabled=false};
   $('newOk').disabled=true;formMsg('newM',t('Comprobando que el nombre esté libre…'));
   if(!await takeRoom()){if(mine===tries)stop(TAKEN());return}
+  if(mem.get('bingo-online-sala'))return location.reload(); // creada mientras tanto en otra pestaña
   let id,peer;for(let i=0;i<5;i++){id=room||code(8);peer=await reserve(id);if(room||peer!=='taken'||mine!==tries)break}
   if(mine!==tries){if(peer&&peer.destroy)peer.destroy();return}
   if(peer==='taken')return stop(t`Ya hay una sala abierta con el nombre «${id}». Elige otro.`,'rname');
   if(!peer)return stop(t('No se ha podido comprobar el nombre. Mira tu conexión y prueba otra vez.'));
   dropRoom();open(money,id,peer,$('guide').checked);
  };
- $('mk').onclick=()=>{$('newP').hidden=!sala;formMsg('newM','');$('new').showModal()};
+ $('mk').onclick=()=>{formMsg('newM','');$('new').showModal()};
  $('del').disabled=!sala;$('del').onclick=()=>confirmBox(t('¿Eliminar la sala?'),t('Se borran la partida, los jugadores, el historial y el marcador. No se puede deshacer.'),t('Eliminar sala'),()=>take(()=>{dropRoom();sayHome(t('La sala se ha eliminado.'))}));
  // Jugador
  const last=myRoom(),tk=last&&mem.get(keyOf(last)),mine=!!tk;

@@ -30,7 +30,7 @@ const EN={
 'Nombre':'Name','Cartones, separados por comas':'Cards, separated by commas','Guardar':'Save','Editar':'Edit','Quitar':'Remove','Editar jugador':'Edit player','Añadir jugador':'Add player',
 // Inicio
 
-'Se borra la sala guardada: la partida, los jugadores, el historial y el marcador. El enlace será otro y habrá que volver a mandarlo.':'This deletes the saved room: the game, players, history and scoreboard. The link will change, so you\'ll need to send it again.',
+'Ya tienes una sala. Elimínala para crear otra.':'You already have a room. Delete it to create another.',
 '¿Eliminar la sala?':'Delete the room?',
 'Se borran la partida, los jugadores, el historial y el marcador. No se puede deshacer.':'This deletes the game, players, history and scoreboard. It can\'t be undone.',
 'La sala se ha eliminado.':'The room has been deleted.','Continuar en la sala {0}':'Continue in room {0}',
@@ -217,7 +217,7 @@ const EN={
 'Incluye':'Includes',
 'Cómo se usa EBingo':'How to use EBingo',
 'Si eres el administrador del juego':'If you\'re the host',
-'En el inicio, pulsa «Soy administrador» y «Crear sala nueva». Ahí puedes ponerle nombre, permitir el modo guiado y elegir si jugáis con créditos.':'On the start page, tap “I\'m the host” and “Create new room”. There you can name it, allow guided mode and choose whether to play for credits.',
+'En el inicio, pulsa «Soy administrador» y «Crear sala nueva». Ahí puedes ponerle nombre, permitir el modo guiado y elegir si jugáis con créditos. Solo puedes tener una sala a la vez: para crear otra, elimina antes la tuya.':'On the start page, tap “I\'m the host” and “Create new room”. There you can name it, allow guided mode and choose whether to play for credits. You can only have one room at a time: to create another, delete yours first.',
 'En «Conexión», enseña el código QR o manda el enlace.':'In “Connection”, show the QR code or send the link.',
 'Cuando todos tengan cartón, pulsa «Empezar juego». Desde ese momento no se pueden añadir jugadores ni cambiar cartones hasta la siguiente partida.':'When everyone has a card, tap “Start game”. From then on, players can\'t be added and cards can\'t be changed until the next game.',
 'En «Más opciones» eliges el tema de colores, que también ven los jugadores, y empiezas una «Nueva partida».':'In “More options” you choose the color theme, which players see too, and start a “New game”.',
