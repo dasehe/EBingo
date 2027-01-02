@@ -1,5 +1,5 @@
 // Published version. Must match the ?v= in index.html and CHANGELOG.md (checked by test/i18n.test.js)
-const VERSION='0.6.2';
+const VERSION='0.6.3';
 const MAX=5,$=i=>document.getElementById(i);
 const COL=['#d9143a','#c2540b','#8a6a00','#3b7d23','#0b7f86','#1763c6','#4a3fc4','#8b2fb3','#c2187f'];
 const col=n=>Math.min(8,Math.floor(n/10));

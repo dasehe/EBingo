@@ -1,7 +1,7 @@
 // Language of each browser. Spanish is the key: t`Bola ${n} de 90` looks up «Bola {0} de 90» in EN.
 const EN={
 'Soy administrador':'I\'m the host','‹ Volver':'‹ Back','Crear o continuar una sala':'Create or continue a room','Entrar con el QR o el ID':'Join with the QR code or ID','Tienes una sala guardada':'You have a saved room','Estás en la sala {0}':'You are in room {0}',
-'Llevas el bombo y ves quién entra. Hasta 50 jugadores.':'You draw the balls and see who joins. Up to 50 players.',
+'Llevas el bombo, eliges las opciones de la sala y diriges la partida. Si entran jugadores (hasta 50), tu dispositivo hace de servidor.':'You draw the balls, choose the room options and run the game. If players join (up to 50), your device acts as the server.',
 'Continuar mi sala':'Continue my room','Crear sala nueva':'Create new room','Eliminar sala':'Delete room',
 'Soy jugador':'I\'m a player','Continuar en mi sala':'Continue in my room','Abandonar sala':'Leave room',
 'O escribe el ID de la sala':'Or type the room ID','Escanear el QR con la cámara':'Scan the QR code with the camera','Unirme':'Join','Cancelar':'Cancel',
