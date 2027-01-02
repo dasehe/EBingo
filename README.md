@@ -27,7 +27,7 @@ The "i" button on the site has the full guide.
 
 ## Connection and privacy
 
-- Devices connect directly to each other with WebRTC (PeerJS). The host's page must stay open and visible during the game.
+- In games with connected players, the host's device acts as the server: devices connect directly to it with WebRTC (PeerJS), so the host's page must stay open and visible. Ball draw only needs no connection.
 - A connection server introduces the devices. If a direct connection is not possible, a relay forwards the encrypted data.
 - Games are saved only in the players' and host's browsers. There are no accounts, and nothing about a game is stored in this repository or on the server.
 - 50 players have been tested in simulation, on a single machine. With more than 10, use the most powerful device as the host.
