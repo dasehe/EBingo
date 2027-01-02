@@ -12,7 +12,7 @@ const send=playerNet(room,()=>token,d=>{
  // If the host still has an older version open, these fields are missing
  const late=k=>!d[k]||d[k].n===d.drawn.length;d={calls:[],log:[],pays:[],free:{line:late('line'),bingo:late('bingo')},pend:0,got:true,...d};
  d.taken={};for(const[n,cs]of d.own||[])for(const c of cs)d.taken[c]=n;
- dress(cleanTheme(d.theme));const before=S;S=d;setDeck(d.deck||0);const swapped=!!before&&(before.deck||0)!==(d.deck||0);
+ dress(cleanTheme(d.theme));const before=S;S=d;infoFor('player',!!d.money);setDeck(d.deck||0);const swapped=!!before&&(before.deck||0)!==(d.deck||0);
  // Only a room already joined is remembered as «my room»
  if(d.me)mem.set('bingo-online-ultima',room);else if(d.gone&&token){token='';forget(room)}
  if(!d.me){edit=false;sel=[];marks={};pending=0}

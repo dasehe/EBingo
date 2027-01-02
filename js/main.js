@@ -2,8 +2,10 @@ const mem={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k
 const show=id=>{
  document.body.append($(id).content.cloneNode(true),$('tInfo').content.cloneNode(true));localize();
  const info=$('info');$('infoB').onclick=()=>{info.showModal();info.scrollTop=0};$('infoX').onclick=()=>info.close();info.onclick=e=>{if(e.target===info)info.close()};
- $('lang').onclick=()=>setLang(LANG==='es'?'en':'es');fullButton();
+ $('lang').onclick=()=>setLang(LANG==='es'?'en':'es');fullButton();infoFor(id==='tPlayer'?'player':id==='tOp'?'op':'home',true);
 };
+// The help shows only what applies: home (everything), op (host with players), solo (ball draw only) or player; cash: room with credits
+function infoFor(mode,cash){for(const e of $('info').querySelectorAll('[data-for],[data-cash]'))e.hidden=!!(e.dataset.for&&!e.dataset.for.split(' ').includes(mode))||e.dataset.cash!==undefined&&!cash}
 // «bingo-online-rol»: op = opening the site resumes the room; empty = the user chose to go back home
 function goHome(){mem.set('bingo-online-rol','');if(location.hash.length>1)location.href=location.pathname+'#';else location.reload()}
 function sayHome(text){try{sessionStorage.setItem('bingo-online-aviso',text)}catch{}goHome()}
@@ -60,6 +62,7 @@ async function scanRoom(found){
 function startOp(money,room,peer,guided,solo){mem.set('bingo-online-rol','op');document.body.className='op';show('tOp');operator(money,room,peer,guided,solo);scrollTo(0,0)}
 addEventListener('hashchange',()=>location.reload());
 const sala=mem.get('bingo-online-sala');
+let soloRoom=false;try{soloRoom=!!JSON.parse(sala).solo}catch{}
 const asked=roomOf(location.hash);
 if(asked&&(!myRoom()||myRoom()===asked)){show('tPlayer');player()}
 else if(asked)home(t`Estás en la sala ${myRoom()}. Abandónala para poder entrar en la sala ${asked}.`,'P');
@@ -105,7 +108,7 @@ function home(warn,at){
   dropRoom();open(money,id,peer,$('guide').checked);
  };
  $('mk').onclick=()=>{options();formMsg('newM','');$('new').showModal()};
- $('del').disabled=!sala;$('del').onclick=()=>confirmBox(t('¿Eliminar la sala?'),t('Se borran la partida, los jugadores, el historial y el marcador. No se puede deshacer.'),t('Eliminar sala'),()=>take(()=>{dropRoom();sayHome(t('La sala se ha eliminado.'))}));
+ $('del').disabled=!sala;$('del').onclick=()=>confirmBox(t('¿Eliminar la sala?'),soloRoom?t('Se borran la partida y el historial. No se puede deshacer.'):t('Se borran la partida, los jugadores, el historial y el marcador. No se puede deshacer.'),t('Eliminar sala'),()=>take(()=>{dropRoom();sayHome(t('La sala se ha eliminado.'))}));
  // Player
  const last=myRoom(),tk=last&&mem.get(keyOf(last)),mine=!!tk;
  $('back').disabled=$('leave').disabled=!mine;$('back').classList.toggle('red',mine);$('goB').classList.toggle('red',!mine);

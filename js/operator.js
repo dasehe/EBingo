@@ -179,7 +179,7 @@ $('auto').onclick=()=>{game.s.auto=!S.auto;store();if(!S.auto)return stop();if(g
 $('speed').onchange=e=>{pref.speed=+e.target.value;keep();if(timer)start()};$('voice').onclick=()=>{pref.voice=!pref.voice;if(!pref.voice)try{speechSynthesis.cancel()}catch{}keep()};
 $('share').hidden=!navigator.share;$('share').onclick=()=>navigator.share({title:'EBingo',text:t`Entra a la partida de bingo. Sala: ${game.s.room}`,url}).catch(()=>{});
 // Leaving deletes nothing: the room stays saved and is resumed from the home page
-$('quit').onclick=()=>ask(t('¿Eliminar la sala y finalizar el juego?'),S.solo?t('Se borran la partida, los jugadores, el historial y el marcador. No se puede deshacer.'):t('Se borran la partida, los jugadores, el historial y el marcador, y los jugadores salen de la sala. No se puede deshacer.'),t('Eliminar sala'),async()=>{
+$('quit').onclick=()=>ask(t('¿Eliminar la sala y finalizar el juego?'),S.solo?t('Se borran la partida y el historial. No se puede deshacer.'):t('Se borran la partida, los jugadores, el historial y el marcador, y los jugadores salen de la sala. No se puede deshacer.'),t('Eliminar sala'),async()=>{
  $('quit').disabled=true;await net.end();dropRoom();sayHome(t('Juego finalizado. La sala se ha eliminado.'));
 });
 $('home').onclick=()=>{const n=S.players.filter(p=>game.online(p)).length;if(n)ask(t('¿Volver al inicio?'),(n===1?t('Hay 1 jugador conectado.'):t`Hay ${n} jugadores conectados.`)+' '+t('La partida queda en pausa y no se pierde nada: sigue cuando vuelvas a entrar como administrador del juego.'),t('Volver al inicio'),()=>goHome());else goHome()};
@@ -191,6 +191,6 @@ $('fresh').onclick=()=>{const x=game.left();if(x)ask(t`Quedan ${cred(x)} sin rep
 const again=back=>S.solo?ask(t('¿Nueva partida?'),t('Las 90 bolas vuelven al bombo.'),t('Nueva partida'),()=>run('new',{back})):ask(t('¿Nueva partida?'),t('Las 90 bolas vuelven al bombo y se borran las marcas de todos. Puedes mantener los cartones de cada jugador o dejarlos libres para que elijan otra vez.')+(S.money?' '+t('Cada jugador tendrá que volver a pagar sus cartones.'):''),t('Mantener cartones'),()=>run('new',{drop:false,back}),t('Liberar cartones'),()=>run('new',{drop:true,back}));
 $('wipe').onclick=()=>ask(t('¿Borrar el historial?'),t('No se puede deshacer.'),t('Borrar'),()=>run('wipe'));
 for(const id of['ask','ed','bagD','win'])$(id).addEventListener('close',()=>draw());
-screenTools();langHooks.push(()=>status());
+infoFor(S.solo?'solo':'op',!!S.money);screenTools();langHooks.push(()=>status());
 store();const net=S.solo?{all:()=>status(),end:async()=>{}}:hostNet(game,status,peer);status(S.solo?'ok':'');
 }

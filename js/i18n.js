@@ -251,7 +251,7 @@ const EN={
 'Si usas solo el bombo':'If you only use the ball draw',
 'En el inicio, pulsa «Soy administrador», «Crear sala nueva» y marca «Solo el bombo». No hace falta conexión ni ID, y las demás opciones se desactivan, salvo los créditos.':'On the start page, tap “I\'m the host”, “Create new room” and tick “Ball draw only”. No connection or ID is needed, and the other options are turned off, except credits.',
 'Cuando alguien cante, comprueba su cartón con el tablero y pulsa «Dar línea» o «Dar bingo». Puedes escribir quién ha ganado. Si te equivocas, pulsa «Anular línea» o «Anular bingo» antes de marcar el premio como entregado.':'When someone calls, check their card against the board and tap “Award line” or “Award bingo”. You can type who won. If you make a mistake, tap “Undo line” or “Undo bingo” before marking the prize as handed over.',
-'Con créditos, tú llevas la bolsa en «Premios»: puedes cambiarla hasta que des el primer premio.':'With credits, you run the pot in “Prizes”: you can change it until you award the first prize.',
+'Con créditos, tú llevas la bolsa en «Premios»: puedes cambiarla hasta que des el primer premio. Los créditos se pagan y se entregan en mano.':'With credits, you run the pot in “Prizes”: you can change it until you award the first prize. Credits are paid and handed over in person.',
 'Ya has dado un premio: la bolsa no se puede cambiar.':'You have already awarded a prize: the pot cannot be changed.',
 'Ese premio ya está entregado.':'That prize has already been handed over.',
 '{0}: en la bola número {1}':'{0}: on ball number {1}',
@@ -271,6 +271,11 @@ const EN={
 'Sale la primera bola.':'The first ball is drawn.',
 'La bolsa está vacía. Puedes añadir créditos en «Premios», también durante la partida.':'The pot is empty. You can add credits in “Prizes”, also during the game.',
 'Las 90 bolas vuelven al bombo.':'All 90 balls go back in.',
+'Pulsa «Empezar juego» y saca las bolas de una en una, o activa «Automático»: entonces el botón grande sirve para parar y continuar. El altavoz enciende o apaga la voz.':'Tap “Start game” and draw the balls one by one, or turn on “Auto draw”: the big button then stops and continues. The speaker button turns the voice on or off.',
+'En «Más opciones» eliges el tema de colores y empiezas una «Nueva partida».':'In “More options” you choose the color theme and start a “New game”.',
+'iPhone y iPad: mejor con Safari. Si no aparece ese icono, usa Compartir y «Añadir a pantalla de inicio». Hazlo antes de crear la sala: allí empieza de cero.':'iPhone and iPad: Safari works best. If that icon isn\'t there, use Share and “Add to Home Screen”. Do it before creating the room: it starts from scratch there.',
+'La partida se guarda solo en este dispositivo. No hay cuentas ni registro.':'The game is saved only on this device. There are no accounts or sign-ups.',
+'Se borran la partida y el historial. No se puede deshacer.':'The game and the history are deleted. This can\'t be undone.',
 };
 // The language chosen in this browser or, if none was chosen, the browser's own
 const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);

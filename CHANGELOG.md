@@ -2,6 +2,10 @@
 
 Each new feature raises the second number (0.1.0 → 0.2.0) and each fix or adjustment the third (0.1.0 → 0.1.1).
 
+## v0.6.2 · 2027-01-02
+
+- The help and the warnings now match the room: with players, ball draw only, or player, and with or without credits. The start page still shows the full guide.
+
 ## v0.6.1 · 2027-01-02
 
 - The README now covers every feature, how to play, privacy, limits and tests, with screenshots.
