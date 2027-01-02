@@ -2,6 +2,10 @@
 
 Cada función nueva sube el segundo número (0.1.0 → 0.2.0) y cada corrección o ajuste, el tercero (0.1.0 → 0.1.1).
 
+## v0.1.3 · 2027-01-02
+
+- Con el marcado automático activado se oculta «marcarlo en todos mis cartones», porque ya lo hace. Vuelve al apagarlo.
+
 ## v0.1.2 · 2027-01-02
 
 - «Al tocar un número, marcarlo en todos mis cartones» está disponible en todas las salas. El modo guiado solo controla el marcado automático.

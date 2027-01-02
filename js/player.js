@@ -44,7 +44,9 @@ function react(a,b){
  if(b.bingo&&!a.bingo){if(!calm){buzz([200,100,200,100,400]);party()}if($('voice').checked)speak(t`Han cantado bingo. ${who(b.bingo.who)}`)}
 }
 function draw(){
- if(!S)return;for(const e of document.querySelectorAll('.guide'))e.hidden=S.guided===false;$('noGuide').hidden=S.guided!==false;const me=S.me,picking=me&&(edit||!me.cards.length);
+ if(!S)return;for(const e of document.querySelectorAll('.guide'))e.hidden=S.guided===false;$('noGuide').hidden=S.guided!==false;
+ // El automático ya marca en todos los cartones: con él, la otra opción sobra
+ $('all').closest('label').hidden=autoOn();const me=S.me,picking=me&&(edit||!me.cards.length);
  $('who').textContent=me?me.name:'';$('join').hidden=!!me;$('pick').hidden=!picking;$('play').hidden=!me||picking;
  const on=!S.open,z=S.money;if(me)paintPrize(z,S.line,S.bingo);
  toast('exp',me&&S.n>SAFE,1);toast('prize',me&&z&&z.pot,[S.game,on,!!S.line,!!S.bingo]);
