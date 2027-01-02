@@ -52,7 +52,7 @@ function draw(){
  if(qrFor!==url){qrFor=url;$('rid').textContent=game.s.room;$('url').textContent=url.replace(/^https?:\/\//,'');const q=qrcode(0,'M');q.addData(url);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})}
  $('shuf').disabled=$('add').disabled=$('edC').disabled=started;$('shufT').textContent=started?t('Con la partida empezada no se pueden añadir jugadores ni cambiar cartones.'):tr(shufMsg);
  const cs=S.players.reduce((x,p)=>x+p.cards.length,0);
- $('pn').textContent=cs===1?t`${S.players.length} de ${MAXP} jugadores, 1 cartón`:t`${S.players.length} de ${MAXP} jugadores, ${cs} cartones`;$('none').hidden=!!S.players.length;$('exp').hidden=S.players.length<=SAFE;
+ $('pn').textContent=cs===1?t`${S.players.length} de ${MAXP} jugadores, 1 cartón`:t`${S.players.length} de ${MAXP} jugadores, ${cs} cartones`;$('none').hidden=!!S.players.length;
  redo('list',S.players.map(p=>[p.id,p.name,p.cards,game.online(p),p.put,S.money&&S.money.price,started]),()=>S.players.map(p=>{
   const li=make('li'),box=make('div'),r=make('div',null,'row'),e=make('button',t('Editar')),q=make('button',t('Quitar'));
   box.append(make('strong',p.name),make('p',(p.cards.length?t`Cartones ${p.cards.join(', ')}`:t('Eligiendo cartones'))+' · '+(game.online(p)?t('conectado'):t('sin conexión'))));
@@ -145,7 +145,7 @@ function begin(go){
  }
  const names=l=>l.map(p=>p.name).join(', '),none=S.players.filter(p=>!p.cards.length),off=S.players.filter(p=>p.cards.length&&!game.online(p)),n=S.players.length;
  const some=none.length||off.length,head=!n?t('Todavía no ha entrado ningún jugador.'):n===1?some?t('Hay 1 jugador.'):t('Hay 1 jugador, con cartón y conectado.'):some?t`Hay ${n} jugadores.`:t`Hay ${n} jugadores, todos con cartón y conectados.`;
- ask(t('¿Están listos todos los jugadores?'),[head,none.length&&t`Sin cartón: ${names(none)}.`,off.length&&t`Sin conexión: ${names(off)}.`,t('Al empezar sale la primera bola y los jugadores ya no pueden cambiar sus cartones.'),n>SAFE&&t('Con más de 10 jugadores la función es experimental: puede haber retrasos o cortes.'),S.money&&t`Bolsa de ${cred(game.prizes().pot)}: ${cred(game.prizes().line)} para la línea y ${cred(game.prizes().bingo)} para el bingo.`].filter(Boolean).join(' '),t('Empezar juego'),go);
+ ask(t('¿Están listos todos los jugadores?'),[head,none.length&&t`Sin cartón: ${names(none)}.`,off.length&&t`Sin conexión: ${names(off)}.`,t('Al empezar sale la primera bola y los jugadores ya no pueden cambiar sus cartones.'),S.money&&t`Bolsa de ${cred(game.prizes().pot)}: ${cred(game.prizes().line)} para la línea y ${cred(game.prizes().bingo)} para el bingo.`].filter(Boolean).join(' '),t('Empezar juego'),go);
 }
 // An accidental double tap does not draw two balls
 $('draw').onclick=()=>{const now=Date.now();if(now-lastTap<(popts().tap??350))return;lastTap=now;begin(()=>{if(timer)start();next()})};$('auto').onclick=()=>{if(timer)stop();else begin(()=>{start();next()})};

@@ -1,6 +1,5 @@
 // The game, in the host's browser. Nothing here trusts what players send.
-// Above SAFE players it works, but it is experimental: a single device handles every connection
-const MAXP=50,SAFE=10;
+const MAXP=50;
 // Notices travel untranslated (tm): each browser shows them in its own language
 class Bad extends Error{constructor(m){super(tr(m));this.msg=m;this.known=true}}
 const bad=m=>{throw new Bad(m)};

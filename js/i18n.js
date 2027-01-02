@@ -1,7 +1,7 @@
 // Language of each browser. Spanish is the key: t`Bola ${n} de 90` looks up «Bola {0} de 90» in EN.
 const EN={
 'Soy administrador':'I\'m the host','‹ Volver':'‹ Back','Crear o continuar una sala':'Create or continue a room','Entrar con el QR o el ID':'Join with the QR code or ID','Tienes una sala guardada':'You have a saved room','Estás en la sala {0}':'You are in room {0}',
-'Llevas el bombo y ves quién entra. Hasta 10 jugadores, o 50 de forma experimental.':'You draw the balls and see who joins. Up to 10 players, or 50 as an experimental feature.',
+'Llevas el bombo y ves quién entra. Hasta 50 jugadores.':'You draw the balls and see who joins. Up to 50 players.',
 'Continuar mi sala':'Continue my room','Crear sala nueva':'Create new room','Eliminar sala':'Delete room',
 'Soy jugador':'I\'m a player','Continuar en mi sala':'Continue in my room','Abandonar sala':'Leave room',
 'O escribe el ID de la sala':'Or type the room ID','Escanear el QR con la cámara':'Scan the QR code with the camera','Unirme':'Join','Cancelar':'Cancel',
@@ -191,7 +191,7 @@ const EN={
 'Antes de empezar, el administrador del juego confirma en «Jugadores» quién ha pagado y decide en «Premios» cuánto es para la línea y cuánto para el bingo.':'Before the game starts, the host confirms in “Players” who has paid and decides in “Prizes” how much goes to the line and how much to the bingo.',
 'Si varios ganan con la misma bola, el premio se divide a partes iguales.':'If several people win on the same ball, the prize is split equally.',
 'Cantan {0} jugadores. El administrador del juego los está revisando.':'{0} players are calling. The host is checking them.',
-'Con más de 10 jugadores la función es experimental: puede haber retrasos o cortes.':'With more than 10 players this is experimental: there may be delays or dropouts.',
+
 'Estás en la sala {0}. Abandónala para poder entrar en la sala {1}.':'You\'re in room {0}. Leave it before joining room {1}.',
 'Ya estás en la sala {0}. Abandónala para unirte a otra.':'You\'re already in room {0}. Leave it to join another one.',
 'El nombre de la sala necesita de 4 a 20 letras o números.':'The room name needs 4 to 20 letters or numbers.',

@@ -2,6 +2,11 @@
 
 Each new feature raises the second number (0.1.0 → 0.2.0) and each fix or adjustment the third (0.1.0 → 0.1.1).
 
+## v0.4.0 · 2027-01-02
+
+- Up to 50 players, no longer labelled experimental.
+- Fixed: when many players joined at once, one of them could take about 15 seconds longer to connect.
+
 ## v0.3.2 · 2027-01-02
 
 - Folders, documentation, server settings and code comments are now in English. The `servidor` folder is now `server`, and `DOMINIO` is now `DOMAIN`.

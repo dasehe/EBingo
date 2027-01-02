@@ -1,5 +1,9 @@
 // Direct connection between browsers (WebRTC). The PeerJS server only introduces the devices; the game does not go through it.
-const PID=r=>'bingo90-'+r,popts=()=>({...window.EBINGO,...window.PEER_OPTS});
+const PID=r=>'bingo90-'+r,popts=()=>({...window.EBINGO,...window.PEER_OPTS,config:RTC});
+// One certificate for the whole page. Otherwise Chromium creates one per connection and, when many players join at once,
+// it sometimes answers before it is ready: that player gets no reply and only joins on the next attempt
+const RTC={...peerjs.util.defaultConfig,...(window.EBINGO||{}).config,...(window.PEER_OPTS||{}).config};
+try{RTCPeerConnection.generateCertificate({name:'ECDSA',namedCurve:'P-256',expires:31536e6}).then(c=>{RTC.certificates=[c]}).catch(()=>{})}catch{}
 // Reserves the ID of a new room. Returns the open connection, 'taken' if another room is using it, or null if it could not be checked
 const reserve=room=>new Promise(ok=>{
  const p=new Peer(PID(room),popts()),end=x=>{clearTimeout(w);p.off('open');p.off('error');if(x!==p)p.destroy();ok(x)},w=setTimeout(()=>end(null),9000);

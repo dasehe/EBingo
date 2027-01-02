@@ -49,7 +49,7 @@ function draw(){
  $('all').closest('label').hidden=autoOn();const me=S.me,picking=me&&(edit||!me.cards.length);
  $('who').textContent=me?me.name:'';$('join').hidden=!!me;$('pick').hidden=!picking;$('play').hidden=!me||picking;
  const on=!S.open,z=S.money;if(me)paintPrize(z,S.line,S.bingo);
- toast('exp',me&&S.n>SAFE,1);toast('prize',me&&z&&z.pot,[S.game,on,!!S.line,!!S.bingo]);
+ toast('prize',me&&z&&z.pot,[S.game,on,!!S.line,!!S.bingo]);
  if(!me||picking)for(const k of['purse','win','news'])toast(k,false);
  if(picking){
   $('ptext').textContent=S.open?t('Elige de 1 a 5 cartones libres y pulsa Confirmar.'):t('La partida ya ha empezado. Podrás elegir cartones en la siguiente.');
