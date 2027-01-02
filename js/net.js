@@ -1,5 +1,5 @@
 // Conexión directa entre navegadores (WebRTC). El servidor público de PeerJS solo presenta a los dispositivos; la partida no pasa por él.
-const PID=r=>'bingo90-'+r,popts=()=>window.PEER_OPTS||{};
+const PID=r=>'bingo90-'+r,popts=()=>({...window.EBINGO,...window.PEER_OPTS});
 // Reserva el ID de una sala nueva. Devuelve la conexión ya abierta, 'taken' si otra sala lo está usando o null si no se ha podido comprobar
 const reserve=room=>new Promise(ok=>{
  const p=new Peer(PID(room),popts()),end=x=>{clearTimeout(w);p.off('open');p.off('error');if(x!==p)p.destroy();ok(x)},w=setTimeout(()=>end(null),9000);

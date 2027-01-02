@@ -2,6 +2,10 @@
 
 Cada función nueva sube el segundo número (0.1.0 → 0.2.0) y cada corrección o ajuste, el tercero (0.1.0 → 0.1.1).
 
+## v0.3.0 · 2027-01-02
+
+- Carpeta `servidor` para alojar EBingo en un servidor propio, con Docker o con Node, sin depender del servidor público de PeerJS.
+
 ## v0.2.0 · 2027-01-02
 
 - Modo guiado: cada jugador puede activar «Avisarme cuando tenga línea o bingo», que resalta el botón y el cartón en ese momento.
