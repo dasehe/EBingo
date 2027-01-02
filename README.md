@@ -4,7 +4,13 @@ Bingo de 90 bolas en red, solo con el navegador. El administrador crea una sala 
 
 Los móviles se conectan directamente entre sí con WebRTC (PeerJS), así que la página del administrador debe quedar abierta y a la vista durante la partida.
 
-Incluye peerjs 1.5.5 (MIT), qrcode-generator 2.0.4 (MIT) y Lilita One (OFL 1.1).
+Web: https://dasehe.github.io/EBingo/
+
+## Licencia
+
+© 2027 [dasehe](https://github.com/dasehe). Software libre bajo la [GNU AGPL 3.0](LICENSE).
+
+Incluye peerjs 1.5.5 (MIT), qrcode-generator 2.0.4 (MIT), jsQR 1.4.0 (Apache 2.0) y Lilita One (OFL 1.1), cada uno con su propia licencia.
 
 ## Archivos
 

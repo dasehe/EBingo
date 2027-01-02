@@ -76,6 +76,7 @@ function home(warn,at){
  $('goA').onclick=()=>go('A');$('goP').onclick=()=>go('P');$('roleX').onclick=()=>history.back();
  onpopstate=e=>role(e.state&&e.state.role);
  if(at)history.pushState({role:at},'');role(at||history.state&&history.state.role);
+ const about=$('about');$('aboutB').onclick=()=>{about.showModal();about.scrollTop=0};$('aboutX').onclick=()=>about.close();about.onclick=e=>{if(e.target===about)about.close()};
  const roleText=()=>{$('roleA').textContent=sala?t('Tienes una sala guardada'):t('Crear o continuar una sala');$('roleP').textContent=myRoom()?t`Estás en la sala ${myRoom()}`:t('Entrar con el QR o el ID')};roleText();langHooks.push(roleText);
  // Administrador. «busy» evita que un doble toque abra la sala dos veces
  let busy=false;const take=async fn=>{if(busy)return;busy=true;if(await takeRoom())fn();else{busy=false;tell(TAKEN())}};
