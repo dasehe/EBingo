@@ -81,6 +81,7 @@ function draw(){
  $('change').hidden=!S.open||!!me.put;
  $('calls').hidden=!k||S.over;
  for(const[id,kind,label]of[['cl','line',t('¡Línea!')],['cb','bingo',t('¡Bingo!')]]){$(id).disabled=!!me.call||!S.free[kind];$(id).textContent=me.call===kind?t('Comprobando…'):label}
+ const hot=paintHint();
  const cm=tr(cmsg);if($('cmsg').textContent!==cm)$('cmsg').textContent=cm;
  const key=LANG+deck+':'+me.cards.join();
  if($('cards').dataset.key!==key){
@@ -92,9 +93,21 @@ function draw(){
  for(const a of $('cards').children){
   const c=+a.dataset.c,full=CARDS[c-1].filter(r=>r.every(n=>has(c,n))).length,m=(marks[c]||[]).length;
   a.querySelector('p').textContent=full===3?t('¡Bingo!'):full===2?t`¡Dos líneas! · ${m} de 15`:full?t`¡Línea! · ${m} de 15`:t`${m} de 15`;
-  a.classList.toggle('win',full===3);
+  a.classList.toggle('win',full===3);a.classList.toggle('hot',hot.includes(c));
   for(const b of a.querySelectorAll('[data-n]'))b.setAttribute('aria-pressed',has(c,+b.dataset.n));
  }
+}
+// Modo guiado: resalta el botón cuando el jugador tiene el premio con las bolas que han salido, las haya marcado o no
+let hinted='';
+function paintHint(){
+ const me=S.me,on=S.guided!==false&&$('hint').checked&&!S.over&&!me.call;
+ const have=kind=>on&&S.free[kind]&&!(S[kind]&&S[kind].who.split(AND).includes(me.name))?me.cards.filter(c=>wins(c,S.drawn)[kind]):[];
+ const line=have('line'),bingo=have('bingo'),key=S.game+':'+line.length+':'+bingo.length;
+ $('cl').classList.toggle('hot',!!line.length);$('cb').classList.toggle('hot',!!bingo.length);
+ const text=bingo.length?t`¡Tienes bingo en el cartón ${bingo.join(', ')}! Pulsa «¡Bingo!».`:line.length?t`¡Tienes línea en el cartón ${line.join(', ')}! Pulsa «¡Línea!».`:'';
+ if($('hintM').textContent!==text)$('hintM').textContent=text;
+ if(text&&key!==hinted)buzz([120,80,120]);hinted=text?key:'';
+ return bingo.length?bingo:line;
 }
 // Avisos que se cierran con ✕. Uno cerrado solo vuelve si cambia lo que cuenta (key) o al pulsar «Ver avisos»
 const closed={},forced=new Set();
@@ -142,7 +155,7 @@ $('quit').onclick=()=>confirmBox(t('¿Abandonar la sala?'),S&&S.me&&S.me.put?t('
 });
 $('home').onclick=async()=>{clearTimeout(timer);await Promise.race([push(),new Promise(r=>setTimeout(r,800))]);goHome()};
 $('change').onclick=()=>{edit=true;sel=S.me.cards.slice();peek=0;draw();scrollTo(0,0)};
-for(const k of['all','auto','voice','quiet']){$(k).checked=store.get('bingo-online-'+k)==='1';$(k).onchange=()=>{store.set('bingo-online-'+k,$(k).checked?'1':'0');if(k==='quiet')forced.clear();autoMark();if(k==='voice'&&$(k).checked)speak(t('Voz activada'));draw()}}
+for(const k of['all','auto','hint','voice','quiet']){$(k).checked=store.get('bingo-online-'+k)==='1';$(k).onchange=()=>{store.set('bingo-online-'+k,$(k).checked?'1':'0');if(k==='quiet')forced.clear();autoMark();if(k==='voice'&&$(k).checked)speak(t('Voz activada'));draw()}}
 const call=kind=>async()=>{try{await send('call',{kind});cmsg=''}catch(x){cmsg=errText(x)}draw()};
 $('cl').onclick=call('line');$('cb').onclick=call('bingo');
 langHooks.push(()=>{if(net!=='ok')offText();draw()});
