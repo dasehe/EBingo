@@ -2,6 +2,11 @@
 
 Each new feature raises the second number (0.1.0 → 0.2.0) and each fix or adjustment the third (0.1.0 → 0.1.1).
 
+## v0.6.1 · 2027-01-02
+
+- The README now covers every feature, how to play, privacy, limits and tests, with screenshots.
+- The in-app help and the About window are up to date with the latest features.
+
 ## v0.6.0 · 2027-01-02
 
 - Automatic drawing is now a mode that stays highlighted while it is on. In that mode the big button stops and continues; in manual mode it draws a ball.
