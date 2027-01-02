@@ -5,8 +5,8 @@ let token=store.get(TK)||'',S=null,marks={},sel=[],edit=false,note='',peek=0,pen
 // El último tema de esta sala, para no ver otros colores mientras se conecta
 let themeKey='';const dress=x=>{const k=JSON.stringify(x);if(k===themeKey)return;themeKey=k;applyTheme(x);store.set('bingo-online-vista',JSON.stringify({room,theme:x}))};
 try{const v=JSON.parse(store.get('bingo-online-vista'));if(v&&v.room===room)dress(cleanTheme(v.theme))}catch{}
-// Modo guiado: solo si el administrador lo permite en la sala. La elección del jugador se conserva para otras
-const guide=k=>!!S&&S.guided!==false&&$(k).checked;
+// Marcado automático: solo si la sala permite el modo guiado. La elección del jugador se conserva para otras
+const autoOn=()=>!!S&&S.guided!==false&&$('auto').checked;
 const has=(c,n)=>(marks[c]||[]).includes(n);
 const send=playerNet(room,()=>token,d=>{
  // Si el administrador aún tiene abierta una versión anterior, faltan estos datos
@@ -114,15 +114,15 @@ $('hideAll').onclick=()=>{for(const x of document.querySelectorAll('.toast:not([
 $('notes').onclick=()=>{for(const e of $('toasts').children)if(e.dataset.on)forced.add(e.id.slice(2));draw()};
 // Marcado automático: en cada cartón, justo los números que han salido
 function autoMark(){
- if(!S||!S.me||!guide('auto'))return;
+ if(!S||!S.me||!autoOn())return;
  const m=Object.fromEntries(S.me.cards.map(c=>[c,CARDS[c-1].flat().filter(n=>S.drawn.includes(n))]));
  if(S.me.cards.every(c=>m[c].length===(marks[c]||[]).length&&m[c].every(n=>has(c,n))))return;
  marks=m;pending++;clearTimeout(timer);timer=setTimeout(push,250);
 }
 function mark(c,n){
- if(guide('auto')||S.over)return;
+ if(autoOn()||S.over)return;
  const on=!has(c,n);
- for(const x of guide('all')?S.me.cards:[c]){if(!CARDS[x-1].flat().includes(n))continue;const m=(marks[x]||[]).filter(v=>v!==n);marks={...marks,[x]:on?[...m,n]:m}}
+ for(const x of $('all').checked?S.me.cards:[c]){if(!CARDS[x-1].flat().includes(n))continue;const m=(marks[x]||[]).filter(v=>v!==n);marks={...marks,[x]:on?[...m,n]:m}}
  pending++;draw();clearTimeout(timer);timer=setTimeout(push,250);
 }
 async function push(){
