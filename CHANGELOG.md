@@ -2,6 +2,10 @@
 
 Each new feature raises the second number (0.1.0 → 0.2.0) and each fix or adjustment the third (0.1.0 → 0.1.1).
 
+## v0.6.4 · 2027-01-02
+
+- The host description makes clear that the device acts as the server only in games with connected players.
+
 ## v0.6.3 · 2027-01-02
 
 - "I'm the host" on the start page now describes the whole role, including that the host's device acts as the server when players join.
