@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#eef2f8" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0f1828" media="(prefers-color-scheme:dark)">
 <meta name="description" content="Bingo de 90 bolas en red: crea una sala o entra con el código.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=24"></head><body>
+<link rel="stylesheet" href="style.css?v=25"></head><body>
 <template id="tHome"><header><div class="top"><h1>EBingo</h1><div class="tools"><button id="infoB" aria-haspopup="dialog" aria-label="Cómo se usa EBingo">i</button><button id="lang"></button><button id="full"></button></div></div></header><main>
 <p id="msg" class="warn" role="status" hidden></p>
 <div id="roles"><button id="goA"><svg viewBox="0 0 24 24" width="52" height="52" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="10" r="7.5"/><circle cx="9.5" cy="11.5" r="2"/><circle cx="14.5" cy="12" r="2"/><circle cx="12.3" cy="7.3" r="2"/><path d="M8 16.4 6 21h12l-2-4.6M19.5 10H22"/></svg><b>Soy administrador</b><span id="roleA"></span></button><button id="goP"><svg viewBox="0 0 24 24" width="52" height="52" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 5v14M15 5v14M3 12h18"/><circle cx="6" cy="8.5" r="1.3" fill="currentColor"/><circle cx="12" cy="15.5" r="1.3" fill="currentColor"/><circle cx="18" cy="8.5" r="1.3" fill="currentColor"/></svg><b>Soy jugador</b><span id="roleP"></span></button></div>
@@ -17,6 +17,7 @@
 <dialog id="new"><form id="newF"><h2>Crear sala nueva</h2><p id="newP" hidden>Se borra la sala guardada: la partida, los jugadores, el historial y el marcador. El enlace será otro y habrá que volver a mandarlo.</p>
 <h3>Opciones de la sala</h3>
 <label for="rname">Nombre de la sala (opcional)</label><input id="rname" maxlength="20" autocomplete="off"><p>Será el ID para unirse. Si lo dejas vacío, se genera uno difícil de adivinar.</p>
+<label><input type="checkbox" id="guide">Permitir el modo guiado</label><p>Cada jugador podrá activar que los números que salen se marquen solos y que, al tocar uno, se marque en todos sus cartones. Sin él, todos marcan a mano.</p>
 <label><input type="checkbox" id="cash">Jugar con créditos</label><div id="cashB" hidden><label for="price">Precio de cada cartón, en créditos</label><input id="price" inputmode="decimal" autocomplete="off"><p>La web solo lleva las cuentas: los créditos se pagan y se entregan en mano.</p></div>
 <p id="newM" role="status"></p><div class="row"><button type="button" id="newX">Cancelar</button><button id="newOk" class="red">Crear sala</button></div></form></dialog></template>
 <template id="tPlayer"><header><div class="top"><h1>EBingo</h1><p id="who"></p><div class="tools"><button id="infoB" aria-haspopup="dialog" aria-label="Cómo se usa EBingo">i</button><button id="lang"></button><button id="full"></button></div></div></header>
@@ -30,7 +31,7 @@
 <section id="play" hidden>
  <div id="now"><div class="row" id="balls" role="status"></div><div class="two" id="calls"><button id="cl">¡Línea!</button><button id="cb" class="red">¡Bingo!</button></div><p id="cmsg" role="status"></p></div>
  <button id="notes" hidden></button>
- <details class="box" id="opts"><summary>Opciones</summary><label><input type="checkbox" id="auto">Marcar automáticamente los números que salen</label><label><input type="checkbox" id="all">Al tocar un número, marcarlo en todos mis cartones</label><label><input type="checkbox" id="voice">Cantar las bolas en este móvil</label><label><input type="checkbox" id="quiet">Sin notificaciones, solo las importantes</label><p>Siempre verás los cantos y su revisión, los pagos pendientes, los premios por entregar y los cortes de conexión.</p></details>
+ <details class="box" id="opts"><summary>Opciones</summary><p id="noGuide" hidden>En esta sala no hay modo guiado: marca tú los números en cada cartón.</p><label class="guide"><input type="checkbox" id="auto">Marcar automáticamente los números que salen</label><label class="guide"><input type="checkbox" id="all">Al tocar un número, marcarlo en todos mis cartones</label><label><input type="checkbox" id="voice">Cantar las bolas en este móvil</label><label><input type="checkbox" id="quiet">Sin notificaciones, solo las importantes</label><p>Siempre verás los cantos y su revisión, los pagos pendientes, los premios por entregar y los cortes de conexión.</p></details>
  <button id="change">Cambiar cartones</button>
  <div id="cards"></div>
 </section>
@@ -97,22 +98,22 @@
 <dialog id="bagD"><form id="bagF"><h2>Añadir o quitar de la bolsa</h2><p id="bagT"></p><p id="bagP"></p><label for="bagN">Cantidad, en créditos</label><input id="bagN" inputmode="decimal" autocomplete="off"><p id="bagM" role="status"></p><div class="row"><button type="button" id="bagX">Cerrar</button><button type="button" id="bagQ">Quitar</button><button class="red">Añadir</button></div></form></dialog>
 <dialog id="ed"><form id="edF"><h2 id="edT"></h2><p>Nombre</p><input id="edN" maxlength="20"><p>Cartones, separados por comas</p><input id="edC" placeholder="3, 14, 27" inputmode="text"><p id="edM" role="status"></p><div class="row"><button type="button" id="edX">Cancelar</button><button class="red">Guardar</button></div></form></dialog></template>
 <template id="tInfo"><dialog id="info" aria-labelledby="infoT"><div class="bar"><h2 id="infoT">Cómo se usa EBingo</h2><button id="infoX">Cerrar</button></div>
-<h3>Si llevas el bombo</h3><ol><li>Pulsa «Crear sala nueva» en el inicio.</li><li>En «Conexión», enseña el código QR o manda el enlace.</li><li>Cuando todos tengan cartón, pulsa «Empezar juego».</li><li>Saca las bolas de una en una o con el automático. Cada bola se muestra cuando les ha llegado a todos.</li><li>Si alguien canta, la web revisa su cartón y tú das el premio.</li></ol>
-<h3>Si eres jugador</h3><ol><li>Abre el enlace, escanea el QR con la cámara o escribe el ID de la sala.</li><li>Escribe tu nombre y elige de 1 a 5 cartones antes de que empiece.</li><li>Toca los números que salgan, o activa el marcado automático en «Opciones».</li><li>Pulsa «¡Línea!» o «¡Bingo!» cuando lo tengas.</li></ol>
+<h3>Si eres el administrador del juego</h3><ol><li>En el inicio, pulsa «Soy administrador» y «Crear sala nueva». Ahí puedes ponerle nombre, permitir el modo guiado y elegir si jugáis con créditos.</li><li>En «Conexión», enseña el código QR o manda el enlace.</li><li>Cuando todos tengan cartón, pulsa «Empezar juego». Desde ese momento no se pueden añadir jugadores ni cambiar cartones hasta la siguiente partida.</li><li>Saca las bolas de una en una o con el automático. Cada bola se muestra cuando les ha llegado a todos. El altavoz enciende o apaga la voz.</li><li>Si alguien canta, la web revisa su cartón y tú das el premio.</li><li>En «Más opciones» eliges el tema de colores, que también ven los jugadores, y empiezas una «Nueva partida».</li></ol>
+<h3>Si eres jugador</h3><ol><li>En el inicio, pulsa «Soy jugador» y escanea el QR o escribe el ID de la sala. También puedes abrir el enlace que te manden.</li><li>Escribe tu nombre y elige de 1 a 5 cartones antes de que empiece.</li><li>Toca los números que salgan. Si la sala permite el modo guiado, en «Opciones» puedes hacer que se marquen solos.</li><li>Pulsa «¡Línea!» o «¡Bingo!» cuando lo tengas.</li><li>En «Opciones» también puedes hacer que tu móvil cante las bolas o silenciar las notificaciones. Los avisos que cierres vuelven con «Ver avisos».</li></ol>
 <h3>Si jugáis con créditos</h3><ul><li>Se elige al crear la sala, junto con el precio de cada cartón.</li><li>Antes de empezar, el administrador del juego confirma en «Jugadores» quién ha pagado y decide en «Premios» cuánto es para la línea y cuánto para el bingo.</li><li>Si varios ganan con la misma bola, el premio se divide a partes iguales.</li><li>La web solo lleva las cuentas: los créditos se pagan y se entregan en mano.</li></ul>
 <h3>Conexión</h3><ul><li>Con más de 10 jugadores es mejor que el administrador del juego use un ordenador: un solo dispositivo atiende todas las conexiones.</li><li>Todos necesitan internet, por wifi o datos. No hace falta estar en la misma red.</li><li>El administrador del juego debe dejar la web abierta y a la vista. Si cambia de aplicación, la partida puede pararse hasta que vuelva.</li><li>Si alguien no conecta: recargar la página, quitar la VPN o usar todos la misma wifi.</li><li>Si se corta, vuelve a abrir el enlace en el mismo navegador: conservas tus cartones y marcas.</li></ul>
 <h3>Según tu dispositivo</h3><ul><li>Android: mejor con Chrome. El icono de arriba a la derecha pone la pantalla completa.</li><li>iPhone y iPad: mejor con Safari. Si no aparece ese icono, usa Compartir y «Añadir a pantalla de inicio». Hazlo antes de entrar en la sala y entra después con el ID o la cámara.</li><li>Ordenador: cómodo para llevar el bombo. No cierres la pestaña ni dejes que se suspenda.</li><li>En todos: evita el modo incógnito y el ahorro de batería.</li></ul>
 <h3>Tus datos</h3><p>La partida se guarda solo en vuestros dispositivos. No hay cuentas ni registro.</p>
 </dialog></template>
-<script src="vendor/peerjs.min.js?v=24"></script>
-<script src="vendor/qr.js?v=24"></script>
-<script src="js/i18n.js?v=24"></script>
-<script src="js/cards.js?v=24"></script>
-<script src="js/ui.js?v=24"></script>
-<script src="js/theme.js?v=24"></script>
-<script src="js/game.js?v=24"></script>
-<script src="js/net.js?v=24"></script>
-<script src="js/player.js?v=24"></script>
-<script src="js/operator.js?v=24"></script>
-<script src="js/main.js?v=24"></script>
+<script src="vendor/peerjs.min.js?v=25"></script>
+<script src="vendor/qr.js?v=25"></script>
+<script src="js/i18n.js?v=25"></script>
+<script src="js/cards.js?v=25"></script>
+<script src="js/ui.js?v=25"></script>
+<script src="js/theme.js?v=25"></script>
+<script src="js/game.js?v=25"></script>
+<script src="js/net.js?v=25"></script>
+<script src="js/player.js?v=25"></script>
+<script src="js/operator.js?v=25"></script>
+<script src="js/main.js?v=25"></script>
 </body></html>

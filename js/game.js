@@ -10,9 +10,9 @@ const code=n=>Array.from({length:n},()=>'abcdefghjkmnpqrstuvwxyz23456789'[rnd(31
 const wins=(c,drawn)=>{const r=CARDS[c-1].map(f=>f.every(n=>drawn.includes(n)));return{line:r.some(Boolean),bingo:r.every(Boolean)}};
 class Game{
  // onBall(n): la bola ya se muestra a todos. onAck(): alguien ha confirmado que la tiene
- constructor(saved,onChange,money,room){
+ constructor(saved,onChange,money,room,guided){
   // pend: bola sacada que aún no se muestra. log: resultado de los cantos de esta bola. pays: premios por entregar
-  this.s={calls:[],log:[],pays:[],pend:null,callAt:0,money:money||null,...saved||{room:room||code(8),game:1,next:1,at:0,drawn:[],line:null,bingo:null,hist:[],players:[]}};
+  this.s={calls:[],log:[],pays:[],pend:null,callAt:0,money:money||null,guided:guided!==false,...saved||{room:room||code(8),game:1,next:1,at:0,drawn:[],line:null,bingo:null,hist:[],players:[]}};
   setDeck(this.s.deck||0);
   this.seen=new Map();this.acks=new Set();this.onChange=onChange;this.onBall=this.onAck=this.onSave=()=>{};
  }
@@ -194,7 +194,7 @@ class Game{
   const p=token&&s.players.find(x=>x.token===token);
   const z=this.prizes(),name=id=>(s.players.find(x=>x.id===id)||{}).name||'';
   const th=cleanTheme(s.theme);
-  return{theme:th.id==='propio'?th:{id:th.id},pend:s.pend?s.pend.n:0,got:!!p&&this.acks.has(p.id),over:this.over(),free:{line:this.free('line'),bingo:this.free('bingo')},
+  return{guided:s.guided,theme:th.id==='propio'?th:{id:th.id},pend:s.pend?s.pend.n:0,got:!!p&&this.acks.has(p.id),over:this.over(),free:{line:this.free('line'),bingo:this.free('bingo')},
    calls:s.calls.map(c=>({name:name(c.pid),kind:c.kind,card:c.card})),log:s.log,pays:s.pays.map(({name,kind,amount,done})=>({name,kind,amount,done})),
    money:z&&{price:s.money.price,pot:z.pot,line:z.line,bingo:z.bingo},
    gone:!!token&&!p,deck:s.deck||0,game:s.game,drawn:s.drawn,line:s.line,bingo:s.bingo,n:s.players.length,own:s.players.filter(x=>x.cards.length).map(x=>[x.name,x.cards]),open:!this.started(),me:p?{name:p.name,put:p.put||0,cards:p.cards,marks:p.marks,note:p.note||null,call:(s.calls.find(c=>c.pid===p.id)||{}).kind||''}:null};

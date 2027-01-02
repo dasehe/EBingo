@@ -1,6 +1,6 @@
-function operator(money,room,peer){
+function operator(money,room,peer,guided){
 let saved=null;try{saved=JSON.parse(localStorage.getItem('bingo-online-sala'))}catch{}
-const game=new Game(saved,()=>{store();net.all()},money,room);
+const game=new Game(saved,()=>{store();net.all()},money,room,guided);
 game.onBall=n=>say(ballText(n));game.onSave=()=>store();
 let ackT=0;game.onAck=()=>{ackT=ackT||setTimeout(()=>{ackT=0;draw()},60)};
 setInterval(()=>game.tick(),250);

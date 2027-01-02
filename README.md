@@ -1,14 +1,14 @@
 # EBingo
 
-Bingo de 90 bolas en red, solo con el navegador. El operador crea una sala y lleva el bombo; hasta 50 jugadores (más de 10, de forma experimental) entran con el enlace o el QR, ponen su nombre y eligen de 1 a 5 cartones de los 250 disponibles.
+Bingo de 90 bolas en red, solo con el navegador. El administrador crea una sala y lleva el bombo; hasta 50 jugadores (más de 10, de forma experimental) entran con el enlace o el QR, ponen su nombre y eligen de 1 a 5 cartones de los 250 disponibles.
 
-Los móviles se conectan directamente entre sí con WebRTC (PeerJS), así que la página del operador debe quedar abierta y a la vista durante la partida.
+Los móviles se conectan directamente entre sí con WebRTC (PeerJS), así que la página del administrador debe quedar abierta y a la vista durante la partida.
 
 Incluye peerjs 1.5.5 (MIT), qrcode-generator 2.0.4 (MIT) y Lilita One (OFL 1.1).
 
 ## Archivos
 
-- `js/game.js`: reglas y estado de la partida, en el navegador del operador.
+- `js/game.js`: reglas y estado de la partida, en el navegador del administrador.
 - `js/net.js`: conexión entre móviles. `js/operator.js` y `js/player.js`: las dos pantallas.
 - `js/theme.js`: tema de la sala (colores) y su editor.
 - `js/cards.js`: los cartones; los 100 primeros son fijos. No cambiar ni reordenar.

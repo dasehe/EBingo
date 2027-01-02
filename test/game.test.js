@@ -51,6 +51,8 @@ h.op('set',{id:1,name:'Anabel',cards:[1]});assert.equal(h.s.players[0].name,'Ana
 {const h=new Game(null,()=>{}),v=()=>JSON.stringify(h.view('').theme),c={bg:'#000000',card:'#111111',soft:'#222222',main:'#ff0000',ink:'#ffffff',line:'#333333'};assert.equal(v(),'{"id":"azul"}');
 h.op('theme',{id:'propio',c});assert.equal(v(),JSON.stringify({id:'propio',c}));h.op('theme',{id:'noche',c});assert.equal(v(),'{"id":"noche"}');assert.equal(new Game(JSON.parse(JSON.stringify(h.s)),()=>{}).s.theme.c.main,'#ff0000');
 for(const x of[{id:'propio',c:{...c,bg:'url(x)'}},{id:'toString'},{id:'propio'},{}]){h.op('theme',x);assert.equal(v(),'{"id":"azul"}')}}
+// Modo guiado: permitido salvo que se diga que no; se conserva al recargar y las salas antiguas lo mantienen
+{const v=(...a)=>new Game(...a).view('').guided,f=()=>{};assert.equal(v(null,f),true);assert.equal(v(null,f,null,'sala',false),false);const h=new Game(null,f,null,'sala',false);assert.equal(v({...h.s},f),false);const{guided,...old}=h.s;assert.equal(v(old,f),true)}
 // Con dinero
 {const h=new Game(null,()=>{},{price:250,extra:0,carry:0,mode:'pct',fix:'line',val:20}),[x,y]=['Ana','Luis'].map(n=>h.player('join',{name:n}).token),m=q=>h.op('money',q),z=()=>{const p=h.prizes();return[p.pot,p.line,p.bingo].join()};
 h.player('cards',{token:x,cards:[1,3]});h.player('cards',{token:y,cards:[2]});no(()=>h.op('draw'),/pago de: Ana, Luis/);

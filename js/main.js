@@ -57,7 +57,7 @@ async function scanRoom(found){
   }
  }catch(e){if(done)return;stop();say(e.name==='NotAllowedError'?t('La cámara está bloqueada. Permítela en los ajustes del navegador o escribe el ID de la sala.'):t('No se ha podido usar la cámara. Escribe el ID de la sala.'),true)}
 }
-function startOp(money,room,peer){mem.set('bingo-online-rol','op');document.body.className='op';show('tOp');operator(money,room,peer);scrollTo(0,0)}
+function startOp(money,room,peer,guided){mem.set('bingo-online-rol','op');document.body.className='op';show('tOp');operator(money,room,peer,guided);scrollTo(0,0)}
 addEventListener('hashchange',()=>location.reload());
 const sala=mem.get('bingo-online-sala');
 const asked=roomOf(location.hash);
@@ -79,7 +79,7 @@ function home(warn,at){
  const roleText=()=>{$('roleA').textContent=sala?t('Tienes una sala guardada'):t('Crear o continuar una sala');$('roleP').textContent=myRoom()?t`Estás en la sala ${myRoom()}`:t('Entrar con el QR o el ID')};roleText();langHooks.push(roleText);
  // Administrador. «busy» evita que un doble toque abra la sala dos veces
  let busy=false;const take=async fn=>{if(busy)return;busy=true;if(await takeRoom())fn();else{busy=false;tell(TAKEN())}};
- const open=(money,room,peer)=>{langHooks.length=0;document.querySelectorAll('body>header,body>main,body>dialog').forEach(e=>e.remove());startOp(money,room,peer)};
+ const open=(money,room,peer,guided)=>{langHooks.length=0;document.querySelectorAll('body>header,body>main,body>dialog').forEach(e=>e.remove());startOp(money,room,peer,guided)};
  $('cont').disabled=!sala;$('mk').classList.toggle('red',!sala);$('cont').classList.toggle('red',!!sala);$('cont').onclick=()=>take(()=>open());
  $('cash').onchange=()=>{$('cashB').hidden=!$('cash').checked;if($('cash').checked)$('price').focus()};$('newX').onclick=()=>$('new').close();
  // El ID, escrito o generado, se reserva antes de crear la sala: así no se repite con otra que esté abierta
@@ -95,7 +95,7 @@ function home(warn,at){
   if(mine!==tries){if(peer&&peer.destroy)peer.destroy();return}
   if(peer==='taken')return stop(t`Ya hay una sala abierta con el nombre «${id}». Elige otro.`,'rname');
   if(!peer)return stop(t('No se ha podido comprobar el nombre. Mira tu conexión y prueba otra vez.'));
-  dropRoom();open(money,id,peer);
+  dropRoom();open(money,id,peer,$('guide').checked);
  };
  $('mk').onclick=()=>{$('newP').hidden=!sala;formMsg('newM','');$('new').showModal()};
  $('del').disabled=!sala;$('del').onclick=()=>confirmBox(t('¿Eliminar la sala?'),t('Se borran la partida, los jugadores, el historial y el marcador. No se puede deshacer.'),t('Eliminar sala'),()=>take(()=>{dropRoom();sayHome(t('La sala se ha eliminado.'))}));
