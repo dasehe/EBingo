@@ -2,6 +2,11 @@
 
 Each new feature raises the second number (0.1.0 → 0.2.0) and each fix or adjustment the third (0.1.0 → 0.1.1).
 
+## v0.6.0 · 2027-01-02
+
+- Automatic drawing is now a mode that stays highlighted while it is on. In that mode the big button stops and continues; in manual mode it draws a ball.
+- Options that are turned on are highlighted.
+
 ## v0.5.1 · 2027-01-02
 
 - Prizes now read "on ball number 7" instead of "ball 7", on screen and in the voice, also when checking a card.

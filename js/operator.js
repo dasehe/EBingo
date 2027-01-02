@@ -20,12 +20,18 @@ function fail(e){$('off').hidden=false;$('off').classList.add('err');$('off').te
 const run=(a,x)=>op(a,x).catch(fail);
 function say(t){if(pref.voice)speak(t)}
 function paintVoice(){
- const b=$('voice'),l=pref.voice?t('Voz activada'):t('Voz apagada');if(b.title===l)return;b.title=l;b.setAttribute('aria-label',l);
+ const b=$('voice'),l=pref.voice?t('Voz activada'):t('Voz apagada');if(b.title===l)return;b.title=l;b.setAttribute('aria-label',l);b.classList.toggle('on',pref.voice);
  b.innerHTML=`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path d="${pref.voice?'M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11':'M3 3l18 18'}"/></svg>`;
 }
 async function next(){
  if(busy||!S||S.pend||S.calls.length)return;if(S.drawn.length>89)return stop();busy=true;
  try{await op('draw')}catch(e){stop();fail(e)}busy=false;
+}
+// Manual: the big button draws. Automatic: it pauses and resumes. The mode is saved with the game; after a pause it waits for «Continuar»
+function paintDraw(){
+ const d=S.drawn.length,b=$('draw'),end=d>89||game.over()||S.pays.some(x=>!x.done);
+ $('auto').disabled=end;b.disabled=end||!!S.pend&&!timer;$('auto').classList.toggle('on',!!S.auto);$('auto').setAttribute('aria-pressed',!!S.auto);
+ b.textContent=d>89?t('No quedan bolas'):!game.started()?t('Empezar juego'):!S.auto?t('Sacar bola'):timer?t('Parar'):t('Continuar');
 }
 function stop(){clearInterval(timer);timer=0;draw()}
 function start(){clearInterval(timer);timer=setInterval(next,pref.speed*1000);draw()}
@@ -45,8 +51,8 @@ function draw(){
  if(S.solo)paintHand();paintPrize(z,S.line,S.bingo);paintPays(owed);$('over').hidden=!over;if(timer&&(over||owed.length)){clearInterval(timer);timer=0}
  $('count').textContent=d.length?t`${d.length} de 90 bolas`:t('Bombo lleno: 90 bolas');$('last').replaceChildren(...d.slice(-5,-1).reverse().map(ball));
  redo('board',d,()=>Array.from({length:90},(_,i)=>{const e=make('div',i+1,'n'+(d.includes(i+1)?' hit':'')+(i+1===n?' now':''));e.style.setProperty('--c',COL[col(i+1)]);return e}));
- $('draw').disabled=$('auto').disabled=d.length>89||over||!!owed.length;if(S.pend)$('draw').disabled=true;$('draw').textContent=d.length>89?t('No quedan bolas'):d.length?t('Sacar bola'):t('Empezar juego');
- $('auto').textContent=timer?t('Parar automático'):t('Automático');$('auto').classList.toggle('on',!!timer);$('speed').value=pref.speed;paintVoice();
+ paintDraw();
+ $('auto').textContent=t('Automático');$('speed').value=pref.speed;paintVoice();
  $('fresh').disabled=!!owed.length||!!S.pend||!!S.money&&!started;paintMoney(z,started);
  $('won').textContent=[[t('Línea'),S.line],[t('Bingo'),S.bingo]].filter(x=>x[1]).map(([k,w])=>t`${k}: ${who(w.who)}, cartón ${who(w.card)}, en la bola número ${w.n}.`).join(' ');
  $('solo').hidden=!!S.solo||S.players.length>1||started;
@@ -60,7 +66,7 @@ function draw(){
   if(S.money&&p.cards.length){box.append(make('p',p.put?t`Pagado: ${cred(p.put)}`:t`Debe ${cred(p.cards.length*S.money.price)}`,p.put?'':'owe'));if(!started){const b=make('button',p.put?t('Anular pago'):t('Confirmar pago'),p.put?'':'red');b.onclick=()=>run('paid',{id:p.id,on:!p.put});r.append(b)}}
   e.onclick=()=>openEd(p);q.onclick=()=>ask(t`¿Quitar a ${p.name}?`,t('Sus cartones quedan libres y sus marcas se borran.')+(p.put&&!started?' '+t`Ha pagado ${cred(p.put)}: devuélveselo.`:''),t('Quitar'),()=>run('kick',{id:p.id}));r.append(e,q);li.append(box,r);return li}));
  // A call stops automatic drawing and closes the help, so it is checked before another ball is drawn
- if(S.calls.length){if(timer){clearInterval(timer);timer=0;$('auto').textContent=t('Automático');$('auto').classList.remove('on')}if($('info').open)$('info').close()}
+ if(S.calls.length){if(timer){clearInterval(timer);timer=0;paintDraw()}if($('info').open)$('info').close()}
  if(S.calls.length&&!S.pend&&!document.querySelector('dialog[open]')){const c=S.calls[0],p=S.players.find(x=>x.id===c.pid);if(p&&p.cards.includes(c.card)){buzz([200,100,200]);say(c.kind==='bingo'?t`${p.name} canta bingo`:t`${p.name} canta línea`);check(c.card,c)}else queueMicrotask(()=>run('reject',{id:c.pid}))}
  const sc=game.score();$('scoreBox').hidden=!sc.length;$('score').replaceChildren(...sc.map(x=>make('li',`${x.name}: ${x.bingo===1?t`1 bingo`:t`${x.bingo} bingos`}, ${x.line===1?t`1 línea`:t`${x.line} líneas`}`)));
  $('hnone').hidden=!!S.hist.length;$('wipe').hidden=!S.hist.length;
@@ -167,7 +173,9 @@ function begin(go){
  ask(t('¿Están listos todos los jugadores?'),[head,none.length&&t`Sin cartón: ${names(none)}.`,off.length&&t`Sin conexión: ${names(off)}.`,t('Al empezar sale la primera bola y los jugadores ya no pueden cambiar sus cartones.'),S.money&&t`Bolsa de ${cred(game.prizes().pot)}: ${cred(game.prizes().line)} para la línea y ${cred(game.prizes().bingo)} para el bingo.`].filter(Boolean).join(' '),t('Empezar juego'),go);
 }
 // An accidental double tap does not draw two balls
-$('draw').onclick=()=>{const now=Date.now();if(now-lastTap<(popts().tap??350))return;lastTap=now;begin(()=>{if(timer)start();next()})};$('auto').onclick=()=>{if(timer)stop();else begin(()=>{start();next()})};
+$('draw').onclick=()=>{const now=Date.now();if(now-lastTap<(popts().tap??350))return;lastTap=now;if(timer)return stop();begin(()=>{if(S.auto)start();next()})};
+// Before the first ball it only chooses the mode; during the game it also starts or stops drawing
+$('auto').onclick=()=>{game.s.auto=!S.auto;store();if(!S.auto)return stop();if(game.started()){start();next()}else draw()};
 $('speed').onchange=e=>{pref.speed=+e.target.value;keep();if(timer)start()};$('voice').onclick=()=>{pref.voice=!pref.voice;if(!pref.voice)try{speechSynthesis.cancel()}catch{}keep()};
 $('share').hidden=!navigator.share;$('share').onclick=()=>navigator.share({title:'EBingo',text:t`Entra a la partida de bingo. Sala: ${game.s.room}`,url}).catch(()=>{});
 // Leaving deletes nothing: the room stays saved and is resumed from the home page
