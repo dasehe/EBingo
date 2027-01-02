@@ -12,6 +12,10 @@ Web: https://dasehe.github.io/EBingo/
 
 Incluye peerjs 1.5.5 (MIT), qrcode-generator 2.0.4 (MIT), jsQR 1.4.0 (Apache 2.0) y Lilita One (OFL 1.1), cada uno con su propia licencia.
 
+## Versiones
+
+Los cambios de cada versión están en [CHANGELOG.md](CHANGELOG.md). Al publicar se cambia `VERSION` en `js/ui.js`, los `?v=` de `index.html` y el registro; `node test/i18n.test.js` avisa si no coinciden.
+
 ## Archivos
 
 - `js/game.js`: reglas y estado de la partida, en el navegador del administrador.

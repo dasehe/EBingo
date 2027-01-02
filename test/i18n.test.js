@@ -18,3 +18,7 @@ const loose=[...src.replace(/\/\/.*$/gm,'').matchAll(/(?<!\bt\()'([¿¡]?[A-ZÁ�
 console.log('sueltos:',loose);console.log('sin uso:',Object.keys(EN).filter(k=>!used.has(k)));
 assert.equal(t`Bola ${3} de 90`,'Ball 3 of 90');assert.equal(tr(tm`El ${5} ya es de ${'{0}'}.`),'5 already belongs to {0}.');
 console.log('ok',used.size);
+// La versión es la misma en el código, en index.html (evita mezclar archivos viejos en caché) y en el registro de cambios
+const V=/VERSION='(\d+\.\d+\.\d+)'/.exec(src)[1],page=fs.readFileSync(d+'index.html','utf8');
+assert.deepEqual([...new Set([...page.matchAll(/\?v=([^"]+)"/g)].map(m=>m[1]))],[V]);assert.equal(page.match(/(?:src|href)="(?:js|vendor|style)[^"]*"/g).filter(x=>!x.includes('?v=')).length,0);
+assert.equal(/^## v(\S+)/m.exec(fs.readFileSync(d+'CHANGELOG.md','utf8'))[1],V);console.log('versión',V);

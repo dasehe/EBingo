@@ -205,7 +205,7 @@ const EN={
 'EBingo es un bingo de 90 bolas para jugar en grupo desde el navegador, sin instalar nada ni registrarse. Una persona administra la sala y lleva el bombo; las demás entran desde su dispositivo con un QR o un ID y juegan con sus cartones.':'EBingo is a 90-ball bingo to play as a group in the browser, with nothing to install and no sign-up. One person hosts the room and draws the balls; everyone else joins from their device with a QR code or an ID and plays with their own cards.',
 'Está pensado para jugar en familia, con amigos o en asociaciones. Los créditos son solo un marcador: la web no cobra ni paga nada.':'It is meant for playing with family, friends or clubs. Credits are only a tally: the site never charges or pays anything.',
 'Los dispositivos se conectan entre sí y la partida se guarda solo en ellos.':'Devices connect to each other, and the game is saved only on them.',
-'Proyecto':'Project',
+'Versión':'Version','Proyecto':'Project',
 'Creado por':'Created by',
 'Web:':'Website:',
 'Código:':'Source code:',
