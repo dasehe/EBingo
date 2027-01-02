@@ -2,6 +2,10 @@
 
 Cada función nueva sube el segundo número (0.1.0 → 0.2.0) y cada corrección o ajuste, el tercero (0.1.0 → 0.1.1).
 
+## v0.1.1 · 2027-01-02
+
+- «Jugar con créditos» explica en qué consiste al crear la sala.
+
 ## v0.1.0 · 2027-01-02
 
 Primera versión numerada.
