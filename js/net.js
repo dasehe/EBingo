@@ -1,4 +1,4 @@
-// Conexión directa entre navegadores (WebRTC). El servidor público de PeerJS solo presenta a los móviles; la partida no pasa por él.
+// Conexión directa entre navegadores (WebRTC). El servidor público de PeerJS solo presenta a los dispositivos; la partida no pasa por él.
 const PID=r=>'bingo90-'+r,popts=()=>window.PEER_OPTS||{};
 // Reserva el ID de una sala nueva. Devuelve la conexión ya abierta, 'taken' si otra sala lo está usando o null si no se ha podido comprobar
 const reserve=room=>new Promise(ok=>{

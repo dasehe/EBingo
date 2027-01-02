@@ -56,7 +56,7 @@ function fullButton(){
 function screenTools(){
  $('fullT').hidden=!$('full').hidden||matchMedia('(display-mode:standalone)').matches||!!navigator.standalone;
  let lock=null,busy=false;
- let awakeOk=false;const say=ok=>{awakeOk=ok;$('awake').textContent=ok?t('La pantalla no se apagará mientras esta página esté a la vista.'):navigator.wakeLock?t('La pantalla puede apagarse. Toca la página para evitarlo; si no cambia, desactiva el ahorro de batería.'):t('Este navegador no permite mantener la pantalla encendida: alarga el tiempo de apagado en los ajustes del móvil.')};
+ let awakeOk=false;const say=ok=>{awakeOk=ok;$('awake').textContent=ok?t('La pantalla no se apagará mientras esta página esté a la vista.'):navigator.wakeLock?t('La pantalla puede apagarse. Toca la página para evitarlo; si no cambia, desactiva el ahorro de batería.'):t('Este navegador no permite mantener la pantalla encendida: alarga el tiempo de apagado en los ajustes del dispositivo.')};
  const awake=async()=>{
   if(document.hidden||busy||lock&&!lock.released)return;
   if(!navigator.wakeLock)return say(false);

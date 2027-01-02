@@ -19,7 +19,7 @@ const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const mixed=(a,b,k)=>{const x=rgb(a),y=rgb(b);return'#'+x.map((v,i)=>Math.round(v+(y[i]-v)*k).toString(16).padStart(2,'0')).join('')};
 const lum=h=>{const[r,g,b]=rgb(h).map(v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b};
 const contrast=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
-// «azul» es el aspecto de style.css, que sigue el modo claro u oscuro de cada móvil
+// «azul» es el aspecto de style.css, que sigue el modo claro u oscuro de cada dispositivo
 function applyTheme(x){
  const{id,c:own}=cleanTheme(x),st=document.documentElement.style,c=id==='azul'?null:id==='propio'?own:themeOf(id);
  const v=c&&{...c,dim:mixed(c.ink,c.card,.3),edge:mixed(c.line,c.ink,.35),

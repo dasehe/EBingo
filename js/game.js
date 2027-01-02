@@ -1,5 +1,5 @@
 // La partida, en el navegador del administrador. Nada de aquí se fía de lo que mandan los jugadores.
-// A partir de SAFE jugadores funciona, pero es experimental: un solo móvil atiende todas las conexiones
+// A partir de SAFE jugadores funciona, pero es experimental: un solo dispositivo atiende todas las conexiones
 const MAXP=50,SAFE=10;
 // Los avisos viajan sin traducir (tm): cada navegador los muestra en su idioma
 class Bad extends Error{constructor(m){super(tr(m));this.msg=m;this.known=true}}
