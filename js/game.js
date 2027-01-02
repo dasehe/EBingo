@@ -9,9 +9,10 @@ const code=n=>Array.from({length:n},()=>'abcdefghjkmnpqrstuvwxyz23456789'[rnd(31
 const wins=(c,drawn)=>{const r=CARDS[c-1].map(f=>f.every(n=>drawn.includes(n)));return{line:r.some(Boolean),bingo:r.every(Boolean)}};
 class Game{
  // onBall(n): the ball is now shown to everyone. onAck(): someone has confirmed receiving it
- constructor(saved,onChange,money,room,guided){
+ constructor(saved,onChange,money,room,guided,solo){
+  // solo: ball draw only, for printed cards. No players join: the host awards the prizes and runs the pot by hand
   // pend: ball drawn but not shown yet. log: outcome of the calls on this ball. pays: prizes to hand over
-  this.s={calls:[],log:[],pays:[],pend:null,callAt:0,money:money||null,guided:guided!==false,...saved||{room:room||code(8),game:1,next:1,at:0,drawn:[],line:null,bingo:null,hist:[],players:[]}};
+  this.s={calls:[],log:[],pays:[],pend:null,callAt:0,money:money||null,guided:guided!==false,solo:!!solo,...saved||{room:room||code(8),game:1,next:1,at:0,drawn:[],line:null,bingo:null,hist:[],players:[]}};
   setDeck(this.s.deck||0);
   this.seen=new Map();this.acks=new Set();this.onChange=onChange;this.onBall=this.onAck=this.onSave=()=>{};
  }
@@ -145,11 +146,23 @@ class Game{
   // Price, added credits and split. What was left from the previous game (carry) cannot be removed
   else if(act==='money'){
    const m=s.money,x={...m,...q},int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
-   if(!m||this.started())bad(tm`La bolsa y los premios se deciden antes de empezar.`);
+   if(!m||this.started()&&!s.solo)bad(tm`La bolsa y los premios se deciden antes de empezar.`);
    if(!int(x.price,1,1e7)||!int(x.extra,0,1e8)||!(x.mode==='pct'?x.val>=0&&x.val<=100:int(x.val,0,1e9)))bad(tm`Escribe una cantidad válida.`);
+   if(s.solo&&(s.line||s.bingo))bad(tm`Ya has dado un premio: la bolsa no se puede cambiar.`);
    if(x.price!==m.price&&this.bag())bad(tm`El precio no se puede cambiar con pagos confirmados.`);
-   if(x.extra<m.carry)bad(tm`No puedes quitar lo que ya han puesto los jugadores.`);
-   s.money={price:x.price,extra:x.extra,carry:m.carry,mode:x.mode==='pct'?'pct':'amt',fix:x.fix==='bingo'?'bingo':'line',val:x.val};
+   if(x.extra<m.carry&&!s.solo)bad(tm`No puedes quitar lo que ya han puesto los jugadores.`);
+   s.money={price:x.price,extra:x.extra,carry:Math.min(m.carry,x.extra),mode:x.mode==='pct'?'pct':'amt',fix:x.fix==='bingo'?'bingo':'line',val:x.val};
+   if(this.started()){const z=this.prizes();if(!z.ok){s.money=m;bad(tm`El premio no puede superar la bolsa.`)}s.money.fixed={pot:z.pot,line:z.line,bingo:z.bingo}}
+  }
+  // Ball draw only: the host checks the printed card and awards the prize. Names are optional
+  else if(act==='award'){
+   const k=q.kind==='bingo'?'bingo':'line',l=[...new Set(String(q.who||'').split(',').map(x=>x.replace(/[\u0000-\u001f\s]+/g,' ').trim().slice(0,20)).filter(Boolean))].slice(0,20);
+   if(!s.solo||!s.drawn.length)bad(tm`La partida todavía no ha empezado.`);
+   if(s[k])bad(tm`Ese premio ya está dado.`);
+   const names=l.length?l:[''];s[k]={n:s.drawn.length,card:'',who:names.join(AND),ids:names.map((_,i)=>i+1)};this.split(k);
+  }else if(act==='undo'){
+   const k=q.kind==='bingo'?'bingo':'line';if(!s.solo||s.pays.some(x=>x.kind===k&&x.done))bad(tm`Ese premio ya está entregado.`);
+   s[k]=null;s.pays=s.pays.filter(x=>x.kind!==k);
   }
   // Prize handed over in person
   else if(act==='pay'){const x=s.pays.find(y=>y.id===q.id&&y.kind===q.kind);if(x)x.done=true}

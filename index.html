@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#eef2f8" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0f1828" media="(prefers-color-scheme:dark)">
 <meta name="description" content="Bingo de 90 bolas en red: crea una sala o entra con el código.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=0.4.0"></head><body>
+<link rel="stylesheet" href="style.css?v=0.5.0"></head><body>
 <template id="tHome"><header><div class="top"><h1>EBingo</h1><div class="tools"><button id="infoB" aria-haspopup="dialog" aria-label="Cómo se usa EBingo">i</button><button id="lang"></button><button id="full"></button></div></div></header><main>
 <p id="msg" class="warn" role="status" hidden></p>
 <div id="roles"><button id="goA"><svg viewBox="0 0 24 24" width="52" height="52" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="10" r="7.5"/><circle cx="9.5" cy="11.5" r="2"/><circle cx="14.5" cy="12" r="2"/><circle cx="12.3" cy="7.3" r="2"/><path d="M8 16.4 6 21h12l-2-4.6M19.5 10H22"/></svg><b>Soy administrador</b><span id="roleA"></span></button><button id="goP"><svg viewBox="0 0 24 24" width="52" height="52" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 5v14M15 5v14M3 12h18"/><circle cx="6" cy="8.5" r="1.3" fill="currentColor"/><circle cx="12" cy="15.5" r="1.3" fill="currentColor"/><circle cx="18" cy="8.5" r="1.3" fill="currentColor"/></svg><b>Soy jugador</b><span id="roleP"></span></button></div>
@@ -22,9 +22,10 @@
 <dialog id="cam"><h2>Escanear el QR</h2><video id="camV" playsinline muted></video><p id="camM" role="status"></p><div class="row"><button id="camX">Cerrar</button></div></dialog>
 <dialog id="new"><form id="newF"><h2>Crear sala nueva</h2>
 <h3>Opciones de la sala</h3>
-<label for="rname">Nombre de la sala (opcional)</label><input id="rname" maxlength="20" autocomplete="off"><p>Será el ID para unirse. Si lo dejas vacío, se genera uno difícil de adivinar.</p>
-<label><input type="checkbox" id="guide">Permitir el modo guiado</label><p>Cada jugador podrá activar que los números que salen se marquen solos en sus cartones y que se le avise si tiene línea o bingo. Sin él, todos marcan y cantan por su cuenta.</p>
-<label><input type="checkbox" id="cash">Jugar con créditos</label><p>Cada cartón tiene un precio. Lo que pagan los jugadores forma una bolsa de premios, que se reparte entre la línea y el bingo.</p><div id="cashB" hidden><label for="price">Precio de cada cartón, en créditos</label><input id="price" inputmode="decimal" autocomplete="off"><p>La web solo lleva las cuentas: los créditos se pagan y se entregan en mano.</p></div>
+<label><input type="checkbox" id="solo1">Solo el bombo</label><p>Para jugar con cartones físicos de 90 números. No entran jugadores con sus dispositivos: tú sacas las bolas, compruebas los cartones y das los premios.</p>
+<div id="netO"><label for="rname">Nombre de la sala (opcional)</label><input id="rname" maxlength="20" autocomplete="off"><p>Será el ID para unirse. Si lo dejas vacío, se genera uno difícil de adivinar.</p>
+<label><input type="checkbox" id="guide">Permitir el modo guiado</label><p>Cada jugador podrá activar que los números que salen se marquen solos en sus cartones y que se le avise si tiene línea o bingo. Sin él, todos marcan y cantan por su cuenta.</p></div>
+<label><input type="checkbox" id="cash">Jugar con créditos</label><p id="cashS" hidden>Tú llevas la bolsa a mano: añades o quitas créditos, antes o durante la partida, hasta que des el primer premio. También decides cuánto es para la línea y cuánto para el bingo.</p><p id="cashT">Cada cartón tiene un precio. Lo que pagan los jugadores forma una bolsa de premios, que se reparte entre la línea y el bingo.</p><div id="cashB" hidden><label for="price">Precio de cada cartón, en créditos</label><input id="price" inputmode="decimal" autocomplete="off"><p>La web solo lleva las cuentas: los créditos se pagan y se entregan en mano.</p></div>
 <p id="newM" role="status"></p><div class="row"><button type="button" id="newX">Cancelar</button><button id="newOk" class="red">Crear sala</button></div></form></dialog></template>
 <template id="tPlayer"><header><div class="top"><h1>EBingo</h1><p id="who"></p><div class="tools"><button id="infoB" aria-haspopup="dialog" aria-label="Cómo se usa EBingo">i</button><button id="lang"></button><button id="full"></button></div></div></header>
 <main>
@@ -65,6 +66,7 @@
   <p id="prize" hidden></p>
   <button id="draw" class="red">Sacar bola</button>
   <div class="two trio"><button id="auto"></button><button id="voice"></button><select id="speed" aria-label="Velocidad del automático"><option value="3">Cada 3 s</option><option value="5">Cada 5 s</option><option value="8">Cada 8 s</option><option value="12">Cada 12 s</option></select></div>
+  <div id="hand" hidden><div class="two"><button id="hLine"></button><button id="hBingo"></button></div><p id="handW"></p></div>
  </div>
  <div id="board"></div>
  <details class="box" id="chkD"><summary>Comprobar un cartón</summary>
@@ -79,7 +81,7 @@
 </section>
 <section id="prizes" hidden>
  <div class="box" id="cashBox"><h2>Bolsa de premios</h2><p id="bag"></p><button id="bagB">Añadir o quitar de la bolsa</button>
-  <div><div><label for="mPrice">Precio por cartón</label><input id="mPrice" inputmode="decimal" autocomplete="off"></div></div>
+  <div id="mPriceB"><div><label for="mPrice">Precio por cartón</label><input id="mPrice" inputmode="decimal" autocomplete="off"></div></div>
   <label for="mMode">Reparto de los premios</label><select id="mMode"><option value="pct">En % de la bolsa</option><option value="amt">En créditos</option></select>
   <p id="mMsg" role="status"></p>
   <div class="two"><div><label for="mLine">Línea</label><input id="mLine" inputmode="decimal" autocomplete="off"></div><div><label for="mBingo">Bingo</label><input id="mBingo" inputmode="decimal" autocomplete="off"></div></div>
@@ -89,7 +91,7 @@
  <div class="box"><h2>Para entrar</h2><p>Los jugadores abren esta dirección o escanean el código. Deja esta página abierta y a la vista mientras jugáis.</p><p>ID de la sala</p><p id="rid"></p><p id="url"></p><div id="qr"></div><div class="row"><button id="share" class="red" hidden>Compartir</button><button id="copy">Copiar enlace</button></div></div>
 </section>
 <section id="past" hidden><div class="box" id="scoreBox"><h2>Marcador</h2><ol id="score"></ol></div><div class="bar"><h2>Partidas anteriores</h2><button id="wipe">Borrar</button></div><p id="hnone">Todavía no hay partidas terminadas.</p><ul id="hist"></ul></section>
-<details class="box" id="more"><summary>Más opciones</summary><section id="theme"><h3>Tema</h3><p>Se guarda con la sala y lo ven todos sus jugadores.</p><div id="thS"><button type="button" data-id="azul"><i></i><span>Azul</span></button><button type="button" data-id="noche"><i></i><span>Noche</span></button><button type="button" data-id="esmeralda"><i></i><span>Esmeralda</span></button><button type="button" data-id="burdeos"><i></i><span>Burdeos</span></button><button type="button" data-id="arena"><i></i><span>Arena</span></button><button type="button" data-id="propio"><i></i><span>Personalizado</span></button></div>
+<details class="box" id="more"><summary>Más opciones</summary><section id="theme"><h3>Tema</h3><p id="thT">Se guarda con la sala y lo ven todos sus jugadores.</p><div id="thS"><button type="button" data-id="azul"><i></i><span>Azul</span></button><button type="button" data-id="noche"><i></i><span>Noche</span></button><button type="button" data-id="esmeralda"><i></i><span>Esmeralda</span></button><button type="button" data-id="burdeos"><i></i><span>Burdeos</span></button><button type="button" data-id="arena"><i></i><span>Arena</span></button><button type="button" data-id="propio"><i></i><span>Personalizado</span></button></div>
 <div id="thE" hidden><p>Toca qué parte quieres cambiar y elige su color.</p><div id="thP"><button type="button" data-k="bg"><i></i><span>Fondo</span></button><button type="button" data-k="card"><i></i><span>Paneles</span></button><button type="button" data-k="soft"><i></i><span>Menús</span></button><button type="button" data-k="main"><i></i><span>Acento</span></button><button type="button" data-k="ink"><i></i><span>Letras</span></button><button type="button" data-k="line"><i></i><span>Líneas y contornos</span></button></div><div id="thC"></div><label><input type="color" id="thX">Otro color</label><p id="thW" class="warn" role="status" hidden></p></div></section>
 <button id="fresh">Nueva partida</button>
 <p id="fullT" hidden>Para verlo a pantalla completa, añade esta página a la pantalla de inicio desde el menú Compartir del navegador.</p><p id="awake" role="status"></p>
@@ -100,25 +102,27 @@
 <dialog id="ask"><h2 id="askT"></h2><p id="askP"></p><div class="row"><button id="no">Cancelar</button><button id="alt"></button><button id="yes" class="red"></button></div></dialog>
 <dialog id="res"><h2 id="resT"></h2><p id="resP"></p><p id="resO" role="status"></p><div id="resG" class="small"></div><div class="row"><button id="resX">Cerrar</button><button id="giveL">Dar línea</button><button id="giveB" class="red">Dar bingo</button></div></dialog>
 <dialog id="bagD"><form id="bagF"><h2>Añadir o quitar de la bolsa</h2><p id="bagT"></p><p id="bagP"></p><label for="bagN">Cantidad, en créditos</label><input id="bagN" inputmode="decimal" autocomplete="off"><p id="bagM" role="status"></p><div class="row"><button type="button" id="bagX">Cerrar</button><button type="button" id="bagQ">Quitar</button><button class="red">Añadir</button></div></form></dialog>
+<dialog id="win"><form id="winF"><h2 id="winT"></h2><p id="winP"></p><label for="winN">Nombre del ganador (opcional)</label><input id="winN" autocomplete="off"><p>Si han ganado varios, sepáralos con comas: el premio se divide a partes iguales.</p><div class="row"><button type="button" id="winX">Cancelar</button><button id="winOk" class="red"></button></div></form></dialog>
 <dialog id="ed"><form id="edF"><h2 id="edT"></h2><p>Nombre</p><input id="edN" maxlength="20"><p>Cartones, separados por comas</p><input id="edC" placeholder="3, 14, 27" inputmode="text"><p id="edM" role="status"></p><div class="row"><button type="button" id="edX">Cancelar</button><button class="red">Guardar</button></div></form></dialog></template>
 <template id="tInfo"><dialog id="info" aria-labelledby="infoT"><div class="bar"><h2 id="infoT">Cómo se usa EBingo</h2><button id="infoX">Cerrar</button></div>
 <h3>Si eres el administrador del juego</h3><ol><li>En el inicio, pulsa «Soy administrador» y «Crear sala nueva». Ahí puedes ponerle nombre, permitir el modo guiado y elegir si jugáis con créditos. Solo puedes tener una sala a la vez: para crear otra, elimina antes la tuya.</li><li>En «Conexión», enseña el código QR o manda el enlace.</li><li>Cuando todos tengan cartón, pulsa «Empezar juego». Desde ese momento no se pueden añadir jugadores ni cambiar cartones hasta la siguiente partida.</li><li>Saca las bolas de una en una o con el automático. Cada bola se muestra cuando les ha llegado a todos. El altavoz enciende o apaga la voz.</li><li>Si alguien canta, la web revisa su cartón y tú das el premio.</li><li>En «Más opciones» eliges el tema de colores, que también ven los jugadores, y empiezas una «Nueva partida».</li></ol>
+<h3>Si usas solo el bombo</h3><ul><li>En el inicio, pulsa «Soy administrador», «Crear sala nueva» y marca «Solo el bombo». No hace falta conexión ni ID, y las demás opciones se desactivan, salvo los créditos.</li><li>Cuando alguien cante, comprueba su cartón con el tablero y pulsa «Dar línea» o «Dar bingo». Puedes escribir quién ha ganado. Si te equivocas, pulsa «Anular».</li><li>Con créditos, tú llevas la bolsa en «Premios»: puedes cambiarla hasta que des el primer premio.</li></ul>
 <h3>Si eres jugador</h3><ol><li>En el inicio, pulsa «Soy jugador» y escanea el QR o escribe el ID de la sala. También puedes abrir el enlace que te manden.</li><li>Escribe tu nombre y elige de 1 a 5 cartones antes de que empiece.</li><li>Toca los números que salgan. En «Opciones» puedes hacer que cada uno se marque en todos tus cartones a la vez y, si la sala permite el modo guiado, que se marquen solos.</li><li>Pulsa «¡Línea!» o «¡Bingo!» cuando lo tengas. Con el modo guiado, en «Opciones» puedes activar que se resalte el botón en ese momento.</li><li>En «Opciones» también puedes hacer que tu dispositivo cante las bolas o silenciar las notificaciones. Los avisos que cierres vuelven con «Ver avisos».</li></ol>
 <h3>Si jugáis con créditos</h3><ul><li>Se elige al crear la sala, junto con el precio de cada cartón.</li><li>Antes de empezar, el administrador del juego confirma en «Jugadores» quién ha pagado y decide en «Premios» cuánto es para la línea y cuánto para el bingo.</li><li>Si varios ganan con la misma bola, el premio se divide a partes iguales.</li><li>La web solo lleva las cuentas: los créditos se pagan y se entregan en mano.</li></ul>
 <h3>Conexión</h3><ul><li>Con más de 10 jugadores es mejor que el administrador del juego use el dispositivo más potente que tengáis: él solo atiende todas las conexiones.</li><li>Todos necesitan internet, por wifi o datos. No hace falta estar en la misma red.</li><li>El administrador del juego debe dejar la web abierta y a la vista. Si cambia de aplicación, la partida puede pararse hasta que vuelva.</li><li>Si alguien no conecta: recargar la página, quitar la VPN o usar todos la misma wifi.</li><li>Si se corta, vuelve a abrir el enlace en el mismo navegador: conservas tus cartones y marcas.</li></ul>
 <h3>Según tu dispositivo</h3><ul><li>Android: mejor con Chrome. El icono de arriba a la derecha pone la pantalla completa.</li><li>iPhone y iPad: mejor con Safari. Si no aparece ese icono, usa Compartir y «Añadir a pantalla de inicio». Hazlo antes de entrar en la sala y entra después con el ID o la cámara.</li><li>Otros dispositivos: no cierres la pestaña ni dejes que se suspendan.</li><li>En todos: evita el modo incógnito y el ahorro de batería.</li></ul>
 <h3>Tus datos</h3><p>La partida se guarda solo en vuestros dispositivos. No hay cuentas ni registro.</p>
 </dialog></template>
-<script src="config.js?v=0.4.0"></script>
-<script src="vendor/peerjs.min.js?v=0.4.0"></script>
-<script src="vendor/qr.js?v=0.4.0"></script>
-<script src="js/i18n.js?v=0.4.0"></script>
-<script src="js/cards.js?v=0.4.0"></script>
-<script src="js/ui.js?v=0.4.0"></script>
-<script src="js/theme.js?v=0.4.0"></script>
-<script src="js/game.js?v=0.4.0"></script>
-<script src="js/net.js?v=0.4.0"></script>
-<script src="js/player.js?v=0.4.0"></script>
-<script src="js/operator.js?v=0.4.0"></script>
-<script src="js/main.js?v=0.4.0"></script>
+<script src="config.js?v=0.5.0"></script>
+<script src="vendor/peerjs.min.js?v=0.5.0"></script>
+<script src="vendor/qr.js?v=0.5.0"></script>
+<script src="js/i18n.js?v=0.5.0"></script>
+<script src="js/cards.js?v=0.5.0"></script>
+<script src="js/ui.js?v=0.5.0"></script>
+<script src="js/theme.js?v=0.5.0"></script>
+<script src="js/game.js?v=0.5.0"></script>
+<script src="js/net.js?v=0.5.0"></script>
+<script src="js/player.js?v=0.5.0"></script>
+<script src="js/operator.js?v=0.5.0"></script>
+<script src="js/main.js?v=0.5.0"></script>
 </body></html>

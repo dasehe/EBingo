@@ -2,6 +2,10 @@
 
 Each new feature raises the second number (0.1.0 → 0.2.0) and each fix or adjustment the third (0.1.0 → 0.1.1).
 
+## v0.5.0 · 2027-01-02
+
+- New "Ball draw only" option when creating a room, to play with printed 90-number cards. No players join and no connection is needed: the host draws the balls and awards or undoes the prizes. With credits, the host runs the whole pot by hand.
+
 ## v0.4.0 · 2027-01-02
 
 - Up to 50 players, no longer labelled experimental.

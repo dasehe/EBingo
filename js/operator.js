@@ -1,13 +1,13 @@
-function operator(money,room,peer,guided){
+function operator(money,room,peer,guided,solo){
 let saved=null;try{saved=JSON.parse(localStorage.getItem('bingo-online-sala'))}catch{}
-const game=new Game(saved,()=>{store();net.all()},money,room,guided);
+const game=new Game(saved,()=>{store();net.all()},money,room,guided,solo);
 game.onBall=n=>say(ballText(n));game.onSave=()=>store();
 let ackT=0;game.onAck=()=>{ackT=ackT||setTimeout(()=>{ackT=0;draw()},60)};
 setInterval(()=>game.tick(),250);
 let unsaved=false,lastTap=0;
 const store=()=>{try{localStorage.setItem('bingo-online-sala',JSON.stringify(game.s));unsaved=false}catch{unsaved=true}};
 const op=async(act,x)=>game.op(act,x);
-let S=game.s,tab=game.started()?'play':S.players.length?'people':'link',timer=0,busy=false,edId=0,pref={speed:5,voice:true};
+let S=game.s,tab=game.started()||S.solo&&!S.money?'play':S.solo?'prizes':S.players.length?'people':'link',timer=0,busy=false,edId=0,pref={speed:5,voice:true};
 try{pref={...pref,...JSON.parse(localStorage.getItem('bingo-online-pref'))}}catch{}
 // A new room starts with the last theme used
 if(!saved)game.s.theme=cleanTheme(pref.theme);
@@ -36,19 +36,20 @@ const seen={};const redo=(id,key,fn)=>{key=LANG+JSON.stringify(key);if(seen[id]!
 function draw(){
  S=game.s;const d=S.drawn,n=d[d.length-1],tk=LANG+JSON.stringify(S.theme);if(tk!==themeKey){themeKey=tk;applyTheme(S.theme);paintTheme()}
  for(const b of document.querySelectorAll('[data-tab]')){b.setAttribute('aria-selected',b.dataset.tab===tab);$(b.dataset.tab).hidden=b.dataset.tab!==tab}
- $('who').textContent=t`Sala ${game.s.room}`;$('tp').textContent=t`Jugadores (${S.players.length})`;
+ for(const id of['people','link'])document.querySelector(`[data-tab=${id}]`).hidden=!!S.solo;$('chkD').hidden=$('mPriceB').hidden=$('thT').hidden=!!S.solo;$('hand').hidden=!S.solo;
+ $('who').textContent=S.solo?t('Solo el bombo'):t`Sala ${game.s.room}`;$('tp').textContent=t`Jugadores (${S.players.length})`;
  if($('big').dataset.n!==''+n){$('big').dataset.n=''+n;const b=ball(n);b.classList.add('big');$('big').replaceChildren(b)}
  $('big').classList.toggle('wait',!!S.pend);
  const live=S.players.filter(p=>p.cards.length&&game.online(p)),miss=game.missing(),over=game.over(),owed=S.pays.filter(x=>!x.done),z=game.prizes(),started=game.started();
  $('recv').textContent=!started||!live.length?'':miss.length?t`Esperando a: ${miss.map(p=>p.name).join(', ')}`:t`Bola recibida por ${live.length} de ${live.length}`;
- paintPrize(z,S.line,S.bingo);paintPays(owed);$('over').hidden=!over;if(timer&&(over||owed.length)){clearInterval(timer);timer=0}
+ if(S.solo)paintHand();paintPrize(z,S.line,S.bingo);paintPays(owed);$('over').hidden=!over;if(timer&&(over||owed.length)){clearInterval(timer);timer=0}
  $('count').textContent=d.length?t`${d.length} de 90 bolas`:t('Bombo lleno: 90 bolas');$('last').replaceChildren(...d.slice(-5,-1).reverse().map(ball));
  redo('board',d,()=>Array.from({length:90},(_,i)=>{const e=make('div',i+1,'n'+(d.includes(i+1)?' hit':'')+(i+1===n?' now':''));e.style.setProperty('--c',COL[col(i+1)]);return e}));
  $('draw').disabled=$('auto').disabled=d.length>89||over||!!owed.length;if(S.pend)$('draw').disabled=true;$('draw').textContent=d.length>89?t('No quedan bolas'):d.length?t('Sacar bola'):t('Empezar juego');
  $('auto').textContent=timer?t('Parar automático'):t('Automático');$('auto').classList.toggle('on',!!timer);$('speed').value=pref.speed;paintVoice();
  $('fresh').disabled=!!owed.length||!!S.pend||!!S.money&&!started;paintMoney(z,started);
  $('won').textContent=[[t('Línea'),S.line],[t('Bingo'),S.bingo]].filter(x=>x[1]).map(([k,w])=>t`${k}: ${who(w.who)}, cartón ${who(w.card)}, bola ${w.n}.`).join(' ');
- $('solo').hidden=S.players.length>1||started;
+ $('solo').hidden=!!S.solo||S.players.length>1||started;
  if(qrFor!==url){qrFor=url;$('rid').textContent=game.s.room;$('url').textContent=url.replace(/^https?:\/\//,'');const q=qrcode(0,'M');q.addData(url);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})}
  $('shuf').disabled=$('add').disabled=$('edC').disabled=started;$('shufT').textContent=started?t('Con la partida empezada no se pueden añadir jugadores ni cambiar cartones.'):tr(shufMsg);
  const cs=S.players.reduce((x,p)=>x+p.cards.length,0);
@@ -63,8 +64,8 @@ function draw(){
  if(S.calls.length&&!S.pend&&!document.querySelector('dialog[open]')){const c=S.calls[0],p=S.players.find(x=>x.id===c.pid);if(p&&p.cards.includes(c.card)){buzz([200,100,200]);say(c.kind==='bingo'?t`${p.name} canta bingo`:t`${p.name} canta línea`);check(c.card,c)}else queueMicrotask(()=>run('reject',{id:c.pid}))}
  const sc=game.score();$('scoreBox').hidden=!sc.length;$('score').replaceChildren(...sc.map(x=>make('li',`${x.name}: ${x.bingo===1?t`1 bingo`:t`${x.bingo} bingos`}, ${x.line===1?t`1 línea`:t`${x.line} líneas`}`)));
  $('hnone').hidden=!!S.hist.length;$('wipe').hidden=!S.hist.length;
- const w=(k,x,no)=>x?t`${k}: ${who(x.who)}, bola ${x.n}`:no;
- redo('hist',[S.game,S.hist.length],()=>S.hist.map(h=>{const li=make('li'),box=make('div');box.append(make('strong',new Date(h.at).toLocaleString(LOCALE(),{dateStyle:'medium',timeStyle:'short'})),make('p',`${t`${h.drawn.length} bolas`} · ${w(t('Línea'),h.line,t('sin línea'))} · ${w(t('Bingo'),h.bingo,t('sin bingo'))}`),...h.pays?[make('p',[t`Bolsa: ${cred(h.pot)}`,...h.pays.map(x=>`${x.name}, ${cred(x.amount)}`)].join(' · '))]:[],make('p',h.drawn.join(', ')));li.append(box);return li}));
+ const w=(k,x,no)=>x?!x.who?t`${k}: bola ${x.n}`:t`${k}: ${who(x.who)}, bola ${x.n}`:no;
+ redo('hist',[S.game,S.hist.length],()=>S.hist.map(h=>{const li=make('li'),box=make('div');box.append(make('strong',new Date(h.at).toLocaleString(LOCALE(),{dateStyle:'medium',timeStyle:'short'})),make('p',`${t`${h.drawn.length} bolas`} · ${w(t('Línea'),h.line,t('sin línea'))} · ${w(t('Bingo'),h.bingo,t('sin bingo'))}`),...h.pays?[make('p',[t`Bolsa: ${cred(h.pot)}`,...h.pays.map(x=>x.name?`${x.name}, ${cred(x.amount)}`:x.kind==='bingo'?t`Bingo: ${cred(x.amount)}`:t`Línea: ${cred(x.amount)}`)].join(' · '))]:[],make('p',h.drawn.join(', ')));li.append(box);return li}));
 }
 function ask(title,p,y,fn,alt,altFn){stop();$('askT').textContent=title;$('askP').textContent=p;$('yes').textContent=y;$('yes').onclick=()=>{$('ask').close();fn()};$('alt').hidden=!alt;$('alt').textContent=alt||'';$('alt').onclick=()=>{$('ask').close();altFn()};$('ask').showModal()}
 let shown=null,shufMsg='';
@@ -95,33 +96,48 @@ function hold(call,c){
  };
  holdT=setInterval(paint,250);paint();
 }
+// Ball draw only: award or undo each prize by hand
+function paintHand(){
+ for(const[id,k]of[['hLine','line'],['hBingo','bingo']]){const w=S[k],b=$(id);b.textContent=k==='line'?w?t('Anular línea'):t('Dar línea'):w?t('Anular bingo'):t('Dar bingo');b.disabled=!S.drawn.length||S.pays.some(x=>x.kind===k&&x.done)}
+ $('handW').textContent=[[t('Línea'),S.line],[t('Bingo'),S.bingo]].filter(x=>x[1]).map(([k,w])=>w.who?t`${k}: ${who(w.who)}, bola ${w.n}`:t`${k}: bola ${w.n}`).join(' · ');
+}
+let winK='';
+const byHand=k=>{
+ if(S[k])return ask(k==='line'?t('¿Anular la línea?'):t('¿Anular el bingo?'),t('El premio vuelve a estar en juego.'),t('Anular'),()=>run('undo',{kind:k}));
+ stop();winK=k;const z=game.prizes();$('winT').textContent=$('winOk').textContent=k==='line'?t('Dar línea'):t('Dar bingo');$('winP').textContent=z?t`Premio: ${cred(z[k])}`:'';$('winP').hidden=!z;$('winN').value='';$('win').showModal();
+};
+$('hLine').onclick=()=>byHand('line');$('hBingo').onclick=()=>byHand('bingo');$('winX').onclick=()=>$('win').close();
+$('winF').onsubmit=e=>{
+ e.preventDefault();const k=winK,names=$('winN').value;$('win').close();
+ op('award',{kind:k,who:names}).then(()=>{if(k==='bingo')party();const n=who(S[k].who);say(k==='bingo'?n?t`Han cantado bingo. ${n}`:t('Han cantado bingo.'):n?t`Han cantado línea. ${n}`:t('Han cantado línea.'))}).catch(fail);
+};
 // Prizes to hand over: the game cannot go on until they are marked
 function paintPays(owed){
  $('pays').hidden=!owed.length;
- redo('pays',owed,()=>owed.map(x=>{const r=make('div',null,'pay'),b=make('button',t('Marcar como entregado'),'red');r.append(make('p',x.kind==='bingo'?t`Entrega ${cred(x.amount)} a ${x.name} por el bingo.`:t`Entrega ${cred(x.amount)} a ${x.name} por la línea.`),b);b.onclick=()=>run('pay',{id:x.id,kind:x.kind});return r}));
+ redo('pays',owed,()=>owed.map(x=>{const r=make('div',null,'pay'),b=make('button',t('Marcar como entregado'),'red');r.append(make('p',!x.name?x.kind==='bingo'?t`Entrega ${cred(x.amount)} por el bingo.`:t`Entrega ${cred(x.amount)} por la línea.`:x.kind==='bingo'?t`Entrega ${cred(x.amount)} a ${x.name} por el bingo.`:t`Entrega ${cred(x.amount)} a ${x.name} por la línea.`),b);b.onclick=()=>run('pay',{id:x.id,kind:x.kind});return r}));
 }
 // Pot and split. The field being typed in is left alone; the other prize is calculated
-function paintMoney(z,started){
- const m=S.money;$('tz').hidden=!m;if(!m)return;
+function paintMoney(z,begun){
+ const m=S.money,started=S.solo?!!(S.line||S.bingo):begun;$('tz').hidden=!m;if(!m)return; // ball draw only: open until the first prize
  const put=(id,v)=>{if(document.activeElement!==$(id))$(id).value=v;$(id).disabled=started},pct=m.mode==='pct',n=v=>plain(Math.round(v*100));
- $('bag').textContent=t`Bolsa: ${cred(z.pot)}`+(started?'':' · '+t`Pagado por los jugadores: ${cred(game.bag())}`);
+ $('bag').textContent=t`Bolsa: ${cred(z.pot)}`+(started||S.solo?'':' · '+t`Pagado por los jugadores: ${cred(game.bag())}`);
  put('mPrice',plain(m.price));$('bagB').disabled=started;if(game.bag())$('mPrice').disabled=true;
  $('mMode').value=m.mode;$('mMode').disabled=started;
  const own=pct?n(m.val):plain(m.val),rest=pct?n(100-m.val):plain(Math.max(0,z.pot-m.val));
  put('mLine',m.fix==='line'?own:rest);put('mBingo',m.fix==='line'?rest:own);
  $('mSum').textContent=t`Línea: ${cred(z.line)}`+' · '+t`Bingo: ${cred(z.bingo)}`;
- formMsg('mMsg',mErr?tr(mErr):z.ok?m.carry&&!started?t`Incluye ${cred(m.carry)} de la partida anterior.`:'':t('El premio no puede superar la bolsa.'),!!mErr||!z.ok);
+ formMsg('mMsg',mErr?tr(mErr):z.ok?m.carry&&!begun?t`Incluye ${cred(m.carry)} de la partida anterior.`:'':t('El premio no puede superar la bolsa.'),!!mErr||!z.ok);
 }
 let mErr='';
 const setMoney=q=>{try{mErr='';game.op('money',q)}catch(e){mErr=e.known?e.msg:tm`Escribe una cantidad válida.`;draw()}};
 const prizeVal=v=>S.money.mode==='pct'?cents(v)/100:cents(v);
 $('mPrice').oninput=e=>setMoney({price:cents(e.target.value)});
 // Dialog to add or remove. What players have put in, now or in the previous game, is not touched
-const paintBag=()=>{const m=S.money;$('bagT').textContent=t`Bolsa: ${cred(game.prizes().pot)}`;$('bagP').textContent=t`Aportado por los jugadores: ${cred(game.bag()+m.carry)}. Esa parte no se puede quitar.`};
+const paintBag=()=>{const m=S.money;$('bagT').textContent=t`Bolsa: ${cred(game.prizes().pot)}`;$('bagP').hidden=!!S.solo;$('bagP').textContent=t`Aportado por los jugadores: ${cred(game.bag()+m.carry)}. Esa parte no se puede quitar.`};
 function moveBag(sign){
- const n=cents($('bagN').value),m=S.money,max=m.extra-m.carry;let err='';
+ const n=cents($('bagN').value),m=S.money,max=S.solo?m.extra:m.extra-m.carry;let err='';
  if(!(n>0))err=t('Escribe una cantidad válida.');
- else if(sign<0&&n>max)err=max?t`Puedes quitar como máximo ${cred(max)}.`:t('No hay nada que puedas quitar: toda la bolsa es de los jugadores.');
+ else if(sign<0&&n>max)err=max?t`Puedes quitar como máximo ${cred(max)}.`:S.solo?t('La bolsa ya está vacía.'):t('No hay nada que puedas quitar: toda la bolsa es de los jugadores.');
  else try{game.op('money',{extra:m.extra+sign*n});$('bagD').close()}catch(e){err=tr(errText(e))}
  formMsg('bagM',err,true,'bagN');
 }
@@ -139,6 +155,9 @@ $('chk').onsubmit=e=>{e.preventDefault();const c=+$('cnum').value;if(!S)return;i
 // The first ball starts the game: it is confirmed first, also with automatic drawing
 function begin(go){
  if(S.drawn.length)return go();
+ if(S.solo&&(!S.money||game.prizes().ok)){
+  const z=game.prizes();return ask(t('¿Empezar el juego?'),[t('Sale la primera bola.'),z&&(z.pot?t`Bolsa de ${cred(z.pot)}: ${cred(z.line)} para la línea y ${cred(z.bingo)} para el bingo.`:t('La bolsa está vacía. Puedes añadir créditos en «Premios», también durante la partida.'))].filter(Boolean).join(' '),t('Empezar juego'),go);
+ }
  if(S.money){
   const u=game.unpaid(),z=game.prizes(),go2=()=>{tab=u.length?'people':'prizes';draw()};
   if(u.length||!z.ok||!z.pot)return ask(t('Todavía no se puede empezar'),u.length?t`Falta confirmar el pago de: ${u.map(p=>p.name).join(', ')}.`:z.ok?t('La bolsa está vacía: todavía no ha pagado nadie.'):t('El premio no puede superar la bolsa.'),u.length?t('Ver jugadores'):t('Ver premios'),go2);
@@ -152,7 +171,7 @@ $('draw').onclick=()=>{const now=Date.now();if(now-lastTap<(popts().tap??350))re
 $('speed').onchange=e=>{pref.speed=+e.target.value;keep();if(timer)start()};$('voice').onclick=()=>{pref.voice=!pref.voice;if(!pref.voice)try{speechSynthesis.cancel()}catch{}keep()};
 $('share').hidden=!navigator.share;$('share').onclick=()=>navigator.share({title:'EBingo',text:t`Entra a la partida de bingo. Sala: ${game.s.room}`,url}).catch(()=>{});
 // Leaving deletes nothing: the room stays saved and is resumed from the home page
-$('quit').onclick=()=>ask(t('¿Eliminar la sala y finalizar el juego?'),t('Se borran la partida, los jugadores, el historial y el marcador, y los jugadores salen de la sala. No se puede deshacer.'),t('Eliminar sala'),async()=>{
+$('quit').onclick=()=>ask(t('¿Eliminar la sala y finalizar el juego?'),S.solo?t('Se borran la partida, los jugadores, el historial y el marcador. No se puede deshacer.'):t('Se borran la partida, los jugadores, el historial y el marcador, y los jugadores salen de la sala. No se puede deshacer.'),t('Eliminar sala'),async()=>{
  $('quit').disabled=true;await net.end();dropRoom();sayHome(t('Juego finalizado. La sala se ha eliminado.'));
 });
 $('home').onclick=()=>{const n=S.players.filter(p=>game.online(p)).length;if(n)ask(t('¿Volver al inicio?'),(n===1?t('Hay 1 jugador conectado.'):t`Hay ${n} jugadores conectados.`)+' '+t('La partida queda en pausa y no se pierde nada: sigue cuando vuelvas a entrar como administrador del juego.'),t('Volver al inicio'),()=>goHome());else goHome()};
@@ -161,9 +180,9 @@ $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(url);$('copy
 // With credits left to award, ask first what to do with them
 $('again').onclick=()=>$('fresh').click();
 $('fresh').onclick=()=>{const x=game.left();if(x)ask(t`Quedan ${cred(x)} sin repartir`,t('Pueden pasar a la bolsa de la siguiente partida, o los devuelves tú a los jugadores.'),t('Pasar a la siguiente'),()=>again(false),t('Devolver'),()=>again(true));else again(false)};
-const again=back=>ask(t('¿Nueva partida?'),t('Las 90 bolas vuelven al bombo y se borran las marcas de todos. Puedes mantener los cartones de cada jugador o dejarlos libres para que elijan otra vez.')+(S.money?' '+t('Cada jugador tendrá que volver a pagar sus cartones.'):''),t('Mantener cartones'),()=>run('new',{drop:false,back}),t('Liberar cartones'),()=>run('new',{drop:true,back}));
+const again=back=>S.solo?ask(t('¿Nueva partida?'),t('Las 90 bolas vuelven al bombo.'),t('Nueva partida'),()=>run('new',{back})):ask(t('¿Nueva partida?'),t('Las 90 bolas vuelven al bombo y se borran las marcas de todos. Puedes mantener los cartones de cada jugador o dejarlos libres para que elijan otra vez.')+(S.money?' '+t('Cada jugador tendrá que volver a pagar sus cartones.'):''),t('Mantener cartones'),()=>run('new',{drop:false,back}),t('Liberar cartones'),()=>run('new',{drop:true,back}));
 $('wipe').onclick=()=>ask(t('¿Borrar el historial?'),t('No se puede deshacer.'),t('Borrar'),()=>run('wipe'));
-for(const id of['ask','ed','bagD'])$(id).addEventListener('close',()=>draw());
+for(const id of['ask','ed','bagD','win'])$(id).addEventListener('close',()=>draw());
 screenTools();langHooks.push(()=>status());
-store();const net=hostNet(game,status,peer);status();
+store();const net=S.solo?{all:()=>status(),end:async()=>{}}:hostNet(game,status,peer);status(S.solo?'ok':'');
 }

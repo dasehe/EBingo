@@ -68,4 +68,13 @@ assert(h.over());assert.equal(h.left(),0);no(()=>h.op('draw'),/terminado/);no(()
 h.op('new');assert.equal(z(),'0,0,0');assert.equal(h.unpaid().length,2);h.player('cards',{token:x,cards:[5]});
 for(const id of[1,2])h.op('paid',{id,on:true});m({val:0});h.op('draw');h.reveal();h.op('new');assert.equal(h.s.money.extra,500);no(()=>m({extra:100}),/ya han puesto/);
 for(const id of[1,2])h.op('paid',{id,on:true});h.op('draw');h.reveal();h.op('new',{back:true});assert.equal(z(),'0,0,0')}
+// Ball draw only: prizes awarded by hand, and the pot stays open until the first one
+{const h=new Game(null,()=>{},{price:100,extra:0,carry:0,mode:'pct',fix:'line',val:20},'sala',false,true),z=()=>{const p=h.prizes();return[p.pot,p.line,p.bingo].join()};
+no(()=>h.op('award',{kind:'line'}),/todavía no ha empezado/);h.op('draw');assert.equal(h.s.drawn.length,1);assert.equal(z(),'0,0,0');h.op('money',{extra:1001});assert.equal(z(),'1001,200,801');
+no(()=>h.op('money',{mode:'amt',val:2000}),/superar la bolsa/);assert.equal(z(),'1001,200,801');h.op('money',{extra:1000});
+h.op('award',{kind:'line',who:' Ana , Luis,Ana, Eva'});assert.equal(h.s.line.who,'Ana\u0001Luis\u0001Eva');assert.equal(h.s.pays.map(p=>p.amount).join(),'67,67,66');no(()=>h.op('money',{extra:5}),/Ya has dado/);no(()=>h.op('draw'),/entregado/);no(()=>h.op('award',{kind:'line'}),/ya está dado/);
+h.op('undo',{kind:'line'});assert(!h.s.line&&!h.s.pays.length);h.op('draw');h.op('award',{kind:'line'});assert.equal(h.s.pays[0].amount,200);h.op('pay',{id:1,kind:'line'});no(()=>h.op('undo',{kind:'line'}),/ya está entregado/);
+h.op('draw');assert(new Game(JSON.parse(JSON.stringify(h.s)),()=>{}).s.solo);h.op('new',{back:false});assert.equal(h.s.money.extra,800);h.op('money',{extra:100});assert.equal(h.s.money.carry,100);
+h.op('draw');for(const kind of['bingo','line'])h.op('award',{kind});for(const kind of['bingo','line'])h.op('pay',{id:1,kind});assert(h.over())}
+no(()=>g.op('award',{kind:'line'}),/todavía no ha empezado/);
 console.log('ok');

@@ -2,7 +2,7 @@
 
 Online 90-ball bingo that only needs a browser. The host creates a room and draws the balls; up to 50 players join with the link or the QR code, enter their name and choose 1 to 5 cards out of the 250 available.
 
-Devices connect directly to each other with WebRTC (PeerJS), so the host's page must stay open and visible during the game. The site is available in Spanish and English.
+Devices connect directly to each other with WebRTC (PeerJS), so the host's page must stay open and visible during the game. There is also a ball-draw-only mode, without connected players, to play with printed cards. The site is available in Spanish and English.
 
 **Demo with the current version:** https://dasehe.github.io/EBingo/
 

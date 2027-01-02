@@ -91,3 +91,5 @@ input[aria-invalid=true]:not([type=checkbox]){border:3px solid #c8102e}
 /* Line or bingo alert in guided mode: always gold, whatever the theme */
 #calls .hot{background:#ffc928;color:#14213d;font-weight:800;box-shadow:0 0 0 3px #14213d,0 0 0 6px #ffc928;animation:hot 1s ease-in-out infinite alternate}article.hot{border-color:#ffc928;box-shadow:0 0 0 2px #14213d}#hintM{font-weight:700;margin-top:10px}#hintM:empty{display:none}#now #hintM{grid-column:1/-1}
 @keyframes hot{to{transform:scale(1.03)}}@media(prefers-reduced-motion:reduce){#calls .hot{animation:none}}
+/* Options that do not apply */
+.dim{opacity:.4}
