@@ -104,9 +104,11 @@ function toast(id,has,key,important,lines){
 function placeToasts(){
  const off=[...$('toasts').children].filter(e=>e.dataset.on&&e.hidden).length;
  $('notes').hidden=!off;$('notes').textContent=t`Ver avisos (${off})`;
+ $('hideAll').hidden=document.querySelectorAll('.toast:not([hidden])').length<2;
  $('toasts').style.bottom=($('pick').hidden||$('bar').hidden?0:$('bar').offsetHeight)+'px';
  document.body.style.paddingBottom=$('toasts').offsetHeight+'px';
 }
+$('hideAll').onclick=()=>{for(const x of document.querySelectorAll('.toast:not([hidden]) .x'))x.click()};
 $('notes').onclick=()=>{for(const e of $('toasts').children)if(e.dataset.on)forced.add(e.id.slice(2));draw()};
 // Marcado automático: en cada cartón, justo los números que han salido
 function autoMark(){

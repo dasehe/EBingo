@@ -174,7 +174,7 @@ const EN={
 'Azul':'Blue','Noche':'Night','Esmeralda':'Emerald','Burdeos':'Burgundy','Arena':'Sand','Personalizado':'Custom',
 'Toca qué parte quieres cambiar y elige su color.':'Tap the part you want to change and pick its color.','Fondo':'Background','Paneles':'Panels','Menús':'Menus','Acento':'Accent','Letras':'Text','Líneas y contornos':'Lines and outlines','Otro color':'Other color',
 'Las letras se leen mal sobre: {0}. Elige colores con más contraste.':'Text is hard to read on: {0}. Pick colors with more contrast.',
-'Ver premios':'See prizes','Comprobar un cartón':'Check a card','Más opciones':'More options','Cerrar aviso':'Close notice','Ver avisos ({0})':'Show notices ({0})','Sin notificaciones, solo las importantes':'No notifications, only important ones',
+'Ver premios':'See prizes','Comprobar un cartón':'Check a card','Más opciones':'More options','Ocultar todos ✕':'Hide all ✕','Cerrar aviso':'Close notice','Ver avisos ({0})':'Show notices ({0})','Sin notificaciones, solo las importantes':'No notifications, only important ones',
 'Siempre verás los cantos y su revisión, los pagos pendientes, los premios por entregar y los cortes de conexión.':'You\'ll always see calls and their checks, pending payments, prizes to hand over and connection drops.',
 'Opciones de la sala':'Room options','1 crédito':'1 credit','{0} créditos':'{0} credits',
 'Añadir o quitar de la bolsa':'Add to or take from the pot','Cantidad, en créditos':'Amount, in credits','Añadir':'Add',
