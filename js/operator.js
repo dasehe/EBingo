@@ -48,7 +48,7 @@ function draw(){
  $('draw').disabled=$('auto').disabled=d.length>89||over||!!owed.length;if(S.pend)$('draw').disabled=true;$('draw').textContent=d.length>89?t('No quedan bolas'):d.length?t('Sacar bola'):t('Empezar juego');
  $('auto').textContent=timer?t('Parar automático'):t('Automático');$('auto').classList.toggle('on',!!timer);$('speed').value=pref.speed;paintVoice();
  $('fresh').disabled=!!owed.length||!!S.pend||!!S.money&&!started;paintMoney(z,started);
- $('won').textContent=[[t('Línea'),S.line],[t('Bingo'),S.bingo]].filter(x=>x[1]).map(([k,w])=>t`${k}: ${who(w.who)}, cartón ${who(w.card)}, bola ${w.n}.`).join(' ');
+ $('won').textContent=[[t('Línea'),S.line],[t('Bingo'),S.bingo]].filter(x=>x[1]).map(([k,w])=>t`${k}: ${who(w.who)}, cartón ${who(w.card)}, en la bola número ${w.n}.`).join(' ');
  $('solo').hidden=!!S.solo||S.players.length>1||started;
  if(qrFor!==url){qrFor=url;$('rid').textContent=game.s.room;$('url').textContent=url.replace(/^https?:\/\//,'');const q=qrcode(0,'M');q.addData(url);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})}
  $('shuf').disabled=$('add').disabled=$('edC').disabled=started;$('shufT').textContent=started?t('Con la partida empezada no se pueden añadir jugadores ni cambiar cartones.'):tr(shufMsg);
@@ -64,7 +64,7 @@ function draw(){
  if(S.calls.length&&!S.pend&&!document.querySelector('dialog[open]')){const c=S.calls[0],p=S.players.find(x=>x.id===c.pid);if(p&&p.cards.includes(c.card)){buzz([200,100,200]);say(c.kind==='bingo'?t`${p.name} canta bingo`:t`${p.name} canta línea`);check(c.card,c)}else queueMicrotask(()=>run('reject',{id:c.pid}))}
  const sc=game.score();$('scoreBox').hidden=!sc.length;$('score').replaceChildren(...sc.map(x=>make('li',`${x.name}: ${x.bingo===1?t`1 bingo`:t`${x.bingo} bingos`}, ${x.line===1?t`1 línea`:t`${x.line} líneas`}`)));
  $('hnone').hidden=!!S.hist.length;$('wipe').hidden=!S.hist.length;
- const w=(k,x,no)=>x?!x.who?t`${k}: bola ${x.n}`:t`${k}: ${who(x.who)}, bola ${x.n}`:no;
+ const w=(k,x,no)=>x?!x.who?t`${k}: en la bola número ${x.n}`:t`${k}: ${who(x.who)}, en la bola número ${x.n}`:no;
  redo('hist',[S.game,S.hist.length],()=>S.hist.map(h=>{const li=make('li'),box=make('div');box.append(make('strong',new Date(h.at).toLocaleString(LOCALE(),{dateStyle:'medium',timeStyle:'short'})),make('p',`${t`${h.drawn.length} bolas`} · ${w(t('Línea'),h.line,t('sin línea'))} · ${w(t('Bingo'),h.bingo,t('sin bingo'))}`),...h.pays?[make('p',[t`Bolsa: ${cred(h.pot)}`,...h.pays.map(x=>x.name?`${x.name}, ${cred(x.amount)}`:x.kind==='bingo'?t`Bingo: ${cred(x.amount)}`:t`Línea: ${cred(x.amount)}`)].join(' · '))]:[],make('p',h.drawn.join(', ')));li.append(box);return li}));
 }
 function ask(title,p,y,fn,alt,altFn){stop();$('askT').textContent=title;$('askP').textContent=p;$('yes').textContent=y;$('yes').onclick=()=>{$('ask').close();fn()};$('alt').hidden=!alt;$('alt').textContent=alt||'';$('alt').onclick=()=>{$('ask').close();altFn()};$('ask').showModal()}
@@ -75,11 +75,11 @@ function check(c,call){
  $('resT').textContent=bingo?t('Bingo correcto'):line?t('Línea correcta'):t('No hay línea ni bingo');
  if(call){const good=call.kind==='bingo'?bingo:line;$('resT').textContent=call.kind==='bingo'?good?t`${p.name} canta bingo: correcto`:t`${p.name} canta bingo: no lo tiene`:good?t`${p.name} canta línea: correcto`:t`${p.name} canta línea: no lo tiene`}
  $('resX').textContent=call?t('No dar premio'):t('Cerrar');
- $('resP').textContent=[p?t`Cartón ${c}, de ${p.name}.`:t`Cartón ${c}, sin asignar.`,(bingo||line)&&(when<d.length?t`Completado en la bola ${when} (el ${d[when-1]}), hace ${d.length-when}.`:t`Completado en la bola ${when} (el ${d[when-1]}), la última.`),!bingo&&(miss.length===1?t`Para bingo falta ${miss[0]}.`:t`Para bingo faltan ${miss.join(', ')}.`)].filter(Boolean).join(' ');
+ $('resP').textContent=[p?t`Cartón ${c}, de ${p.name}.`:t`Cartón ${c}, sin asignar.`,(bingo||line)&&(when<d.length?t`Completado en la bola número ${when} (el ${d[when-1]}), hace ${d.length-when}.`:t`Completado en la bola número ${when} (el ${d[when-1]}), la última.`),!bingo&&(miss.length===1?t`Para bingo falta ${miss[0]}.`:t`Para bingo faltan ${miss.join(', ')}.`)].filter(Boolean).join(' ');
  $('resG').replaceChildren(grid(c,n=>make('span',n,d.includes(n)?'hit':'')));
  const free=k=>game.free(k)&&!game.over()&&!S.pend;$('giveL').hidden=!line||!p||!free('line')||!!(call&&call.kind==='bingo');$('giveB').hidden=!bingo||!p||!free('bingo')||!!(call&&call.kind==='line');
  const give=(k,text)=>()=>{shown=null;$('res').close();run(k,{card:c});if(k==='bingo')party();say(text())};
- $('giveL').onclick=give('line',()=>t`Han cantado línea. ${p.name}`);$('giveB').onclick=give('bingo',()=>t`Han cantado bingo. ${p.name}`);$('res').showModal();hold(call,c);queueMicrotask(draw);
+ $('giveL').onclick=give('line',()=>t`Han cantado línea. ${p.name}, en la bola número ${d.length}`);$('giveB').onclick=give('bingo',()=>t`Han cantado bingo. ${p.name}, en la bola número ${d.length}`);$('res').showModal();hold(call,c);queueMicrotask(draw);
 }
 // Who else calls or could call on this ball. The buttons wait 5 s from the first call, so nobody loses for being slower
 let holdT=0;
@@ -99,7 +99,7 @@ function hold(call,c){
 // Ball draw only: award or undo each prize by hand
 function paintHand(){
  for(const[id,k]of[['hLine','line'],['hBingo','bingo']]){const w=S[k],b=$(id);b.textContent=k==='line'?w?t('Anular línea'):t('Dar línea'):w?t('Anular bingo'):t('Dar bingo');b.disabled=!S.drawn.length||S.pays.some(x=>x.kind===k&&x.done)}
- $('handW').textContent=[[t('Línea'),S.line],[t('Bingo'),S.bingo]].filter(x=>x[1]).map(([k,w])=>w.who?t`${k}: ${who(w.who)}, bola ${w.n}`:t`${k}: bola ${w.n}`).join(' · ');
+ $('handW').textContent=[[t('Línea'),S.line],[t('Bingo'),S.bingo]].filter(x=>x[1]).map(([k,w])=>w.who?t`${k}: ${who(w.who)}, en la bola número ${w.n}`:t`${k}: en la bola número ${w.n}`).join(' · ');
 }
 let winK='';
 const byHand=k=>{
@@ -109,7 +109,7 @@ const byHand=k=>{
 $('hLine').onclick=()=>byHand('line');$('hBingo').onclick=()=>byHand('bingo');$('winX').onclick=()=>$('win').close();
 $('winF').onsubmit=e=>{
  e.preventDefault();const k=winK,names=$('winN').value;$('win').close();
- op('award',{kind:k,who:names}).then(()=>{if(k==='bingo')party();const n=who(S[k].who);say(k==='bingo'?n?t`Han cantado bingo. ${n}`:t('Han cantado bingo.'):n?t`Han cantado línea. ${n}`:t('Han cantado línea.'))}).catch(fail);
+ op('award',{kind:k,who:names}).then(()=>{if(k==='bingo')party();const{n:b,who:w}=S[k],n=who(w);say(k==='bingo'?n?t`Han cantado bingo. ${n}, en la bola número ${b}`:t`Han cantado bingo en la bola número ${b}`:n?t`Han cantado línea. ${n}, en la bola número ${b}`:t`Han cantado línea en la bola número ${b}`)}).catch(fail);
 };
 // Prizes to hand over: the game cannot go on until they are marked
 function paintPays(owed){

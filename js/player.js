@@ -40,8 +40,8 @@ function react(a,b){
  if((b.deck||0)!==(a.deck||0)){cmsg=tm`El administrador del juego ha generado cartones nuevos: mantienes tus números de cartón.`;note=tm`El administrador del juego ha generado cartones nuevos.`;buzz(200)}
  if(b.me.note&&b.me.note.k!==(a.me.note?a.me.note.k:0)){cmsg=b.me.note.text;buzz(200)}
  const calm=$('quiet').checked;
- if(b.line&&!a.line){if(!calm)buzz(200);if($('voice').checked)speak(t`Han cantado línea. ${who(b.line.who)}`)}
- if(b.bingo&&!a.bingo){if(!calm){buzz([200,100,200,100,400]);party()}if($('voice').checked)speak(t`Han cantado bingo. ${who(b.bingo.who)}`)}
+ if(b.line&&!a.line){if(!calm)buzz(200);if($('voice').checked)speak(t`Han cantado línea. ${who(b.line.who)}, en la bola número ${b.line.n}`)}
+ if(b.bingo&&!a.bingo){if(!calm){buzz([200,100,200,100,400]);party()}if($('voice').checked)speak(t`Han cantado bingo. ${who(b.bingo.who)}, en la bola número ${b.bingo.n}`)}
 }
 function draw(){
  if(!S)return;for(const e of document.querySelectorAll('.guide'))e.hidden=S.guided===false;$('noGuide').hidden=S.guided!==false;
@@ -64,7 +64,7 @@ function draw(){
  if(!me)return placeToasts();
  const d=S.drawn,k=d.length;
  $('balls').replaceChildren(...(k?d.slice(-5).reverse().map((n,i)=>{const b=ball(n);if(!i)b.style.cssText+=';width:72px;height:72px;font-size:32px';return b}):[]),make('p',S.pend&&Date.now()-pendAt>700?t`Llega la bola ${k+1}: se verá cuando la tengan todos`:k?t`Bola ${k} de 90`:t('Esperando la primera bola')));
- const w=[S.line&&t`Línea: ${who(S.line.who)}, cartón ${who(S.line.card)}.`,S.bingo&&t`¡Bingo! ${who(S.bingo.who)}, cartón ${who(S.bingo.card)}.`].filter(Boolean).join(' ');
+ const w=[S.line&&t`Línea: ${who(S.line.who)}, cartón ${who(S.line.card)}, en la bola número ${S.line.n}.`,S.bingo&&t`¡Bingo! ${who(S.bingo.who)}, cartón ${who(S.bingo.card)}, en la bola número ${S.bingo.n}.`].filter(Boolean).join(' ');
  const pay=x=>x.done?x.kind==='bingo'?t`${x.name} ha recibido ${cred(x.amount)} por el bingo.`:t`${x.name} ha recibido ${cred(x.amount)} por la línea.`:x.kind==='bingo'?t`${x.name} debe recibir ${cred(x.amount)} por el bingo.`:t`${x.name} debe recibir ${cred(x.amount)} por la línea.`;
  const got=S.pays.filter(x=>x.done),owed=S.pays.filter(x=>!x.done);
  toast('win',w,[S.game,S.line,S.bingo,got],false,[w,...got.map(pay)]);
